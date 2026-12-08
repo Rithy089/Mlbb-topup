@@ -20,7 +20,7 @@ import {
 } from "lucide-react";
 import { getGameBySlug, PAYMENT_METHODS } from "../data/games";
 import { useI18n } from "../i18n/useI18n";
-import { GameArtwork, PackageIcon } from "../components/GameArtwork";
+import { GameArtwork, PackageIcon, PaymentMethodLogo } from "../components/GameArtwork";
 import { PriceDisplay } from "../components/PriceDisplay";
 import { HowToFindIdModal } from "../components/HowToFindIdModal";
 import { KhqrPaymentModal } from "../components/KhqrPaymentModal";
@@ -346,7 +346,7 @@ function GameTopupContent({
         />
         <div className="relative z-10 flex items-center gap-4 sm:gap-5">
           <div className="h-20 w-20 sm:h-24 sm:w-24 shrink-0 overflow-hidden rounded-2xl border border-white/15 shadow-lg">
-            <GameArtwork slug={game.slug} className="h-20 w-20 sm:h-24 sm:w-24" />
+            <GameArtwork slug={game.slug} showStoreBadge className="h-20 w-20 sm:h-24 sm:w-24" />
           </div>
           <div className="min-w-0 flex-1">
             <div className="flex flex-wrap items-center gap-2">
@@ -604,7 +604,29 @@ function GameTopupContent({
                     }`}
                   >
                     <div className="flex items-start justify-between gap-2">
-                      <PackageIcon type={pkg.iconType} className="h-8 w-8 shrink-0" />
+                      <PackageIcon
+                        type={pkg.iconType}
+                        image={
+                          pkg.image ??
+                          (pkg.iconType === "diamond"
+                            ? game.slug === "free-fire"
+                              ? "/images/packages/ff-diamond.png"
+                              : "/images/packages/mlbb-diamond.png"
+                            : pkg.iconType === "uc"
+                              ? "/images/packages/pubg-uc.png"
+                              : pkg.iconType === "token"
+                                ? "/images/packages/hok-token.png"
+                                : pkg.iconType === "crystal"
+                                  ? "/images/packages/genesis-crystal.png"
+                                  : pkg.iconType === "vp"
+                                    ? "/images/packages/valorant-vp.png"
+                                    : pkg.iconType === "robux"
+                                      ? "/images/packages/robux.png"
+                                      : undefined)
+                        }
+                        alt={pkg.nameEn}
+                        className="h-11 w-11 sm:h-12 sm:w-12 shrink-0"
+                      />
                       <div className="flex flex-col items-end gap-1">
                         {renderPackageTag(pkg.tag)}
                         {isSelected && (
@@ -672,12 +694,7 @@ function GameTopupContent({
                         {isSelected && <span className="h-2 w-2 rounded-full bg-slate-950" />}
                       </span>
 
-                      <div
-                        className="flex h-10 w-14 shrink-0 items-center justify-center rounded-xl font-display text-xs font-black tracking-wide text-white shadow"
-                        style={{ backgroundColor: pm.accentColor }}
-                      >
-                        {pm.shortCode}
-                      </div>
+                      <PaymentMethodLogo methodId={pm.id} size="md" />
 
                       <div className="min-w-0">
                         <div className="flex flex-wrap items-center gap-1.5">

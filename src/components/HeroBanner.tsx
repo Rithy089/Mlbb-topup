@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { ArrowRight, ChevronLeft, ChevronRight, QrCode, Sparkles, Zap } from "lucide-react";
+import { ArrowRight, ChevronLeft, ChevronRight, Sparkles, Zap } from "lucide-react";
 import { useI18n } from "../i18n/useI18n";
-import { GameArtwork } from "./GameArtwork";
+import { PaymentMethodLogo } from "./GameArtwork";
 
 interface HeroSlide {
   id: string;
@@ -141,25 +141,33 @@ export function HeroBanner() {
           {/* Right Highlight Visual Badge */}
           <div className="hidden md:flex shrink-0 items-center justify-center">
             {slide.icon === "diamond" && (
-              <div className="relative h-44 w-44 overflow-hidden rounded-3xl border border-cyan-300/35 bg-[#0B0F19] shadow-2xl shadow-cyan-500/20">
-                <GameArtwork slug="mlbb" className="h-full w-full" />
-                <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/90 via-black/60 to-transparent p-3 text-center">
+              <div className="relative flex h-44 w-44 flex-col items-center justify-center overflow-hidden rounded-3xl border border-cyan-300/35 bg-gradient-to-br from-[#162347] via-[#1B183E] to-[#0B0F19] p-3 shadow-2xl shadow-cyan-500/20">
+                <img
+                  src="/images/packages/mlbb-weekly-pass.png"
+                  alt="MLBB Weekly Diamond Pass"
+                  className="h-24 w-24 object-contain drop-shadow-[0_8px_18px_rgba(34,211,238,0.35)]"
+                />
+                <div className="mt-1.5 text-center">
                   <span className="block text-lg font-extrabold text-white leading-tight">$1.65</span>
                   <span className="block text-[11px] font-bold text-amber-300">6,765 ៛</span>
                 </div>
               </div>
             )}
             {slide.icon === "khqr" && (
-              <div className="relative flex h-44 w-44 items-center justify-center rounded-3xl border border-white/15 bg-white/[0.04] backdrop-blur-md shadow-inner">
-                <div className="flex flex-col items-center">
-                  <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-[#E1232E] shadow-lg shadow-rose-600/35">
-                    <QrCode className="h-9 w-9 text-white" />
-                  </div>
-                  <span className="mt-2.5 text-sm font-extrabold tracking-wide text-white">
-                    KHQR 0%
-                  </span>
-                  <span className="text-[11px] font-medium text-rose-200">ABA • ACLEDA • Wing</span>
+              <div className="relative flex h-44 w-44 flex-col items-center justify-center rounded-3xl border border-white/15 bg-white/[0.04] p-4 backdrop-blur-md shadow-inner">
+                <div className="flex h-12 w-full items-center justify-center rounded-xl bg-[#E1232E] px-3 shadow-lg shadow-rose-600/35">
+                  <img
+                    src="/images/payments/khqr.svg"
+                    alt="KHQR"
+                    className="h-5 w-auto object-contain brightness-0 invert"
+                  />
                 </div>
+                <div className="mt-3 flex items-center gap-2">
+                  <PaymentMethodLogo methodId="aba" size="sm" />
+                  <PaymentMethodLogo methodId="acleda" size="sm" />
+                  <PaymentMethodLogo methodId="wing" size="sm" />
+                </div>
+                <span className="mt-2 text-[11px] font-bold text-rose-200">0% Fee Instant</span>
               </div>
             )}
             {slide.icon === "zap" && (

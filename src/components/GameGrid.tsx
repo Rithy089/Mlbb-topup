@@ -105,7 +105,8 @@ export function GameGrid({ searchQuery, onClearSearch }: GameGridProps) {
                 <div className="relative aspect-square w-full overflow-hidden bg-[#0B0F19]">
                   <GameArtwork
                     slug={game.slug}
-                    className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+                    showStoreBadge
+                    className="h-full w-full transition-transform duration-500 group-hover:scale-105"
                   />
 
                   {/* Featured / Delivery Pill */}

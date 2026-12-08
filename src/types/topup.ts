@@ -52,6 +52,7 @@ export interface TopupPackage {
   category: PackageCategory;
   tag?: PackageTag;
   iconType: "diamond" | "pass" | "uc" | "token" | "crystal" | "vp" | "robux";
+  image?: string;
 }
 
 export interface GameCatalogItem {
@@ -97,6 +98,7 @@ export interface PaymentMethod {
   badgeBg: string;
   badgeText: string;
   shortCode: string;
+  logoUrl: string;
 }
 
 export interface AccountInputValues {

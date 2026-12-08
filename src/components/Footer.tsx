@@ -1,6 +1,7 @@
 import { Link } from "react-router-dom";
 import { Send, Sparkles } from "lucide-react";
 import { GAMES_CATALOG, PAYMENT_METHODS } from "../data/games";
+import { PaymentMethodLogo } from "./GameArtwork";
 import { getTelegramUrl, STORE_CONFIG } from "../config/store";
 import { useI18n } from "../i18n/useI18n";
 
@@ -31,14 +32,15 @@ export function Footer() {
               <p className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
                 {t("footerPayments")}
               </p>
-              <div className="mt-2 flex flex-wrap gap-2">
+              <div className="mt-2.5 flex flex-wrap items-center gap-2">
                 {PAYMENT_METHODS.map((pm) => (
-                  <span
+                  <div
                     key={pm.id}
-                    className={`km-badge rounded-lg border px-2.5 py-1 text-xs font-bold ${pm.badgeBg} ${pm.badgeText}`}
+                    className="inline-flex items-center gap-2 rounded-xl border border-white/10 bg-[#12192B] pr-3 pl-1.5 py-1"
                   >
-                    {pm.name}
-                  </span>
+                    <PaymentMethodLogo methodId={pm.id} size="sm" />
+                    <span className="text-xs font-bold text-slate-200">{pm.name}</span>
+                  </div>
                 ))}
               </div>
             </div>

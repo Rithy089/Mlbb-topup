@@ -15,6 +15,7 @@ import {
 } from "lucide-react";
 import { formatKhr, formatUsd } from "../config/store";
 import { PAYMENT_METHODS } from "../data/games";
+import { PaymentMethodLogo } from "./GameArtwork";
 import { useI18n } from "../i18n/useI18n";
 import { confirmDemoPayment } from "../services/paymentService";
 import { downloadKhqrSlipPng, downloadOrderReceiptPng } from "../lib/slipExporter";
@@ -363,10 +364,14 @@ export function KhqrPaymentModal({
           <div>
             {/* Authentic Red KHQR Header */}
             <div className="relative bg-[#E1232E] px-5 pt-5 pb-6 text-white">
-              <div className="flex items-center gap-2">
-                <span className="rounded-md bg-white px-2 py-0.5 font-display text-xs font-black tracking-wider text-[#E1232E]">
-                  KHQR
-                </span>
+              <div className="flex items-center gap-2.5">
+                <div className="flex h-7 items-center rounded-md bg-white px-2 py-1 shadow-sm">
+                  <img
+                    src="/images/payments/khqr.svg"
+                    alt="KHQR"
+                    className="h-3.5 w-auto object-contain"
+                  />
+                </div>
                 <span className="text-[11px] font-bold tracking-wider text-rose-100 uppercase">
                   {t("khqrHeaderTag")}
                 </span>
@@ -438,9 +443,9 @@ export function KhqrPaymentModal({
                   </div>
                 ) : (
                   <>
-                    <div className="w-full flex items-center justify-between text-[11px] font-bold text-slate-500 pb-2 border-b border-dashed border-slate-300">
+                    <div className="w-full flex items-center justify-between gap-2 text-[11px] font-bold text-slate-500 pb-2 border-b border-dashed border-slate-300">
                       <span className="truncate">{session.merchantName}</span>
-                      <span className="text-[#E1232E]">{paymentMeta?.shortCode ?? "KHQR"}</span>
+                      <PaymentMethodLogo methodId={session.paymentMethod} size="sm" />
                     </div>
 
                     <div className="relative mt-3 flex h-[212px] w-[212px] items-center justify-center">

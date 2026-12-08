@@ -1,0 +1,310 @@
+import fs from "node:fs";
+import path from "node:path";
+import QRCode from "qrcode";
+import { beforeEach, describe, expect, it } from "vitest";
+import { GAMES_CATALOG, getGameBySlug, PAYMENT_METHODS } from "../data/games";
+import { formatKhr, formatUsd, STORE_CONFIG, usdToKhr } from "../config/store";
+import { en } from "../i18n/en";
+import { km } from "../i18n/km";
+import {
+  formatAccountDisplay,
+  validateAccountInputs,
+  verifyGameAccount,
+} from "../services/gameVerificationService";
+import { applyPromoCode } from "../services/promoService";
+import {
+  confirmDemoPayment,
+  createKhqrPaymentSession,
+} from "../services/paymentService";
+import {
+  getOrders,
+  saveOrder,
+  searchOrders,
+  updateOrderStatus,
+} from "../services/orderService";
+import {
+  DEMO_ACCOUNT_PRESETS,
+  getSavedAccounts,
+  saveRecentAccount,
+} from "../services/savedAccountService";
+
+function installMockWindow() {
+  const store = new Map<string, string>();
+  const mockLocalStorage = {
+    getItem: (key: string) => store.get(key) ?? null,
+    setItem: (key: string, value: string) => {
+      store.set(key, String(value));
+    },
+    removeItem: (key: string) => {
+      store.delete(key);
+    },
+    clear: () => {
+      store.clear();
+    },
+  };
+
+  Object.defineProperty(globalThis, "window", {
+    configurable: true,
+    value: {
+      localStorage: mockLocalStorage,
+      setTimeout: globalThis.setTimeout.bind(globalThis),
+      clearTimeout: globalThis.clearTimeout.bind(globalThis),
+    },
+  });
+}
+
+describe("Cambodia Games Catalog, Pricing & Cover Assets", () => {
+  it("contains all 7 required Cambodia popular games", () => {
+    const slugs = GAMES_CATALOG.map((g) => g.slug);
+    expect(slugs).toEqual([
+      "mlbb",
+      "free-fire",
+      "pubg-mobile",
+      "honor-of-kings",
+      "genshin-impact",
+      "valorant",
+      "roblox",
+    ]);
+  });
+
+  it("includes MLBB Weekly Diamond Pass, Twilight Pass, Starlight Card & Diamond tiers", () => {
+    const mlbb = getGameBySlug("mlbb");
+    expect(mlbb).toBeDefined();
+    expect(mlbb?.fields.map((f) => f.key)).toEqual(["userId", "zoneId"]);
+    const names = mlbb?.packages.map((p) => p.nameEn) ?? [];
+    expect(names).toContain("Weekly Diamond Pass");
+    expect(names).toContain("Twilight Pass");
+    expect(names).toContain("Starlight Card");
+    expect(names).toContain("86 Diamonds");
+    expect(names).toContain("3,688 Diamonds");
+  });
+
+  it("converts USD to KHR accurately at 1 USD = 4,100 KHR", () => {
+    expect(STORE_CONFIG.usdToKhrRate).toBe(4100);
+    expect(usdToKhr(1)).toBe(4100);
+    expect(usdToKhr(1.65)).toBe(6765);
+    expect(formatUsd(1.65)).toBe("$1.65");
+    expect(formatKhr(1.65)).toBe("6,765 ៛");
+  });
+
+  it("provides all 4 Cambodia local payment methods with 0% fee", () => {
+    expect(PAYMENT_METHODS.map((m) => m.id)).toEqual(["khqr", "aba", "acleda", "wing"]);
+    for (const pm of PAYMENT_METHODS) {
+      expect(pm.feeLabelEn).toContain("0%");
+    }
+  });
+
+  it("has real game logos, payment logos, and package icons on disk", () => {
+    const expectedAssets = [
+      "public/images/games/mlbb.jpg",
+      "public/images/games/free-fire.jpg",
+      "public/images/games/pubg-mobile.jpg",
+      "public/images/games/honor-of-kings.jpg",
+      "public/images/games/genshin-impact.jpg",
+      "public/images/games/valorant-logo.svg",
+      "public/images/games/roblox.jpg",
+      "public/images/payments/khqr.svg",
+      "public/images/payments/bakong.jpg",
+      "public/images/payments/aba.jpg",
+      "public/images/payments/acleda.jpg",
+      "public/images/payments/wing.jpg",
+      "public/images/packages/mlbb-weekly-pass.png",
+      "public/images/packages/mlbb-starlight.png",
+      "public/images/packages/mlbb-twilight.png",
+      "public/images/packages/mlbb-diamond.png",
+      "public/images/packages/ff-diamond.png",
+      "public/images/packages/pubg-uc.png",
+      "public/images/packages/hok-token.png",
+      "public/images/packages/welkin-moon.png",
+      "public/images/packages/genesis-crystal.png",
+      "public/images/packages/valorant-vp.png",
+      "public/images/packages/robux.png",
+    ];
+    for (const rel of expectedAssets) {
+      const fullPath = path.resolve(process.cwd(), rel);
+      expect(fs.existsSync(fullPath), `Missing asset: ${rel}`).toBe(true);
+      const stat = fs.statSync(fullPath);
+      expect(stat.size, `Empty asset: ${rel}`).toBeGreaterThan(1000);
+    }
+  });
+});
+
+describe("Bilingual EN / Khmer Localization (i18n)", () => {
+  it("has 100% key parity between EN and KM with zero empty strings", () => {
+    const enKeys = Object.keys(en).sort();
+    const kmKeys = Object.keys(km).sort();
+    expect(kmKeys).toEqual(enKeys);
+
+    for (const key of enKeys) {
+      const k = key as keyof typeof en;
+      expect(en[k].trim().length, `Empty EN key: ${key}`).toBeGreaterThan(0);
+      expect(km[k].trim().length, `Empty KM key: ${key}`).toBeGreaterThan(0);
+    }
+  });
+
+  it("uses real Khmer Unicode script across translated UI labels", () => {
+    const khmerRegex = /[\u1780-\u17FF]/;
+    expect(khmerRegex.test(km.buyNow)).toBe(true);
+    expect(khmerRegex.test(km.trackOrder)).toBe(true);
+    expect(khmerRegex.test(km.step1Title)).toBe(true);
+    expect(khmerRegex.test(km.khqrScanPrompt)).toBe(true);
+    expect(khmerRegex.test(km.receiptSuccessTitle)).toBe(true);
+  });
+});
+
+describe("Account Validation & Mock Verification Service", () => {
+  beforeEach(() => {
+    installMockWindow();
+  });
+
+  it("validates MLBB User ID and Zone ID formats strictly", () => {
+    expect(
+      validateAccountInputs("mlbb", { userId: "184920341", zoneId: "2514", server: "" }).valid
+    ).toBe(true);
+    expect(
+      validateAccountInputs("mlbb", { userId: "123", zoneId: "2514", server: "" }).errorKey
+    ).toBe("errMlbbUserId");
+    expect(
+      validateAccountInputs("mlbb", { userId: "184920341", zoneId: "12", server: "" }).errorKey
+    ).toBe("errMlbbZoneId");
+  });
+
+  it("validates Genshin Impact UID, Valorant Riot ID, and Roblox username", () => {
+    expect(
+      validateAccountInputs("genshin-impact", { userId: "812345678", zoneId: "", server: "Asia" })
+        .valid
+    ).toBe(true);
+    expect(
+      validateAccountInputs("genshin-impact", { userId: "12345", zoneId: "", server: "Asia" })
+        .errorKey
+    ).toBe("errGenshinUid");
+
+    expect(
+      validateAccountInputs("valorant", { userId: "Rithy#KH01", zoneId: "", server: "" }).valid
+    ).toBe(true);
+    expect(
+      validateAccountInputs("valorant", { userId: "RithyNoTag", zoneId: "", server: "" }).errorKey
+    ).toBe("errRiotId");
+
+    expect(
+      validateAccountInputs("roblox", { userId: "DaraGamerKH", zoneId: "", server: "" }).valid
+    ).toBe(true);
+    expect(
+      validateAccountInputs("roblox", { userId: "a", zoneId: "", server: "" }).errorKey
+    ).toBe("errRobloxUsername");
+  });
+
+  it("validates every built-in Demo ID preset across all 7 games", () => {
+    for (const game of GAMES_CATALOG) {
+      const preset = DEMO_ACCOUNT_PRESETS[game.slug];
+      const result = validateAccountInputs(game.slug, preset);
+      expect(result.valid, `Demo preset invalid for ${game.slug}`).toBe(true);
+    }
+  });
+
+  it("returns verified player nickname and formatted account display", async () => {
+    const mlbbValues = DEMO_ACCOUNT_PRESETS.mlbb;
+    expect(formatAccountDisplay("mlbb", mlbbValues)).toBe("184920341 (2514)");
+
+    const verified = await verifyGameAccount("mlbb", mlbbValues);
+    expect(verified.valid).toBe(true);
+    expect(verified.verified).toBe(true);
+    expect(verified.nickname).toBeTruthy();
+
+    const valVerified = await verifyGameAccount("valorant", DEMO_ACCOUNT_PRESETS.valorant);
+    expect(valVerified.verified).toBe(true);
+    expect(valVerified.nickname).toBe("Rithy");
+  });
+});
+
+describe("Promo Code Discounts", () => {
+  it("applies KHPLAY5 (5% off) across any game", () => {
+    const res = applyPromoCode("khplay5", 10, "pubg-mobile");
+    expect(res.valid).toBe(true);
+    expect(res.discountUsd).toBe(0.5);
+    expect(res.finalUsd).toBe(9.5);
+  });
+
+  it("enforces WELCOME minimum spend of $1.00", () => {
+    expect(applyPromoCode("WELCOME", 0.22, "mlbb").errorKey).toBe("promoMinSpend");
+    const ok = applyPromoCode("WELCOME", 1.65, "mlbb");
+    expect(ok.valid).toBe(true);
+    expect(ok.discountUsd).toBe(0.2);
+    expect(ok.finalUsd).toBe(1.45);
+  });
+
+  it("restricts MLBB10 strictly to Mobile Legends", () => {
+    expect(applyPromoCode("MLBB10", 5, "free-fire").errorKey).toBe("promoWrongGame");
+    const ok = applyPromoCode("MLBB10", 10, "mlbb");
+    expect(ok.valid).toBe(true);
+    expect(ok.discountUsd).toBe(1);
+    expect(ok.finalUsd).toBe(9);
+  });
+});
+
+describe("KHQR Payment Session, Scannable QR & Order Tracking", () => {
+  beforeEach(() => {
+    installMockWindow();
+  });
+
+  it("creates a valid KHQR session with scannable PNG QR data URL", async () => {
+    const session = await createKhqrPaymentSession({
+      gameSlug: "mlbb",
+      packageId: "mlbb-weekly-pass",
+      accountDisplay: "184920341 (2514)",
+      amountUsd: 1.65,
+      paymentMethod: "khqr",
+    });
+
+    expect(session.orderId).toMatch(/^KH-\d{4}-[A-Z0-9]{6}$/);
+    expect(session.amountUsd).toBe(1.65);
+    expect(session.amountKhr).toBe(6765);
+    expect(session.ttlSeconds).toBe(300);
+
+    const qrDataUrl = await QRCode.toDataURL(session.qrPayload, {
+      errorCorrectionLevel: "H",
+    });
+    expect(qrDataUrl.startsWith("data:image/png;base64,")).toBe(true);
+
+    const confirm = await confirmDemoPayment(session.orderId);
+    expect(confirm.paid).toBe(true);
+    expect(confirm.transactionRef).toContain("BKG-");
+  });
+
+  it("pre-seeds sample order, persists new orders, updates status, and searches by ID", () => {
+    const initial = getOrders();
+    expect(initial.length).toBe(1);
+    expect(initial[0].orderId).toBe("KH-2026-ML88");
+
+    saveOrder({
+      orderId: "KH-2026-TEST01",
+      gameSlug: "valorant",
+      gameName: "Valorant",
+      packageId: "val-1000",
+      packageNameEn: "1,000 VP",
+      packageNameKm: "1,000 VP",
+      accountDisplay: "Rithy#KH01",
+      playerIdRaw: "Rithy#KH01",
+      verifiedNickname: "Rithy",
+      paymentMethod: "aba",
+      amountUsd: 9.2,
+      amountKhr: usdToKhr(9.2),
+      status: "processing",
+      createdAt: new Date().toISOString(),
+    });
+
+    expect(searchOrders("TEST01")).toHaveLength(1);
+    expect(searchOrders("Rithy#KH01")[0].status).toBe("processing");
+
+    updateOrderStatus("KH-2026-TEST01", "completed");
+    expect(searchOrders("TEST01")[0].status).toBe("completed");
+  });
+
+  it("persists and deduplicates recent player accounts per game", () => {
+    saveRecentAccount("mlbb", DEMO_ACCOUNT_PRESETS.mlbb, "184920341 (2514)", "Rithy_KH");
+    saveRecentAccount("mlbb", DEMO_ACCOUNT_PRESETS.mlbb, "184920341 (2514)", "Rithy_KH");
+    const saved = getSavedAccounts("mlbb");
+    expect(saved).toHaveLength(1);
+    expect(saved[0].nickname).toBe("Rithy_KH");
+  });
+});
