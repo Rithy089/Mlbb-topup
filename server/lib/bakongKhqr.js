@@ -1,4 +1,4 @@
-import { BakongKHQR, IndividualInfo, khqrData } from "bakong-khqr";
+import { BakongKHQR, IndividualInfo, MerchantInfo, khqrData } from "bakong-khqr";
 import { loadLocalEnv } from "./env.js";
 
 const USD_TO_KHR = 4100;
@@ -16,25 +16,31 @@ export function generateServerOrderId() {
 
 /**
  * Generates a real, bank-scannable EMVCo KHQR string + MD5 hash using the official
- * `bakong-khqr` SDK. Works for $0 with any individual Bakong / ABA / ACLEDA / Wing
- * Bakong Account ID (e.g., `yourname@abaa`).
+ * `bakong-khqr` SDK.
+ *
+ * - Automatically uses `MerchantInfo` (Tag 30 — e.g. ABA Merchant App) when
+ *   `BAKONG_MERCHANT_ID` is configured in `.env`.
+ * - Otherwise uses `IndividualInfo` (Tag 29 — personal Bakong wallet).
  */
 export function createDynamicKhqr({
   orderId,
   amountUsd,
-  currency = "USD",
+  currency,
   ttlSeconds = 300,
 }) {
   loadLocalEnv();
 
   const bakongAccountId = process.env.BAKONG_ACCOUNT_ID || "khplay_demo@bakong";
+  const merchantId = (process.env.BAKONG_MERCHANT_ID || "").trim();
+  const acquiringBank = (process.env.BAKONG_ACQUIRING_BANK || "ABA Bank").trim();
   const merchantName = (process.env.MERCHANT_NAME || "KHPLAY GAMING STORE").slice(0, 25);
   const merchantCity = (process.env.MERCHANT_CITY || "PHNOM PENH").slice(0, 15);
   const mobileNumber = process.env.MERCHANT_PHONE || "85512345678";
   const isLiveAccount = Boolean(process.env.BAKONG_ACCOUNT_ID);
 
+  const resolvedCurrency = (currency || process.env.KHQR_CURRENCY || "USD").toUpperCase();
   const amountKhr = Math.round(Number(amountUsd) * USD_TO_KHR);
-  const useKhr = currency.toUpperCase() === "KHR";
+  const useKhr = resolvedCurrency === "KHR";
   const expiresAt = Date.now() + ttlSeconds * 1000;
 
   const optionalData = {
@@ -48,15 +54,31 @@ export function createDynamicKhqr({
     expirationTimestamp: expiresAt,
   };
 
-  const individualInfo = new IndividualInfo(
-    bakongAccountId,
-    merchantName,
-    merchantCity,
-    optionalData
-  );
-
   const khqr = new BakongKHQR();
-  const generated = khqr.generateIndividual(individualInfo);
+  let generated;
+  let qrType;
+
+  if (merchantId) {
+    const merchantInfo = new MerchantInfo(
+      bakongAccountId,
+      merchantName,
+      merchantCity,
+      merchantId,
+      acquiringBank,
+      optionalData
+    );
+    generated = khqr.generateMerchant(merchantInfo);
+    qrType = "merchant";
+  } else {
+    const individualInfo = new IndividualInfo(
+      bakongAccountId,
+      merchantName,
+      merchantCity,
+      optionalData
+    );
+    generated = khqr.generateIndividual(individualInfo);
+    qrType = "individual";
+  }
 
   if (generated?.status?.code !== 0 || !generated?.data?.qr) {
     throw new Error(generated?.status?.message || "Failed to generate KHQR payload");
@@ -68,6 +90,8 @@ export function createDynamicKhqr({
     md5: generated.data.md5,
     merchantName,
     merchantCity,
+    currency: useKhr ? "KHR" : "USD",
+    qrType,
     amountUsd: Number(Number(amountUsd).toFixed(2)),
     amountKhr,
     expiresAt,

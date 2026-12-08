@@ -21,7 +21,7 @@ export default async function handler(req, res) {
       promoCode,
       discountUsd = 0,
       amountUsd,
-      currency = "USD",
+      currency,
     } = req.body || {};
 
     if (!gameSlug || !packageId || !amountUsd || Number(amountUsd) <= 0) {

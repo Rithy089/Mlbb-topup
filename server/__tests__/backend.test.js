@@ -21,6 +21,45 @@ describe("Real Backend Modules (Bakong KHQR & Player Lookup)", () => {
     expect(verified.isValid).toBe(true);
   });
 
+  it("generates an official EMVCo-compliant ABA Merchant KHQR (Tag 30) when BAKONG_MERCHANT_ID is set", () => {
+    const prevAcc = process.env.BAKONG_ACCOUNT_ID;
+    const prevMid = process.env.BAKONG_MERCHANT_ID;
+    const prevBank = process.env.BAKONG_ACQUIRING_BANK;
+    const prevCur = process.env.KHQR_CURRENCY;
+
+    process.env.BAKONG_ACCOUNT_ID = "abaakhppxxx@abaa";
+    process.env.BAKONG_MERCHANT_ID = "123456789012345";
+    process.env.BAKONG_ACQUIRING_BANK = "ABA Bank";
+    process.env.KHQR_CURRENCY = "KHR";
+
+    try {
+      const khqr = createDynamicKhqr({
+        orderId: "KH-2026-MERCH1",
+        amountUsd: 1.65,
+      });
+
+      expect(khqr.qrType).toBe("merchant");
+      expect(khqr.currency).toBe("KHR");
+      expect(khqr.amountKhr).toBe(6765);
+      expect(BakongKHQR.verify(khqr.qrPayload).isValid).toBe(true);
+
+      const decoded = BakongKHQR.decode(khqr.qrPayload);
+      expect(decoded.data.merchantType).toBe("30");
+      expect(decoded.data.bakongAccountID).toBe("abaakhppxxx@abaa");
+      expect(decoded.data.merchantID).toBe("123456789012345");
+      expect(decoded.data.acquiringBank).toBe("ABA Bank");
+    } finally {
+      if (prevAcc === undefined) delete process.env.BAKONG_ACCOUNT_ID;
+      else process.env.BAKONG_ACCOUNT_ID = prevAcc;
+      if (prevMid === undefined) delete process.env.BAKONG_MERCHANT_ID;
+      else process.env.BAKONG_MERCHANT_ID = prevMid;
+      if (prevBank === undefined) delete process.env.BAKONG_ACQUIRING_BANK;
+      else process.env.BAKONG_ACQUIRING_BANK = prevBank;
+      if (prevCur === undefined) delete process.env.KHQR_CURRENCY;
+      else process.env.KHQR_CURRENCY = prevCur;
+    }
+  });
+
   it("reports backend capabilities accurately", () => {
     const caps = getBackendCapabilities();
     expect(caps.idCheckerProviders.roblox).toBe("official-free");
