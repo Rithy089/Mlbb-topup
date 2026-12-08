@@ -674,7 +674,7 @@ function GameTopupContent({
                                     : pkg.iconType === "vp"
                                       ? "/images/packages/valorant-vp.png"
                                       : pkg.iconType === "robux"
-                                        ? "/images/packages/robux-light.svg"
+                                        ? "/images/packages/robux-gold.svg"
                                         : undefined)
                           }
                           alt={pkg.nameEn}

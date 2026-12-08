@@ -129,7 +129,7 @@ describe("Cambodia Games Catalog, Pricing & Cover Assets", () => {
       "public/images/packages/welkin-moon.png",
       "public/images/packages/genesis-crystal.png",
       "public/images/packages/valorant-vp.png",
-      "public/images/packages/robux-light.svg",
+      "public/images/packages/robux-gold.svg",
     ];
     for (const rel of expectedAssets) {
       const fullPath = path.resolve(process.cwd(), rel);

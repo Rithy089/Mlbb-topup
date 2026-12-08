@@ -1,0 +1,114 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" fill="none">
+  <defs>
+    <!-- Warm sun halo glow -->
+    <radialGradient id="sunHalo" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#FEF08A" stop-opacity="0.92" />
+      <stop offset="38%" stop-color="#F59E0B" stop-opacity="0.45" />
+      <stop offset="72%" stop-color="#D97706" stop-opacity="0.14" />
+      <stop offset="100%" stop-color="#F59E0B" stop-opacity="0" />
+    </radialGradient>
+
+    <!-- Sunburst ray gradient -->
+    <radialGradient id="sunRays" cx="50%" cy="50%" r="50%">
+      <stop offset="18%" stop-color="#FEF9C3" stop-opacity="0.9" />
+      <stop offset="65%" stop-color="#FBBF24" stop-opacity="0.42" />
+      <stop offset="100%" stop-color="#F59E0B" stop-opacity="0" />
+    </radialGradient>
+
+    <!-- Outer metallic gold ring -->
+    <linearGradient id="goldOuter" x1="20" y1="14" x2="108" y2="114" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFFBEB" />
+      <stop offset="22%" stop-color="#FDE047" />
+      <stop offset="52%" stop-color="#F59E0B" />
+      <stop offset="82%" stop-color="#B45309" />
+      <stop offset="100%" stop-color="#FDE68A" />
+    </linearGradient>
+
+    <!-- Inner beveled gold body -->
+    <linearGradient id="goldInner" x1="32" y1="24" x2="96" y2="104" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FEF08A" />
+      <stop offset="35%" stop-color="#FBBF24" />
+      <stop offset="75%" stop-color="#D97706" />
+      <stop offset="100%" stop-color="#92400E" />
+    </linearGradient>
+
+    <!-- Specular sun shine across top-left facet -->
+    <linearGradient id="goldShine" x1="28" y1="22" x2="88" y2="76" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.78" />
+      <stop offset="45%" stop-color="#FEF08A" stop-opacity="0.22" />
+      <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0" />
+    </linearGradient>
+
+    <filter id="goldDrop" x="-15%" y="-15%" width="130%" height="130%">
+      <feDropShadow dx="0" dy="4" stdDeviation="4" flood-color="#F59E0B" flood-opacity="0.42" />
+    </filter>
+  </defs>
+
+  <!-- Ambient sun aura -->
+  <circle cx="64" cy="64" r="62" fill="url(#sunHalo)" />
+
+  <!-- 12 Sunburst light beams -->
+  <g fill="url(#sunRays)">
+    <polygon points="64,64 58,4 70,4" />
+    <polygon points="64,64 58,124 70,124" />
+    <polygon points="64,64 4,58 4,70" />
+    <polygon points="64,64 124,58 124,70" />
+    <polygon points="64,64 20,14 29,8" />
+    <polygon points="64,64 108,114 99,120" />
+    <polygon points="64,64 108,14 99,8" />
+    <polygon points="64,64 20,114 29,120" />
+    <polygon points="64,64 8,36 14,27" />
+    <polygon points="64,64 120,92 114,101" />
+    <polygon points="64,64 120,36 114,27" />
+    <polygon points="64,64 8,92 14,101" />
+  </g>
+
+  <!-- Golden Robux Emblem -->
+  <g filter="url(#goldDrop)">
+    <!-- Outer hexagon frame (rounded corners matching official Robux silhouette) -->
+    <path
+      d="M57.5 17.8C61.5 15.5 66.5 15.5 70.5 17.8L101.8 35.9C105.8 38.2 108.3 42.5 108.3 47.1V83.3C108.3 87.9 105.8 92.2 101.8 94.5L70.5 112.6C66.5 114.9 61.5 114.9 57.5 112.6L26.2 94.5C22.2 92.2 19.7 87.9 19.7 83.3V47.1C19.7 42.5 22.2 38.2 26.2 35.9L57.5 17.8Z"
+      fill="url(#goldOuter)"
+      stroke="#FEF9C3"
+      stroke-width="2"
+    />
+
+    <!-- Dark gold inset ring for depth -->
+    <path
+      d="M59.2 26.2C62.2 24.5 65.8 24.5 68.8 26.2L94.6 41.1C97.6 42.8 99.4 46 99.4 49.4V79.2C99.4 82.6 97.6 85.8 94.6 87.5L68.8 102.4C65.8 104.1 62.2 104.1 59.2 102.4L33.4 87.5C30.4 85.8 28.6 82.6 28.6 79.2V49.4C28.6 46 30.4 42.8 33.4 41.1L59.2 26.2Z"
+      fill="#451A03"
+      fill-opacity="0.72"
+    />
+
+    <!-- Inner solid golden octagon/hexagon nut -->
+    <path
+      d="M60.4 33.2C62.6 31.9 65.4 31.9 67.6 33.2L88.8 45.4C91 46.7 92.4 49.1 92.4 51.7V76.3C92.4 78.9 91 81.3 88.8 82.6L67.6 94.8C65.4 96.1 62.6 96.1 60.4 94.8L39.2 82.6C37 81.3 35.6 78.9 35.6 76.3V51.7C35.6 49.1 37 46.7 39.2 45.4L60.4 33.2Z"
+      fill="url(#goldInner)"
+      stroke="#FDE68A"
+      stroke-width="1.5"
+    />
+
+    <!-- Top-left sunlit specular sheen -->
+    <path
+      d="M60.4 33.2C62.6 31.9 65.4 31.9 67.6 33.2L88.8 45.4C90.2 46.2 91.2 47.4 91.8 48.9L36.2 79.1C35.8 78.2 35.6 77.3 35.6 76.3V51.7C35.6 49.1 37 46.7 39.2 45.4L60.4 33.2Z"
+      fill="url(#goldShine)"
+    />
+
+    <!-- Center iconic Robux square cutout with glowing gold rim -->
+    <rect
+      x="53"
+      y="53"
+      width="22"
+      height="22"
+      rx="3.5"
+      fill="#291202"
+      stroke="#FEF08A"
+      stroke-width="2"
+    />
+  </g>
+
+  <!-- Bright sun sparkle stars -->
+  <path d="M98 24L100.5 30.5L107 33L100.5 35.5L98 42L95.5 35.5L89 33L95.5 30.5L98 24Z" fill="#FFFBEB" />
+  <path d="M29 90L30.8 94.2L35 96L30.8 97.8L29 102L27.2 97.8L23 96L27.2 94.2L29 90Z" fill="#FEF08A" />
+  <circle cx="34" cy="27" r="2.2" fill="#FEF9C3" />
+</svg>

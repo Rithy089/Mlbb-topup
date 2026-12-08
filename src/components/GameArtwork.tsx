@@ -260,15 +260,10 @@ export function PackageIcon({
   const [imgFailed, setImgFailed] = useState(false);
 
   if (image && !imgFailed) {
-    const isBadgeWrap = type === "vp" || type === "robux";
-    if (isBadgeWrap) {
-      const wrapBg =
-        type === "vp"
-          ? "bg-gradient-to-br from-[#FF4655] to-[#9F1239] border-rose-300/35 shadow-rose-500/25"
-          : "bg-gradient-to-br from-emerald-500 to-teal-700 border-emerald-300/35 shadow-emerald-500/25";
+    if (type === "vp") {
       return (
         <div
-          className={`flex items-center justify-center rounded-xl border p-2 shadow-md ${wrapBg} ${className}`}
+          className={`flex items-center justify-center rounded-xl border border-rose-300/35 bg-gradient-to-br from-[#FF4655] to-[#9F1239] p-2 shadow-md shadow-rose-500/25 ${className}`}
         >
           <img
             src={image}
@@ -289,7 +284,11 @@ export function PackageIcon({
         loading="lazy"
         decoding="async"
         onError={() => setImgFailed(true)}
-        className={`object-contain rounded-lg drop-shadow-[0_6px_12px_rgba(0,0,0,0.5)] ${className}`}
+        className={`object-contain rounded-lg ${
+          type === "robux"
+            ? "drop-shadow-[0_0_12px_rgba(251,191,36,0.55)]"
+            : "drop-shadow-[0_6px_12px_rgba(0,0,0,0.5)]"
+        } ${className}`}
       />
     );
   }
