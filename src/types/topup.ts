@@ -1,0 +1,153 @@
+export type Locale = "en" | "km";
+
+export type CurrencyDisplayMode = "dual" | "usd" | "khr";
+
+export type GamePlatform = "mobile" | "pc";
+
+export type PackageTag = "bestSeller" | "hot" | "instant" | "doubleBonus";
+
+export type PackageCategory = "passes" | "currency";
+
+export type GameSlug =
+  | "mlbb"
+  | "free-fire"
+  | "pubg-mobile"
+  | "honor-of-kings"
+  | "genshin-impact"
+  | "valorant"
+  | "roblox";
+
+export type AccountFieldKey = "userId" | "zoneId" | "server";
+
+export interface AccountFieldConfig {
+  key: AccountFieldKey;
+  type: "numeric" | "text" | "select";
+  required: boolean;
+  labelKey:
+    | "fieldUserId"
+    | "fieldZoneId"
+    | "fieldPlayerId"
+    | "fieldCharacterId"
+    | "fieldUid"
+    | "fieldServer"
+    | "fieldRiotId"
+    | "fieldRobloxUsername";
+  placeholderEn: string;
+  placeholderKm: string;
+  options?: string[];
+  defaultValue?: string;
+  width?: "half" | "full" | "twoThirds" | "oneThird";
+  prefix?: string;
+  suffix?: string;
+}
+
+export interface TopupPackage {
+  id: string;
+  nameEn: string;
+  nameKm: string;
+  amountLabel?: string;
+  bonusEn?: string;
+  bonusKm?: string;
+  priceUsd: number;
+  category: PackageCategory;
+  tag?: PackageTag;
+  iconType: "diamond" | "pass" | "uc" | "token" | "crystal" | "vp" | "robux";
+}
+
+export interface GameCatalogItem {
+  slug: GameSlug;
+  name: string;
+  shortName: string;
+  publisher: string;
+  platforms: GamePlatform[];
+  popular: boolean;
+  featured?: boolean;
+  genreEn: string;
+  genreKm: string;
+  currencyNameEn: string;
+  currencyNameKm: string;
+  deliveryBadgeEn: string;
+  deliveryBadgeKm: string;
+  accentFrom: string;
+  accentTo: string;
+  glowColor: string;
+  fields: AccountFieldConfig[];
+  hasPassFilter: boolean;
+  passFilterLabelEn?: string;
+  passFilterLabelKm?: string;
+  currencyFilterLabelEn?: string;
+  currencyFilterLabelKm?: string;
+  howToFindEn: string[];
+  howToFindKm: string[];
+  exampleIdDisplay: string;
+  packages: TopupPackage[];
+}
+
+export type PaymentMethodId = "khqr" | "aba" | "acleda" | "wing";
+
+export interface PaymentMethod {
+  id: PaymentMethodId;
+  name: string;
+  recommended?: boolean;
+  feeLabelEn: string;
+  feeLabelKm: string;
+  descEn: string;
+  descKm: string;
+  accentColor: string;
+  badgeBg: string;
+  badgeText: string;
+  shortCode: string;
+}
+
+export interface AccountInputValues {
+  userId: string;
+  zoneId: string;
+  server: string;
+}
+
+export interface PlayerVerificationResult {
+  valid: boolean;
+  verified: boolean;
+  nickname?: string;
+  region?: string;
+  errorKey?:
+    | "errRequired"
+    | "errMlbbUserId"
+    | "errMlbbZoneId"
+    | "errNumericId"
+    | "errGenshinUid"
+    | "errRiotId"
+    | "errRobloxUsername";
+}
+
+export type OrderStatus = "completed" | "processing" | "expired";
+
+export interface TopupOrder {
+  orderId: string;
+  gameSlug: GameSlug;
+  gameName: string;
+  packageId: string;
+  packageNameEn: string;
+  packageNameKm: string;
+  accountDisplay: string;
+  playerIdRaw: string;
+  verifiedNickname?: string;
+  paymentMethod: PaymentMethodId;
+  amountUsd: number;
+  amountKhr: number;
+  status: OrderStatus;
+  createdAt: string;
+  completedAt?: string;
+}
+
+export interface KhqrPaymentSession {
+  orderId: string;
+  qrPayload: string;
+  merchantName: string;
+  merchantCity: string;
+  amountUsd: number;
+  amountKhr: number;
+  paymentMethod: PaymentMethodId;
+  expiresAt: number;
+  ttlSeconds: number;
+}

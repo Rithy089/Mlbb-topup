@@ -1,0 +1,529 @@
+import { useEffect, useMemo, useRef, useState } from "react";
+import {
+  Check,
+  CheckCircle2,
+  Clock,
+  Copy,
+  Download,
+  Loader2,
+  ReceiptText,
+  RefreshCw,
+  ShieldCheck,
+  Sparkles,
+  X,
+} from "lucide-react";
+import { formatKhr, formatUsd } from "../config/store";
+import { PAYMENT_METHODS } from "../data/games";
+import { useI18n } from "../i18n/useI18n";
+import { confirmDemoPayment } from "../services/paymentService";
+import type {
+  GameCatalogItem,
+  KhqrPaymentSession,
+  TopupOrder,
+  TopupPackage,
+} from "../types/topup";
+
+interface KhqrPaymentModalProps {
+  open: boolean;
+  session: KhqrPaymentSession | null;
+  game: GameCatalogItem;
+  selectedPackage: TopupPackage;
+  accountDisplay: string;
+  playerIdRaw: string;
+  verifiedNickname?: string;
+  onClose: () => void;
+  onRegenerate: () => void;
+  onPaymentCompleted: (order: TopupOrder) => void;
+  onOrderExpired: (orderId: string) => void;
+  onOpenTrackOrder: (orderId: string) => void;
+  onNotify: (message: string, variant?: "success" | "info" | "error") => void;
+}
+
+/**
+ * Deterministic crisp 25x25 QR matrix with authentic finder & alignment patterns
+ * seeded from the KHQR payload string.
+ */
+function buildQrMatrix(payload: string): boolean[][] {
+  const size = 25;
+  const grid: boolean[][] = Array.from({ length: size }, () => Array(size).fill(false));
+  const reserved: boolean[][] = Array.from({ length: size }, () => Array(size).fill(false));
+
+  const placeFinder = (row0: number, col0: number) => {
+    for (let r = -1; r <= 7; r++) {
+      for (let c = -1; c <= 7; c++) {
+        const rr = row0 + r;
+        const cc = col0 + c;
+        if (rr < 0 || cc < 0 || rr >= size || cc >= size) continue;
+        reserved[rr][cc] = true;
+        const inBorder = r === 0 || r === 6 || c === 0 || c === 6;
+        const inCore = r >= 2 && r <= 4 && c >= 2 && c <= 4;
+        const inSeparator = r === -1 || r === 7 || c === -1 || c === 7;
+        grid[rr][cc] = !inSeparator && (inBorder || inCore);
+      }
+    }
+  };
+
+  placeFinder(0, 0);
+  placeFinder(0, size - 7);
+  placeFinder(size - 7, 0);
+
+  // Timing patterns
+  for (let i = 8; i < size - 8; i++) {
+    reserved[6][i] = true;
+    reserved[i][6] = true;
+    grid[6][i] = i % 2 === 0;
+    grid[i][6] = i % 2 === 0;
+  }
+
+  // Center emblem quiet area
+  for (let r = 10; r <= 14; r++) {
+    for (let c = 10; c <= 14; c++) {
+      reserved[r][c] = true;
+      grid[r][c] = false;
+    }
+  }
+
+  // Seeded PRNG from payload
+  let seed = 2166136261;
+  for (let i = 0; i < payload.length; i++) {
+    seed ^= payload.charCodeAt(i);
+    seed = Math.imul(seed, 16777619) >>> 0;
+  }
+
+  for (let r = 0; r < size; r++) {
+    for (let c = 0; c < size; c++) {
+      if (reserved[r][c]) continue;
+      seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
+      grid[r][c] = (seed & 7) < 4;
+    }
+  }
+
+  return grid;
+}
+
+export function KhqrPaymentModal({
+  open,
+  session,
+  game,
+  selectedPackage,
+  accountDisplay,
+  playerIdRaw,
+  verifiedNickname,
+  onClose,
+  onRegenerate,
+  onPaymentCompleted,
+  onOrderExpired,
+  onOpenTrackOrder,
+  onNotify,
+}: KhqrPaymentModalProps) {
+  const { t, pick } = useI18n();
+  const [secondsLeft, setSecondsLeft] = useState(() =>
+    session ? Math.max(0, Math.ceil((session.expiresAt - Date.now()) / 1000)) : 300
+  );
+  const [simulating, setSimulating] = useState(false);
+  const [completedOrder, setCompletedOrder] = useState<TopupOrder | null>(null);
+  const [copied, setCopied] = useState(false);
+  const expiredNotifiedRef = useRef(false);
+  const qrSvgRef = useRef<SVGSVGElement | null>(null);
+
+  useEffect(() => {
+    if (!open || !session) return;
+
+    const timer = window.setInterval(() => {
+      const rem = Math.max(0, Math.ceil((session.expiresAt - Date.now()) / 1000));
+      setSecondsLeft(rem);
+      if (rem === 0 && !expiredNotifiedRef.current) {
+        expiredNotifiedRef.current = true;
+        onOrderExpired(session.orderId);
+      }
+    }, 1000);
+
+    return () => window.clearInterval(timer);
+  }, [open, session, onOrderExpired]);
+
+  const qrMatrix = useMemo(
+    () => (session ? buildQrMatrix(session.qrPayload) : []),
+    [session]
+  );
+
+  if (!open || !session) return null;
+
+  const isExpired = secondsLeft <= 0 && !completedOrder;
+  const mins = String(Math.floor(secondsLeft / 60)).padStart(2, "0");
+  const secs = String(secondsLeft % 60).padStart(2, "0");
+  const paymentMeta = PAYMENT_METHODS.find((p) => p.id === session.paymentMethod);
+
+  const handleCopyOrderId = async () => {
+    try {
+      await navigator.clipboard.writeText(session.orderId);
+      setCopied(true);
+      onNotify(t("toastOrderCopied"), "info");
+      window.setTimeout(() => setCopied(false), 1800);
+    } catch {
+      onNotify(session.orderId, "info");
+    }
+  };
+
+  const handleDownloadQr = () => {
+    if (!qrSvgRef.current) return;
+    const svgClone = qrSvgRef.current.cloneNode(true) as SVGSVGElement;
+    svgClone.setAttribute("xmlns", "http://www.w3.org/2000/svg");
+    const svgText = new XMLSerializer().serializeToString(svgClone);
+    const blob = new Blob([svgText], { type: "image/svg+xml;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `KHQR-${session.orderId}.svg`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    URL.revokeObjectURL(url);
+    onNotify(t("toastQrDownloaded"), "success");
+  };
+
+  const handleSimulateSuccess = async () => {
+    if (simulating || isExpired) return;
+    setSimulating(true);
+    try {
+      await confirmDemoPayment(session.orderId);
+      const nowIso = new Date().toISOString();
+      const finishedOrder: TopupOrder = {
+        orderId: session.orderId,
+        gameSlug: game.slug,
+        gameName: game.name,
+        packageId: selectedPackage.id,
+        packageNameEn: selectedPackage.nameEn,
+        packageNameKm: selectedPackage.nameKm,
+        accountDisplay,
+        playerIdRaw,
+        verifiedNickname,
+        paymentMethod: session.paymentMethod,
+        amountUsd: session.amountUsd,
+        amountKhr: session.amountKhr,
+        status: "completed",
+        createdAt: nowIso,
+        completedAt: nowIso,
+      };
+      setCompletedOrder(finishedOrder);
+      onPaymentCompleted(finishedOrder);
+      onNotify(t("toastPaymentSuccess"), "success");
+    } finally {
+      setSimulating(false);
+    }
+  };
+
+  return (
+    <div
+      className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-black/80 p-3.5 sm:p-5 backdrop-blur-md animate-fade-in"
+      onClick={onClose}
+    >
+      <div
+        className="relative my-auto w-full max-w-md overflow-hidden rounded-3xl border border-white/15 bg-[#0F1626] shadow-2xl animate-scale-in"
+        onClick={(e) => e.stopPropagation()}
+      >
+        {/* Close Button */}
+        <button
+          type="button"
+          onClick={onClose}
+          aria-label="Close"
+          className="absolute right-3.5 top-3.5 z-20 flex h-8 w-8 items-center justify-center rounded-full bg-black/30 text-white/80 transition hover:bg-black/50 hover:text-white"
+        >
+          <X className="h-5 w-5" />
+        </button>
+
+        {completedOrder ? (
+          /* ================= ANIMATED SUCCESS RECEIPT ================= */
+          <div className="p-5 sm:p-6">
+            <div className="flex flex-col items-center text-center">
+              <div className="relative flex h-16 w-16 items-center justify-center rounded-full bg-emerald-500/20 border border-emerald-400/50 text-emerald-300 animate-check-pop">
+                <CheckCircle2 className="h-9 w-9" />
+              </div>
+              <h2 className="mt-4 font-display text-xl sm:text-2xl font-extrabold text-white">
+                {t("receiptSuccessTitle")}
+              </h2>
+              <p className="mt-1 text-xs sm:text-sm text-slate-300">
+                {t("receiptSuccessSubtitle")}
+              </p>
+            </div>
+
+            {/* Receipt Details Card */}
+            <div className="mt-5 rounded-2xl border border-white/10 bg-[#151E33] p-4 space-y-2.5 text-xs sm:text-sm">
+              <div className="flex items-center justify-between gap-2 pb-2.5 border-b border-white/[0.08]">
+                <span className="text-slate-400">{t("orderIdLabel")}</span>
+                <button
+                  type="button"
+                  onClick={handleCopyOrderId}
+                  className="inline-flex items-center gap-1.5 font-mono font-bold text-cyan-300 hover:text-cyan-200"
+                >
+                  <span>{completedOrder.orderId}</span>
+                  {copied ? <Check className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />}
+                </button>
+              </div>
+
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-slate-400">{t("receiptGame")}</span>
+                <span className="font-semibold text-white text-right">{completedOrder.gameName}</span>
+              </div>
+
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-slate-400">{t("receiptPackage")}</span>
+                <span className="font-semibold text-amber-300 text-right">
+                  {pick(completedOrder.packageNameEn, completedOrder.packageNameKm)}
+                </span>
+              </div>
+
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-slate-400">{t("receiptAccount")}</span>
+                <span className="font-mono font-semibold text-white text-right">
+                  {completedOrder.accountDisplay}
+                </span>
+              </div>
+
+              {completedOrder.verifiedNickname && (
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-slate-400">{t("receiptNickname")}</span>
+                  <span className="font-semibold text-emerald-300">
+                    {completedOrder.verifiedNickname}
+                  </span>
+                </div>
+              )}
+
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-slate-400">{t("receiptPayment")}</span>
+                <span className="font-semibold text-white">{paymentMeta?.name ?? "Bakong KHQR"}</span>
+              </div>
+
+              <div className="flex items-center justify-between gap-2 pt-2 border-t border-white/[0.08]">
+                <span className="text-slate-400">{t("receiptTotal")}</span>
+                <div className="text-right">
+                  <div className="font-extrabold text-cyan-300">
+                    {formatUsd(completedOrder.amountUsd)}
+                  </div>
+                  <div className="text-[11px] text-slate-400">
+                    {formatKhr(completedOrder.amountUsd)}
+                  </div>
+                </div>
+              </div>
+
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-slate-400">{t("receiptStatus")}</span>
+                <span className="km-badge inline-flex items-center gap-1 rounded-full bg-emerald-500/20 border border-emerald-400/40 px-2.5 py-0.5 text-xs font-bold text-emerald-300">
+                  <CheckCircle2 className="h-3 w-3" />
+                  {t("statusCompleted")}
+                </span>
+              </div>
+            </div>
+
+            <div className="mt-5 grid grid-cols-2 gap-2.5">
+              <button
+                type="button"
+                onClick={() => {
+                  const id = completedOrder.orderId;
+                  onClose();
+                  onOpenTrackOrder(id);
+                }}
+                className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-white/15 bg-white/[0.05] py-2.5 text-xs sm:text-sm font-bold text-white transition hover:bg-white/10"
+              >
+                <ReceiptText className="h-4 w-4 text-cyan-300" />
+                {t("trackThisOrder")}
+              </button>
+              <button
+                type="button"
+                onClick={onClose}
+                className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-gradient-to-r from-cyan-400 to-blue-500 py-2.5 text-xs sm:text-sm font-extrabold text-slate-950 transition hover:brightness-110"
+              >
+                <Sparkles className="h-4 w-4" />
+                {t("buyAgain")}
+              </button>
+            </div>
+          </div>
+        ) : (
+          /* ================= CAMBODIA KHQR PAYMENT SLIP ================= */
+          <div>
+            {/* Authentic Red KHQR Header */}
+            <div className="relative bg-[#E1232E] px-5 pt-5 pb-6 text-white">
+              <div className="flex items-center gap-2">
+                <span className="rounded-md bg-white px-2 py-0.5 font-display text-xs font-black tracking-wider text-[#E1232E]">
+                  KHQR
+                </span>
+                <span className="text-[11px] font-bold tracking-wider text-rose-100 uppercase">
+                  {t("khqrHeaderTag")}
+                </span>
+              </div>
+
+              <div className="mt-3 flex items-end justify-between gap-3">
+                <div>
+                  <p className="text-[11px] font-semibold uppercase tracking-wide text-rose-100/90">
+                    {session.merchantName}
+                  </p>
+                  <p className="mt-0.5 font-display text-2xl sm:text-3xl font-black tracking-tight">
+                    {formatUsd(session.amountUsd)}
+                  </p>
+                  <p className="text-xs font-semibold text-rose-100">
+                    ≈ {formatKhr(session.amountUsd)}
+                  </p>
+                </div>
+
+                {/* Live Countdown Badge */}
+                <div
+                  className={`flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-bold ${
+                    secondsLeft <= 60
+                      ? "bg-amber-300 text-slate-950"
+                      : "bg-black/25 text-white"
+                  }`}
+                >
+                  <Clock className="h-3.5 w-3.5 shrink-0" />
+                  <span>
+                    {t("expiresIn")} {mins}:{secs}
+                  </span>
+                </div>
+              </div>
+
+              {/* Iconic KHQR Slanted Corner Accent */}
+              <div className="pointer-events-none absolute -bottom-3 right-0 h-6 w-12 bg-[#0F1626] [clip-path:polygon(100%_0,0_100%,100%_100%)]" />
+            </div>
+
+            <div className="p-5 space-y-4">
+              {/* Order ID & Method Row */}
+              <div className="flex items-center justify-between gap-2 rounded-xl border border-white/10 bg-[#151E33] px-3.5 py-2.5 text-xs">
+                <div>
+                  <p className="text-slate-400">{t("orderIdLabel")}</p>
+                  <p className="font-mono font-bold text-white">{session.orderId}</p>
+                </div>
+                <button
+                  type="button"
+                  onClick={handleCopyOrderId}
+                  className="inline-flex items-center gap-1 rounded-lg border border-cyan-400/30 bg-cyan-400/10 px-2.5 py-1.5 text-xs font-bold text-cyan-200 hover:bg-cyan-400/20"
+                >
+                  {copied ? <Check className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />}
+                  {copied ? t("copied") : t("copyOrderId")}
+                </button>
+              </div>
+
+              {/* White KHQR Card + Crisp SVG QR */}
+              <div className="relative mx-auto flex max-w-[270px] flex-col items-center rounded-2xl bg-white p-4 text-slate-900 shadow-lg">
+                {isExpired ? (
+                  <div className="flex h-[220px] flex-col items-center justify-center text-center px-3">
+                    <p className="text-base font-extrabold text-rose-600">{t("expiredTitle")}</p>
+                    <p className="mt-1.5 text-xs text-slate-600">{t("expiredDesc")}</p>
+                    <button
+                      type="button"
+                      onClick={onRegenerate}
+                      className="mt-4 inline-flex items-center gap-1.5 rounded-xl bg-[#E1232E] px-4 py-2 text-xs font-bold text-white hover:bg-[#B81922]"
+                    >
+                      <RefreshCw className="h-3.5 w-3.5" />
+                      {t("regenerateQr")}
+                    </button>
+                  </div>
+                ) : (
+                  <>
+                    <div className="w-full flex items-center justify-between text-[11px] font-bold text-slate-500 pb-2 border-b border-dashed border-slate-300">
+                      <span className="truncate">{session.merchantName}</span>
+                      <span className="text-[#E1232E]">{paymentMeta?.shortCode ?? "KHQR"}</span>
+                    </div>
+
+                    <svg
+                      ref={qrSvgRef}
+                      viewBox="0 0 290 290"
+                      className="mt-3 h-[212px] w-[212px]"
+                      role="img"
+                      aria-label={`KHQR code for ${session.orderId}`}
+                    >
+                      <rect width="290" height="290" rx="12" fill="#FFFFFF" />
+                      <g transform="translate(20, 20)">
+                        {qrMatrix.map((row, rIdx) =>
+                          row.map((cell, cIdx) =>
+                            cell ? (
+                              <rect
+                                key={`${rIdx}-${cIdx}`}
+                                x={cIdx * 10}
+                                y={rIdx * 10}
+                                width="10"
+                                height="10"
+                                rx="1.6"
+                                fill="#0F172A"
+                              />
+                            ) : null
+                          )
+                        )}
+                        {/* Center KHQR USD Badge */}
+                        <circle cx="125" cy="125" r="24" fill="#FFFFFF" />
+                        <circle cx="125" cy="125" r="20" fill="#E1232E" />
+                        <text
+                          x="125"
+                          y="131"
+                          textAnchor="middle"
+                          fill="#FFFFFF"
+                          fontSize="18"
+                          fontWeight="800"
+                          fontFamily="Space Grotesk, sans-serif"
+                        >
+                          $
+                        </text>
+                      </g>
+                    </svg>
+
+                    <p className="mt-2 text-center text-[11px] font-medium text-slate-600">
+                      {t("khqrScanPrompt")}
+                    </p>
+                  </>
+                )}
+              </div>
+
+              {/* Compact Order Context */}
+              <div className="flex items-center justify-between text-xs text-slate-300 px-1">
+                <span className="truncate">
+                  {game.shortName} • {pick(selectedPackage.nameEn, selectedPackage.nameKm)}
+                </span>
+                <span className="shrink-0 font-mono text-cyan-300">{accountDisplay}</span>
+              </div>
+
+              {/* Action Buttons */}
+              <div className="space-y-2.5 pt-1">
+                <button
+                  type="button"
+                  disabled={simulating || isExpired}
+                  onClick={handleSimulateSuccess}
+                  className="flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-emerald-400 to-cyan-400 py-3 text-sm font-extrabold text-slate-950 shadow-lg shadow-emerald-500/20 transition hover:brightness-110 disabled:opacity-50 disabled:cursor-not-allowed"
+                >
+                  {simulating ? (
+                    <>
+                      <Loader2 className="h-4 w-4 animate-spin" />
+                      <span>{t("simulatingPayment")}</span>
+                    </>
+                  ) : (
+                    <>
+                      <ShieldCheck className="h-5 w-5" />
+                      <span>{t("simulatePayment")}</span>
+                    </>
+                  )}
+                </button>
+
+                <div className="grid grid-cols-2 gap-2.5">
+                  <button
+                    type="button"
+                    disabled={isExpired}
+                    onClick={handleDownloadQr}
+                    className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-white/15 bg-white/[0.04] py-2.5 text-xs sm:text-sm font-bold text-slate-100 transition hover:bg-white/10 disabled:opacity-40"
+                  >
+                    <Download className="h-4 w-4 text-cyan-300" />
+                    {t("downloadQr")}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={onClose}
+                    className="inline-flex items-center justify-center rounded-xl border border-white/10 bg-transparent py-2.5 text-xs sm:text-sm font-semibold text-slate-300 transition hover:bg-white/[0.06] hover:text-white"
+                  >
+                    {t("cancelPayment")}
+                  </button>
+                </div>
+              </div>
+
+              <p className="text-center text-[11px] text-slate-400">{t("demoNotice")}</p>
+            </div>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}

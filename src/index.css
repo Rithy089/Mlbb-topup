@@ -1,13 +1,80 @@
-@import "tailwindcss";
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
-body {
-  margin: 0;
-  min-width: 320px;
-  min-height: 100vh;
-  background: #0f172a;
-  color: white;
-  font-family: Inter, sans-serif;
+@layer base {
+  html {
+    background-color: #0b0f19;
+    color: #f1f5f9;
+    scroll-behavior: smooth;
+    overflow-x: clip;
+  }
+
+  body {
+    margin: 0;
+    min-width: 320px;
+    min-height: 100vh;
+    background-color: #0b0f19;
+    background-image:
+      radial-gradient(ellipse 80% 50% at 50% -15%, rgba(34, 211, 238, 0.12), transparent),
+      radial-gradient(ellipse 60% 40% at 90% 10%, rgba(245, 158, 11, 0.08), transparent);
+    font-family: "Plus Jakarta Sans", "Kantumruy Pro", system-ui, -apple-system, sans-serif;
+    overflow-x: clip;
+  }
+
+  /* Khmer-safe typography rules: prevent vowel & subscript (ជើងអក្សរ) clipping */
+  html[lang="km"] body {
+    font-family: "Kantumruy Pro", "Plus Jakarta Sans", system-ui, sans-serif;
+    line-height: 1.72;
+    letter-spacing: 0;
+  }
+
+  html[lang="km"] h1,
+  html[lang="km"] h2,
+  html[lang="km"] h3,
+  html[lang="km"] h4 {
+    font-family: "Kantumruy Pro", "Plus Jakarta Sans", system-ui, sans-serif;
+    line-height: 1.48;
+    letter-spacing: 0;
+  }
+
+  html[lang="km"] button,
+  html[lang="km"] input,
+  html[lang="km"] select,
+  html[lang="km"] .km-safe {
+    line-height: 1.65;
+  }
+
+  html[lang="km"] .km-badge {
+    padding-top: 0.22rem;
+    padding-bottom: 0.22rem;
+    line-height: 1.45;
+  }
+}
+
+@layer utilities {
+  .glass-card {
+    @apply bg-[#111827]/80 backdrop-blur-xl border border-white/[0.08];
+  }
+
+  .glass-surface {
+    @apply bg-[#151C2F]/85 backdrop-blur-md border border-white/[0.08];
+  }
+
+  .kh-glow-cyan {
+    box-shadow: 0 0 28px -6px rgba(34, 211, 238, 0.32);
+  }
+
+  .kh-glow-gold {
+    box-shadow: 0 0 28px -6px rgba(245, 158, 11, 0.3);
+  }
+
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+
+  .no-scrollbar {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
 }
