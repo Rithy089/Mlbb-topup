@@ -147,8 +147,9 @@ export function HeroBanner() {
                   <BrandMascotLogo size="xs" />
                 </div>
                 <img
-                  src="/images/packages/mlbb-weekly-pass.png"
+                  src="/images/packages/mlbb-weekly-pass.webp"
                   alt="MLBB Weekly Diamond Pass"
+                  decoding="async"
                   className="h-28 w-28 object-contain drop-shadow-[0_10px_20px_rgba(34,211,238,0.45)] transition-transform duration-500 hover:scale-105"
                 />
                 <div className="mt-1 text-center">
@@ -161,8 +162,9 @@ export function HeroBanner() {
               <div className="relative flex h-48 w-48 flex-col items-center justify-center rounded-3xl border border-rose-400/30 bg-white/[0.05] p-4 backdrop-blur-md shadow-2xl">
                 <div className="flex h-12 w-full items-center justify-center rounded-xl bg-[#E1232E] px-3 shadow-lg shadow-rose-600/35">
                   <img
-                    src="/images/payments/khqr.svg"
+                    src="/images/payments/khqr.webp"
                     alt="KHQR"
+                    decoding="async"
                     className="h-5 w-auto object-contain brightness-0 invert"
                   />
                 </div>

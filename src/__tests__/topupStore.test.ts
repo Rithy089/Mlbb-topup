@@ -94,48 +94,60 @@ describe("Cambodia Games Catalog, Pricing & Cover Assets", () => {
     }
   });
 
-  it("has real game logos, payment logos, and package icons on disk", () => {
+  it("has real WebP game logos, payment logos, and package icons on disk", () => {
     const expectedAssets = [
       "vercel.json",
-      "public/images/brand/logo-miku-khmer.jpg",
-      "public/images/games/mlbb.jpg",
-      "public/images/games/free-fire.jpg",
-      "public/images/games/pubg-mobile.jpg",
-      "public/images/games/honor-of-kings.jpg",
-      "public/images/games/genshin-impact.jpg",
-      "public/images/games/valorant-logo.svg",
-      "public/images/games/roblox.jpg",
-      "public/images/payments/khqr.svg",
-      "public/images/payments/bakong.jpg",
-      "public/images/payments/aba.jpg",
-      "public/images/payments/acleda.jpg",
-      "public/images/payments/wing.jpg",
-      "public/images/packages/mlbb-weekly-pass.png",
-      "public/images/packages/mlbb-starlight.png",
-      "public/images/packages/mlbb-twilight.png",
-      "public/images/packages/mlbb-diamond-sm.png",
-      "public/images/packages/mlbb-diamond-md.png",
-      "public/images/packages/mlbb-diamond-lg.png",
-      "public/images/packages/mlbb-diamond-xl.png",
-      "public/images/packages/ff-weekly.png",
-      "public/images/packages/ff-monthly.png",
-      "public/images/packages/ff-diamond.png",
-      "public/images/packages/pubg-uc-sm.png",
-      "public/images/packages/pubg-uc-md.png",
-      "public/images/packages/pubg-uc.png",
-      "public/images/packages/pubg-uc-lg.png",
-      "public/images/packages/pubg-uc-mega.png",
-      "public/images/packages/hok-token.png",
-      "public/images/packages/welkin-moon.png",
-      "public/images/packages/genesis-crystal.png",
-      "public/images/packages/valorant-vp.png",
-      "public/images/packages/robux-gold.svg",
+      "public/images/brand/logo-miku-khmer.webp",
+      "public/images/games/mlbb.webp",
+      "public/images/games/free-fire.webp",
+      "public/images/games/pubg-mobile.webp",
+      "public/images/games/honor-of-kings.webp",
+      "public/images/games/genshin-impact.webp",
+      "public/images/games/valorant-logo.webp",
+      "public/images/games/roblox.webp",
+      "public/images/payments/khqr.webp",
+      "public/images/payments/bakong.webp",
+      "public/images/payments/aba.webp",
+      "public/images/payments/acleda.webp",
+      "public/images/payments/wing.webp",
+      "public/images/packages/mlbb-weekly-pass.webp",
+      "public/images/packages/mlbb-starlight.webp",
+      "public/images/packages/mlbb-twilight.webp",
+      "public/images/packages/mlbb-diamond-sm.webp",
+      "public/images/packages/mlbb-diamond-md.webp",
+      "public/images/packages/mlbb-diamond-lg.webp",
+      "public/images/packages/mlbb-diamond-xl.webp",
+      "public/images/packages/ff-weekly.webp",
+      "public/images/packages/ff-monthly.webp",
+      "public/images/packages/ff-diamond.webp",
+      "public/images/packages/pubg-uc-sm.webp",
+      "public/images/packages/pubg-uc-md.webp",
+      "public/images/packages/pubg-uc.webp",
+      "public/images/packages/pubg-uc-lg.webp",
+      "public/images/packages/pubg-uc-mega.webp",
+      "public/images/packages/hok-token.webp",
+      "public/images/packages/welkin-moon.webp",
+      "public/images/packages/genesis-crystal.webp",
+      "public/images/packages/valorant-vp.webp",
+      "public/images/packages/robux-gold.webp",
     ];
     for (const rel of expectedAssets) {
       const fullPath = path.resolve(process.cwd(), rel);
       expect(fs.existsSync(fullPath), `Missing asset: ${rel}`).toBe(true);
       const stat = fs.statSync(fullPath);
       expect(stat.size, `Empty asset: ${rel}`).toBeGreaterThan(80);
+    }
+
+    // Ensure every single image under public/images is .webp for fastest load times
+    const walk = (dir: string): string[] =>
+      fs.readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
+        const full = path.join(dir, entry.name);
+        return entry.isDirectory() ? walk(full) : [full];
+      });
+    const allImages = walk(path.resolve(process.cwd(), "public/images"));
+    expect(allImages.length).toBeGreaterThanOrEqual(33);
+    for (const imgPath of allImages) {
+      expect(imgPath.endsWith(".webp"), `Non-WebP image found: ${imgPath}`).toBe(true);
     }
   });
 });

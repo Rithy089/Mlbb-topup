@@ -663,18 +663,18 @@ function GameTopupContent({
                             pkg.image ??
                             (pkg.iconType === "diamond"
                               ? game.slug === "free-fire"
-                                ? "/images/packages/ff-diamond.png"
-                                : "/images/packages/mlbb-diamond-sm.png"
+                                ? "/images/packages/ff-diamond.webp"
+                                : "/images/packages/mlbb-diamond-sm.webp"
                               : pkg.iconType === "uc"
-                                ? "/images/packages/pubg-uc.png"
+                                ? "/images/packages/pubg-uc.webp"
                                 : pkg.iconType === "token"
-                                  ? "/images/packages/hok-token.png"
+                                  ? "/images/packages/hok-token.webp"
                                   : pkg.iconType === "crystal"
-                                    ? "/images/packages/genesis-crystal.png"
+                                    ? "/images/packages/genesis-crystal.webp"
                                     : pkg.iconType === "vp"
-                                      ? "/images/packages/valorant-vp.png"
+                                      ? "/images/packages/valorant-vp.webp"
                                       : pkg.iconType === "robux"
-                                        ? "/images/packages/robux-gold.svg"
+                                        ? "/images/packages/robux-gold.webp"
                                         : undefined)
                           }
                           alt={pkg.nameEn}

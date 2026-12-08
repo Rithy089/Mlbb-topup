@@ -13,7 +13,7 @@ export const PAYMENT_METHODS: PaymentMethod[] = [
     badgeBg: "bg-[#E1232E]/15 border-[#E1232E]/40",
     badgeText: "text-[#FF6B73]",
     shortCode: "KHQR",
-    logoUrl: "/images/payments/khqr.svg",
+    logoUrl: "/images/payments/khqr.webp",
   },
   {
     id: "aba",
@@ -26,7 +26,7 @@ export const PAYMENT_METHODS: PaymentMethod[] = [
     badgeBg: "bg-[#007297]/20 border-[#0EA5E9]/40",
     badgeText: "text-sky-300",
     shortCode: "ABA",
-    logoUrl: "/images/payments/aba.jpg",
+    logoUrl: "/images/payments/aba.webp",
   },
   {
     id: "acleda",
@@ -39,7 +39,7 @@ export const PAYMENT_METHODS: PaymentMethod[] = [
     badgeBg: "bg-amber-500/15 border-amber-400/40",
     badgeText: "text-amber-300",
     shortCode: "ACL",
-    logoUrl: "/images/payments/acleda.jpg",
+    logoUrl: "/images/payments/acleda.webp",
   },
   {
     id: "wing",
@@ -52,7 +52,7 @@ export const PAYMENT_METHODS: PaymentMethod[] = [
     badgeBg: "bg-lime-500/15 border-lime-400/40",
     badgeText: "text-lime-300",
     shortCode: "WING",
-    logoUrl: "/images/payments/wing.jpg",
+    logoUrl: "/images/payments/wing.webp",
   },
 ];
 
@@ -123,7 +123,7 @@ export const GAMES_CATALOG: GameCatalogItem[] = [
         category: "passes",
         tag: "bestSeller",
         iconType: "pass",
-        image: "/images/packages/mlbb-weekly-pass.png",
+        image: "/images/packages/mlbb-weekly-pass.webp",
       },
       {
         id: "mlbb-starlight",
@@ -135,7 +135,7 @@ export const GAMES_CATALOG: GameCatalogItem[] = [
         category: "passes",
         tag: "hot",
         iconType: "pass",
-        image: "/images/packages/mlbb-starlight.png",
+        image: "/images/packages/mlbb-starlight.webp",
       },
       {
         id: "mlbb-twilight",
@@ -147,7 +147,7 @@ export const GAMES_CATALOG: GameCatalogItem[] = [
         category: "passes",
         tag: "instant",
         iconType: "pass",
-        image: "/images/packages/mlbb-twilight.png",
+        image: "/images/packages/mlbb-twilight.webp",
       },
       {
         id: "mlbb-11",
@@ -159,7 +159,7 @@ export const GAMES_CATALOG: GameCatalogItem[] = [
         category: "currency",
         tag: "instant",
         iconType: "diamond",
-        image: "/images/packages/mlbb-diamond-sm.png",
+        image: "/images/packages/mlbb-diamond-sm.webp",
       },
       {
         id: "mlbb-56",
@@ -171,7 +171,7 @@ export const GAMES_CATALOG: GameCatalogItem[] = [
         category: "currency",
         tag: "instant",
         iconType: "diamond",
-        image: "/images/packages/mlbb-diamond-sm.png",
+        image: "/images/packages/mlbb-diamond-sm.webp",
       },
       {
         id: "mlbb-86",
@@ -183,7 +183,7 @@ export const GAMES_CATALOG: GameCatalogItem[] = [
         category: "currency",
         tag: "bestSeller",
         iconType: "diamond",
-        image: "/images/packages/mlbb-diamond-sm.png",
+        image: "/images/packages/mlbb-diamond-sm.webp",
       },
       {
         id: "mlbb-172",
@@ -195,7 +195,7 @@ export const GAMES_CATALOG: GameCatalogItem[] = [
         category: "currency",
         tag: "hot",
         iconType: "diamond",
-        image: "/images/packages/mlbb-diamond-md.png",
+        image: "/images/packages/mlbb-diamond-md.webp",
       },
       {
         id: "mlbb-257",
@@ -207,7 +207,7 @@ export const GAMES_CATALOG: GameCatalogItem[] = [
         category: "currency",
         tag: "instant",
         iconType: "diamond",
-        image: "/images/packages/mlbb-diamond-md.png",
+        image: "/images/packages/mlbb-diamond-md.webp",
       },
       {
         id: "mlbb-344",
@@ -218,7 +218,7 @@ export const GAMES_CATALOG: GameCatalogItem[] = [
         priceUsd: 5.25,
         category: "currency",
         iconType: "diamond",
-        image: "/images/packages/mlbb-diamond-md.png",
+        image: "/images/packages/mlbb-diamond-md.webp",
       },
       {
         id: "mlbb-514",
@@ -230,7 +230,7 @@ export const GAMES_CATALOG: GameCatalogItem[] = [
         category: "currency",
         tag: "bestSeller",
         iconType: "diamond",
-        image: "/images/packages/mlbb-diamond-lg.png",
+        image: "/images/packages/mlbb-diamond-lg.webp",
       },
       {
         id: "mlbb-706",
@@ -242,7 +242,7 @@ export const GAMES_CATALOG: GameCatalogItem[] = [
         category: "currency",
         tag: "hot",
         iconType: "diamond",
-        image: "/images/packages/mlbb-diamond-lg.png",
+        image: "/images/packages/mlbb-diamond-lg.webp",
       },
       {
         id: "mlbb-1412",
@@ -254,7 +254,7 @@ export const GAMES_CATALOG: GameCatalogItem[] = [
         category: "currency",
         tag: "doubleBonus",
         iconType: "diamond",
-        image: "/images/packages/mlbb-diamond-lg.png",
+        image: "/images/packages/mlbb-diamond-lg.webp",
       },
       {
         id: "mlbb-2195",
@@ -266,7 +266,7 @@ export const GAMES_CATALOG: GameCatalogItem[] = [
         category: "currency",
         tag: "doubleBonus",
         iconType: "diamond",
-        image: "/images/packages/mlbb-diamond-xl.png",
+        image: "/images/packages/mlbb-diamond-xl.webp",
       },
       {
         id: "mlbb-3688",
@@ -278,7 +278,7 @@ export const GAMES_CATALOG: GameCatalogItem[] = [
         category: "currency",
         tag: "doubleBonus",
         iconType: "diamond",
-        image: "/images/packages/mlbb-diamond-xl.png",
+        image: "/images/packages/mlbb-diamond-xl.webp",
       },
     ],
   },
@@ -336,7 +336,7 @@ export const GAMES_CATALOG: GameCatalogItem[] = [
         category: "passes",
         tag: "bestSeller",
         iconType: "pass",
-        image: "/images/packages/ff-weekly.png",
+        image: "/images/packages/ff-weekly.webp",
       },
       {
         id: "ff-monthly",
@@ -348,7 +348,7 @@ export const GAMES_CATALOG: GameCatalogItem[] = [
         category: "passes",
         tag: "hot",
         iconType: "pass",
-        image: "/images/packages/ff-monthly.png",
+        image: "/images/packages/ff-monthly.webp",
       },
       {
         id: "ff-100",
@@ -472,7 +472,7 @@ export const GAMES_CATALOG: GameCatalogItem[] = [
         category: "passes",
         tag: "bestSeller",
         iconType: "pass",
-        image: "/images/packages/pubg-uc-mega.png",
+        image: "/images/packages/pubg-uc-mega.webp",
       },
       {
         id: "pubg-60",
@@ -484,7 +484,7 @@ export const GAMES_CATALOG: GameCatalogItem[] = [
         category: "currency",
         tag: "instant",
         iconType: "uc",
-        image: "/images/packages/pubg-uc-sm.png",
+        image: "/images/packages/pubg-uc-sm.webp",
       },
       {
         id: "pubg-325",
@@ -496,7 +496,7 @@ export const GAMES_CATALOG: GameCatalogItem[] = [
         category: "currency",
         tag: "bestSeller",
         iconType: "uc",
-        image: "/images/packages/pubg-uc-md.png",
+        image: "/images/packages/pubg-uc-md.webp",
       },
       {
         id: "pubg-660",
@@ -508,7 +508,7 @@ export const GAMES_CATALOG: GameCatalogItem[] = [
         category: "currency",
         tag: "hot",
         iconType: "uc",
-        image: "/images/packages/pubg-uc.png",
+        image: "/images/packages/pubg-uc.webp",
       },
       {
         id: "pubg-1800",
@@ -520,7 +520,7 @@ export const GAMES_CATALOG: GameCatalogItem[] = [
         category: "currency",
         tag: "instant",
         iconType: "uc",
-        image: "/images/packages/pubg-uc-lg.png",
+        image: "/images/packages/pubg-uc-lg.webp",
       },
       {
         id: "pubg-3850",
@@ -532,7 +532,7 @@ export const GAMES_CATALOG: GameCatalogItem[] = [
         category: "currency",
         tag: "doubleBonus",
         iconType: "uc",
-        image: "/images/packages/pubg-uc-lg.png",
+        image: "/images/packages/pubg-uc-lg.webp",
       },
       {
         id: "pubg-8100",
@@ -544,7 +544,7 @@ export const GAMES_CATALOG: GameCatalogItem[] = [
         category: "currency",
         tag: "doubleBonus",
         iconType: "uc",
-        image: "/images/packages/pubg-uc-mega.png",
+        image: "/images/packages/pubg-uc-mega.webp",
       },
     ],
   },
@@ -602,7 +602,7 @@ export const GAMES_CATALOG: GameCatalogItem[] = [
         category: "passes",
         tag: "bestSeller",
         iconType: "pass",
-        image: "/images/packages/hok-token.png",
+        image: "/images/packages/hok-token.webp",
       },
       {
         id: "hok-weekly-plus",
@@ -614,7 +614,7 @@ export const GAMES_CATALOG: GameCatalogItem[] = [
         category: "passes",
         tag: "hot",
         iconType: "pass",
-        image: "/images/packages/hok-token.png",
+        image: "/images/packages/hok-token.webp",
       },
       {
         id: "hok-16",
@@ -759,7 +759,7 @@ export const GAMES_CATALOG: GameCatalogItem[] = [
         category: "passes",
         tag: "bestSeller",
         iconType: "pass",
-        image: "/images/packages/welkin-moon.png",
+        image: "/images/packages/welkin-moon.webp",
       },
       {
         id: "gi-60",

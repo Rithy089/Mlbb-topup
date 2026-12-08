@@ -2,10 +2,11 @@ import { useState } from "react";
 import { STORE_CONFIG } from "../config/store";
 import type { GameSlug, PaymentMethodId, TopupPackage } from "../types/topup";
 
-export const BRAND_LOGO_URL = "/images/brand/logo-miku-khmer.jpg";
+export const BRAND_LOGO_URL = "/images/brand/logo-miku-khmer.webp";
 
 /**
- * Miku Nakano Khmer-style anime mascot logo emblem used in Navbar, Footer, and corner watermarks.
+ * Frameless transparent Miku Nakano Khmer-style anime mascot logo with a subtle cyan glow,
+ * used in Navbar, Footer, Hero, and corner watermarks.
  */
 export function BrandMascotLogo({
   size = "md",
@@ -16,34 +17,35 @@ export function BrandMascotLogo({
 }) {
   const sizeClass =
     size === "xs"
-      ? "h-4 w-4 ring-1"
+      ? "h-5 w-5"
       : size === "sm"
-        ? "h-9 w-9 ring-[1.5px]"
+        ? "h-10 w-10"
         : size === "lg"
-          ? "h-14 w-14 ring-2"
-          : "h-10 w-10 sm:h-11 sm:w-11 ring-2";
+          ? "h-20 w-20"
+          : "h-11 w-11 sm:h-12 sm:w-12";
 
   return (
     <div
-      className={`relative shrink-0 overflow-hidden rounded-full ring-cyan-300/85 bg-[#06B6D4] shadow-[0_0_22px_-2px_rgba(34,211,238,0.6)] ${sizeClass} ${className}`}
+      className={`relative inline-flex shrink-0 items-center justify-center ${sizeClass} ${className}`}
     >
       <img
         src={BRAND_LOGO_URL}
         alt={`${STORE_CONFIG.storeName} Miku Khmer Logo`}
-        className="h-full w-full object-cover scale-105"
+        decoding="async"
+        className="h-full w-full object-contain drop-shadow-[0_0_8px_rgba(34,211,238,0.55)]"
       />
     </div>
   );
 }
 
 const GAME_IMAGE_PATHS: Record<GameSlug, string> = {
-  mlbb: "/images/games/mlbb.jpg",
-  "free-fire": "/images/games/free-fire.jpg",
-  "pubg-mobile": "/images/games/pubg-mobile.jpg",
-  "honor-of-kings": "/images/games/honor-of-kings.jpg",
-  "genshin-impact": "/images/games/genshin-impact.jpg",
-  valorant: "/images/games/valorant-logo.svg",
-  roblox: "/images/games/roblox.jpg",
+  mlbb: "/images/games/mlbb.webp",
+  "free-fire": "/images/games/free-fire.webp",
+  "pubg-mobile": "/images/games/pubg-mobile.webp",
+  "honor-of-kings": "/images/games/honor-of-kings.webp",
+  "genshin-impact": "/images/games/genshin-impact.webp",
+  valorant: "/images/games/valorant-logo.webp",
+  roblox: "/images/games/roblox.webp",
 };
 
 const GAME_ALT_NAMES: Record<GameSlug, string> = {
@@ -147,8 +149,10 @@ export function PaymentMethodLogo({
       >
         {!imgFailed ? (
           <img
-            src="/images/payments/khqr.svg"
+            src="/images/payments/khqr.webp"
             alt="Bakong KHQR"
+            loading="lazy"
+            decoding="async"
             onError={() => setImgFailed(true)}
             className={`object-contain brightness-0 invert ${
               size === "sm" ? "h-3.5 w-auto" : "h-4 w-auto"
@@ -162,9 +166,9 @@ export function PaymentMethodLogo({
   }
 
   const map: Record<Exclude<PaymentMethodId, "khqr">, { src: string; alt: string; bg: string }> = {
-    aba: { src: "/images/payments/aba.jpg", alt: "ABA Bank", bg: "#005E7C" },
-    acleda: { src: "/images/payments/acleda.jpg", alt: "ACLEDA Bank", bg: "#1B3358" },
-    wing: { src: "/images/payments/wing.jpg", alt: "Wing Bank", bg: "#78BE20" },
+    aba: { src: "/images/payments/aba.webp", alt: "ABA Bank", bg: "#005E7C" },
+    acleda: { src: "/images/payments/acleda.webp", alt: "ACLEDA Bank", bg: "#1B3358" },
+    wing: { src: "/images/payments/wing.webp", alt: "Wing Bank", bg: "#78BE20" },
   };
   const info = map[methodId];
 

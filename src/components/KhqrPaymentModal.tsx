@@ -435,8 +435,9 @@ export function KhqrPaymentModal({
               <div className="flex items-center gap-2.5">
                 <div className="flex h-7 items-center rounded-md bg-white px-2 py-1 shadow-sm">
                   <img
-                    src="/images/payments/khqr.svg"
+                    src="/images/payments/khqr.webp"
                     alt="KHQR"
+                    decoding="async"
                     className="h-3.5 w-auto object-contain"
                   />
                 </div>
