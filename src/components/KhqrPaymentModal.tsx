@@ -17,7 +17,11 @@ import { formatKhr, formatUsd } from "../config/store";
 import { PAYMENT_METHODS } from "../data/games";
 import { PaymentMethodLogo } from "./GameArtwork";
 import { useI18n } from "../i18n/useI18n";
-import { confirmDemoPayment } from "../services/paymentService";
+import {
+  confirmDemoPayment,
+  submitPaymentSlipRef,
+  verifyKhqrPaymentOnDemand,
+} from "../services/paymentService";
 import { downloadKhqrSlipPng, downloadOrderReceiptPng } from "../lib/slipExporter";
 import type {
   GameCatalogItem,
@@ -66,6 +70,9 @@ export function KhqrPaymentModal({
     session ? Math.max(0, Math.ceil((session.expiresAt - Date.now()) / 1000)) : 300
   );
   const [simulating, setSimulating] = useState(false);
+  const [checkingBakong, setCheckingBakong] = useState(false);
+  const [slipRef, setSlipRef] = useState("");
+  const [submittingSlip, setSubmittingSlip] = useState(false);
   const [downloading, setDownloading] = useState(false);
   const [completedOrder, setCompletedOrder] = useState<TopupOrder | null>(null);
   const [copied, setCopied] = useState(false);
@@ -169,34 +176,67 @@ export function KhqrPaymentModal({
     }
   };
 
+  const completeOrderUi = () => {
+    const nowIso = new Date().toISOString();
+    const finishedOrder: TopupOrder = {
+      orderId: session.orderId,
+      gameSlug: game.slug,
+      gameName: game.name,
+      packageId: selectedPackage.id,
+      packageNameEn: selectedPackage.nameEn,
+      packageNameKm: selectedPackage.nameKm,
+      accountDisplay,
+      playerIdRaw,
+      verifiedNickname,
+      paymentMethod: session.paymentMethod,
+      promoCode,
+      discountUsd,
+      amountUsd: session.amountUsd,
+      amountKhr: session.amountKhr,
+      status: "completed",
+      createdAt: nowIso,
+      completedAt: nowIso,
+    };
+    setCompletedOrder(finishedOrder);
+    onPaymentCompleted(finishedOrder);
+    onNotify(t("toastPaymentSuccess"), "success");
+  };
+
+  const handleVerifyBakongClick = async () => {
+    if (checkingBakong || isExpired) return;
+    setCheckingBakong(true);
+    try {
+      const res = await verifyKhqrPaymentOnDemand(session.orderId, session.md5);
+      if (res.paid) {
+        completeOrderUi();
+      } else {
+        onNotify(res.message || t("paymentNotYetFound"), "info");
+      }
+    } finally {
+      setCheckingBakong(false);
+    }
+  };
+
+  const handleSubmitSlip = async () => {
+    if (submittingSlip || isExpired) return;
+    setSubmittingSlip(true);
+    try {
+      await submitPaymentSlipRef(session.orderId, slipRef.trim() || "BANK-TRANSFER");
+      onNotify(t("slipSubmittedToast"), "success");
+      const id = session.orderId;
+      onClose();
+      onOpenTrackOrder(id);
+    } finally {
+      setSubmittingSlip(false);
+    }
+  };
+
   const handleSimulateSuccess = async () => {
     if (simulating || isExpired) return;
     setSimulating(true);
     try {
       await confirmDemoPayment(session.orderId);
-      const nowIso = new Date().toISOString();
-      const finishedOrder: TopupOrder = {
-        orderId: session.orderId,
-        gameSlug: game.slug,
-        gameName: game.name,
-        packageId: selectedPackage.id,
-        packageNameEn: selectedPackage.nameEn,
-        packageNameKm: selectedPackage.nameKm,
-        accountDisplay,
-        playerIdRaw,
-        verifiedNickname,
-        paymentMethod: session.paymentMethod,
-        promoCode,
-        discountUsd,
-        amountUsd: session.amountUsd,
-        amountKhr: session.amountKhr,
-        status: "completed",
-        createdAt: nowIso,
-        completedAt: nowIso,
-      };
-      setCompletedOrder(finishedOrder);
-      onPaymentCompleted(finishedOrder);
-      onNotify(t("toastPaymentSuccess"), "success");
+      completeOrderUi();
     } finally {
       setSimulating(false);
     }
@@ -483,6 +523,27 @@ export function KhqrPaymentModal({
 
               {/* Action Buttons */}
               <div className="space-y-2.5 pt-1">
+                {session.canAutoVerify && (
+                  <button
+                    type="button"
+                    disabled={checkingBakong || isExpired}
+                    onClick={handleVerifyBakongClick}
+                    className="flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#E1232E] to-rose-500 py-3 text-sm font-extrabold text-white shadow-lg shadow-rose-500/25 transition hover:brightness-110 disabled:opacity-50"
+                  >
+                    {checkingBakong ? (
+                      <>
+                        <Loader2 className="h-4 w-4 animate-spin" />
+                        <span>{t("verifyingKhqrBtn")}</span>
+                      </>
+                    ) : (
+                      <>
+                        <CheckCircle2 className="h-5 w-5" />
+                        <span>{t("verifyKhqrBtn")}</span>
+                      </>
+                    )}
+                  </button>
+                )}
+
                 <button
                   type="button"
                   disabled={simulating || isExpired}
@@ -501,6 +562,32 @@ export function KhqrPaymentModal({
                     </>
                   )}
                 </button>
+
+                {/* Manual Bank Ref / Slip Submission for $0 Telegram Admin Approval */}
+                {!isExpired && (
+                  <div className="rounded-xl border border-white/10 bg-[#151E33] p-2.5">
+                    <p className="text-[11px] font-semibold text-slate-300 mb-1.5">
+                      {t("slipSubmitTitle")}
+                    </p>
+                    <div className="flex gap-1.5">
+                      <input
+                        type="text"
+                        value={slipRef}
+                        onChange={(e) => setSlipRef(e.target.value)}
+                        placeholder={t("slipRefPlaceholder")}
+                        className="flex-1 min-w-0 rounded-lg border border-white/10 bg-[#0B0F19] px-2.5 py-1.5 text-xs text-white placeholder:text-slate-500 outline-none focus:border-cyan-400/60"
+                      />
+                      <button
+                        type="button"
+                        disabled={submittingSlip}
+                        onClick={handleSubmitSlip}
+                        className="shrink-0 rounded-lg bg-cyan-400/20 border border-cyan-400/40 px-3 py-1.5 text-xs font-bold text-cyan-200 hover:bg-cyan-400/30 disabled:opacity-50"
+                      >
+                        {submittingSlip ? "..." : t("slipSubmitBtn")}
+                      </button>
+                    </div>
+                  </div>
+                )}
 
                 <div className="grid grid-cols-2 gap-2.5">
                   <button

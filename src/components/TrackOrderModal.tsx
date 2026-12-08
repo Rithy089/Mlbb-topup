@@ -14,7 +14,7 @@ import {
 import { formatKhr, formatUsd } from "../config/store";
 import { PAYMENT_METHODS } from "../data/games";
 import { useI18n } from "../i18n/useI18n";
-import { searchOrders, updateOrderStatus } from "../services/orderService";
+import { searchOrders, syncOrdersWithBackend, updateOrderStatus } from "../services/orderService";
 import { downloadOrderReceiptPng } from "../lib/slipExporter";
 import { GameArtwork } from "./GameArtwork";
 import type { OrderStatus, TopupOrder } from "../types/topup";
@@ -42,12 +42,19 @@ export function TrackOrderModal({
 
   useEffect(() => {
     if (!open) return;
+    let active = true;
+    syncOrdersWithBackend(query).then((merged) => {
+      if (active) setOrders(merged);
+    });
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === "Escape") onClose();
     };
     window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
-  }, [open, onClose]);
+    return () => {
+      active = false;
+      window.removeEventListener("keydown", onKeyDown);
+    };
+  }, [open, query, onClose]);
 
   if (!open) return null;
 

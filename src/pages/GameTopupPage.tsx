@@ -192,6 +192,8 @@ function GameTopupContent({
         const display = formatAccountDisplay(game.slug, accountValues);
         setSavedAccounts(saveRecentAccount(game.slug, accountValues, display, result.nickname));
         onNotify(`${t("toastVerified")}: ${result.nickname}`, "success");
+      } else if (result.customError) {
+        onNotify(result.customError, "error");
       }
     } finally {
       setVerifying(false);
@@ -256,8 +258,16 @@ function GameTopupContent({
     const finalAmountUsd = pricing.finalUsd;
     const session = await createKhqrPaymentSession({
       gameSlug: game.slug,
+      gameName: game.name,
       packageId: selectedPackage.id,
+      packageNameEn: selectedPackage.nameEn,
+      packageNameKm: selectedPackage.nameKm,
       accountDisplay: display,
+      playerIdRaw: accountValues.userId.trim(),
+      zoneId: accountValues.zoneId.trim(),
+      verifiedNickname: resolvedNickname,
+      promoCode: pricing.activeCode,
+      discountUsd: pricing.discountUsd,
       amountUsd: finalAmountUsd,
       paymentMethod,
     });
@@ -522,10 +532,13 @@ function GameTopupContent({
                     {verification.region ? ` (${verification.region})` : ""}
                   </span>
                 </div>
-              ) : verification?.errorKey ? (
+              ) : verification?.errorKey || verification?.customError ? (
                 <div className="inline-flex items-center gap-2 rounded-xl border border-rose-400/40 bg-rose-500/15 px-3.5 py-2 text-xs font-semibold text-rose-200 animate-fade-in">
                   <AlertCircle className="h-4 w-4 shrink-0" />
-                  <span>{t(verification.errorKey)}</span>
+                  <span>
+                    {verification.customError ??
+                      (verification.errorKey ? t(verification.errorKey) : "")}
+                  </span>
                 </div>
               ) : (
                 <p className="text-xs text-slate-400">{t("verifyHint")}</p>

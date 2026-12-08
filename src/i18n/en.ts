@@ -215,6 +215,15 @@ export const en = {
   liveFeedBadge: "LIVE",
   liveFeedJustToppedUp: "just topped up",
   liveFeedAgo: "ago",
+
+  // Real Backend Payment Verification & Slip Submit
+  verifyKhqrBtn: "I Already Paid — Verify KHQR",
+  verifyingKhqrBtn: "Checking Bakong KHQR...",
+  slipSubmitTitle: "Paid via Bank App? Send Transfer Ref for Admin Approval",
+  slipRefPlaceholder: "Transaction Ref / Last 4 digits (optional)",
+  slipSubmitBtn: "Send to Admin",
+  slipSubmittedToast: "Payment ref submitted! Admin will verify & deliver shortly.",
+  paymentNotYetFound: "Payment not detected yet. Wait 5s after paying or submit your ref below.",
 } as const;
 
 export type TranslationKey = keyof typeof en;

@@ -91,3 +91,37 @@ export function searchOrders(query: string): TopupOrder[] {
       o.gameName.toLowerCase().includes(q)
   );
 }
+
+/**
+ * Fetches live orders from `GET /api/orders` (Supabase / local server store) and merges
+ * with localStorage orders so Telegram admin approvals appear immediately in Track Order.
+ */
+export async function syncOrdersWithBackend(query = ""): Promise<TopupOrder[]> {
+  const local = searchOrders(query);
+  if (typeof fetch !== "function" || typeof window === "undefined" || !window.location?.origin) {
+    return local;
+  }
+  try {
+    const res = await fetch(`/api/orders?q=${encodeURIComponent(query)}`);
+    if (!res.ok) return local;
+    const data = (await res.json()) as { orders?: TopupOrder[] };
+    const remote = Array.isArray(data.orders) ? data.orders : [];
+    if (remote.length === 0) return local;
+
+    const mergedMap = new Map<string, TopupOrder>();
+    for (const o of local) mergedMap.set(o.orderId, o);
+    // Remote server state takes priority (e.g. Admin approved via Telegram)
+    for (const o of remote) mergedMap.set(o.orderId, o);
+
+    const merged = [...mergedMap.values()].sort(
+      (a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
+    );
+
+    if (!query.trim()) {
+      writeRawOrders(merged);
+    }
+    return merged;
+  } catch {
+    return local;
+  }
+}

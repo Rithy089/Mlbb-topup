@@ -217,4 +217,13 @@ export const km: TranslationDictionary = {
   liveFeedBadge: "ផ្ទាល់",
   liveFeedJustToppedUp: "ទើបតែបញ្ចូល",
   liveFeedAgo: "មុន",
+
+  // Real Backend Payment Verification & Slip Submit
+  verifyKhqrBtn: "ខ្ញុំបានបង់ប្រាក់រួច — ផ្ទៀងផ្ទាត់ KHQR",
+  verifyingKhqrBtn: "កំពុងពិនិត្យបាគង KHQR...",
+  slipSubmitTitle: "បានផ្ទេរប្រាក់រួច? ផ្ញើលេខយោងទៅ Admin ដើម្បីអនុម័ត",
+  slipRefPlaceholder: "លេខយោងផ្ទេរប្រាក់ / លេខ ៤ ខ្ទង់ចុងក្រោយ",
+  slipSubmitBtn: "ផ្ញើទៅ Admin",
+  slipSubmittedToast: "បានផ្ញើលេខយោងជោគជ័យ! Admin នឹងពិនិត្យ និងបញ្ចូលជូនភ្លាមៗ។",
+  paymentNotYetFound: "មិនទាន់ឃើញការបង់ប្រាក់ទេ។ សូមរង់ចាំ ៥ វិនាទី ឬផ្ញើលេខយោងខាងក្រោម។",
 };

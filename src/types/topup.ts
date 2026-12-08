@@ -112,6 +112,8 @@ export interface PlayerVerificationResult {
   verified: boolean;
   nickname?: string;
   region?: string;
+  source?: string;
+  customError?: string;
   errorKey?:
     | "errRequired"
     | "errMlbbUserId"
@@ -147,6 +149,7 @@ export interface TopupOrder {
 export interface KhqrPaymentSession {
   orderId: string;
   qrPayload: string;
+  md5?: string;
   merchantName: string;
   merchantCity: string;
   amountUsd: number;
@@ -154,4 +157,6 @@ export interface KhqrPaymentSession {
   paymentMethod: PaymentMethodId;
   expiresAt: number;
   ttlSeconds: number;
+  mode?: "live-khqr" | "demo-khqr";
+  canAutoVerify?: boolean;
 }

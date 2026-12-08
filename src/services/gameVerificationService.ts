@@ -93,9 +93,9 @@ export function formatAccountDisplay(
 }
 
 /**
- * INTEGRATION POINT — Game Account Verification (Nickname Check)
- * Replace the mock lookup below with your real supplier API call (e.g., Smile.One,
- * Codashop/MooGold/APIGames/Digiflazz backend proxy) via `fetch("/api/verify-player", ...)`.
+ * Calls our real backend `POST /api/verify-player` (which uses official free Roblox &
+ * Genshin APIs + MooGold / RapidAPI for MLBB, FF, PUBG, HOK), gracefully falling back
+ * to local demo verification when running purely offline/static.
  */
 export async function verifyGameAccount(
   gameSlug: GameSlug,
@@ -106,8 +106,53 @@ export async function verifyGameAccount(
     return validation;
   }
 
-  // Simulated network latency for realistic UX
-  await new Promise((resolve) => window.setTimeout(resolve, 680));
+  // Attempt live backend lookup first (works in Vite dev with `npm run dev:api` and on Vercel)
+  if (typeof fetch === "function" && typeof window !== "undefined" && window.location?.origin) {
+    try {
+      const res = await fetch("/api/verify-player", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          gameSlug,
+          userId: values.userId.trim(),
+          zoneId: values.zoneId.trim(),
+          server: values.server,
+        }),
+      });
+      if (res.ok) {
+        const data = (await res.json()) as {
+          valid?: boolean;
+          verified?: boolean;
+          nickname?: string;
+          region?: string;
+          source?: string;
+          error?: string;
+        };
+        if (data.verified && data.nickname) {
+          return {
+            valid: true,
+            verified: true,
+            nickname: data.nickname,
+            region: data.region,
+            source: data.source,
+          };
+        }
+        if (data.valid === false && data.error) {
+          return {
+            valid: false,
+            verified: false,
+            customError: data.error,
+            source: data.source,
+          };
+        }
+      }
+    } catch {
+      // Backend unreachable (e.g., static preview / unit tests) — fall through cleanly to demo mock
+    }
+  }
+
+  // Local demo fallback
+  await new Promise((resolve) => window.setTimeout(resolve, 450));
 
   if (gameSlug === "valorant") {
     const [riotName] = values.userId.trim().split("#");
@@ -116,6 +161,7 @@ export async function verifyGameAccount(
       verified: true,
       nickname: riotName,
       region: "AP / SEA",
+      source: "demo",
     };
   }
 
@@ -125,6 +171,7 @@ export async function verifyGameAccount(
       verified: true,
       nickname: `@${values.userId.trim()}`,
       region: "Global",
+      source: "demo",
     };
   }
 
@@ -136,5 +183,6 @@ export async function verifyGameAccount(
     verified: true,
     nickname: pool[idx],
     region: gameSlug === "genshin-impact" ? values.server || "Asia" : "Cambodia / SEA",
+    source: "demo",
   };
 }
