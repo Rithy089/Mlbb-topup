@@ -1,18 +1,22 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import {
   Check,
   CheckCircle2,
   Clock,
   Copy,
+  Download,
   ReceiptText,
   Search,
+  ShieldCheck,
   X,
   XCircle,
 } from "lucide-react";
 import { formatKhr, formatUsd } from "../config/store";
 import { PAYMENT_METHODS } from "../data/games";
 import { useI18n } from "../i18n/useI18n";
-import { searchOrders } from "../services/orderService";
+import { searchOrders, updateOrderStatus } from "../services/orderService";
+import { downloadOrderReceiptPng } from "../lib/slipExporter";
+import { GameArtwork } from "./GameArtwork";
 import type { OrderStatus, TopupOrder } from "../types/topup";
 
 interface TrackOrderModalProps {
@@ -22,6 +26,8 @@ interface TrackOrderModalProps {
   onNotify: (message: string, variant?: "success" | "info" | "error") => void;
 }
 
+type StatusFilter = "all" | OrderStatus;
+
 export function TrackOrderModal({
   open,
   initialQuery = "",
@@ -30,14 +36,35 @@ export function TrackOrderModal({
 }: TrackOrderModalProps) {
   const { t, pick, locale } = useI18n();
   const [query, setQuery] = useState(initialQuery);
+  const [statusFilter, setStatusFilter] = useState<StatusFilter>("all");
   const [orders, setOrders] = useState<TopupOrder[]>(() => searchOrders(initialQuery));
   const [copiedId, setCopiedId] = useState<string | null>(null);
 
+  useEffect(() => {
+    if (!open) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") onClose();
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [open, onClose]);
+
   if (!open) return null;
+
+  const visibleOrders =
+    statusFilter === "all"
+      ? orders
+      : orders.filter((order) => order.status === statusFilter);
 
   const handleSearch = (val: string) => {
     setQuery(val);
     setOrders(searchOrders(val));
+  };
+
+  const handleCompleteProcessingOrder = (orderId: string) => {
+    updateOrderStatus(orderId, "completed");
+    setOrders(searchOrders(query));
+    onNotify(t("toastOrderCompleted"), "success");
   };
 
   const handleCopy = async (orderId: string) => {
@@ -87,13 +114,20 @@ export function TrackOrderModal({
     }
   };
 
+  const filterButtons: { id: StatusFilter; label: string }[] = [
+    { id: "all", label: t("trackFilterAll") },
+    { id: "completed", label: t("statusCompleted") },
+    { id: "processing", label: t("statusProcessing") },
+    { id: "expired", label: t("statusExpired") },
+  ];
+
   return (
     <div
       className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-3.5 sm:p-5 backdrop-blur-md animate-fade-in"
       onClick={onClose}
     >
       <div
-        className="flex max-h-[86vh] w-full max-w-xl flex-col overflow-hidden rounded-3xl border border-white/15 bg-[#0F1626] shadow-2xl animate-scale-in"
+        className="flex max-h-[88vh] w-full max-w-xl flex-col overflow-hidden rounded-3xl border border-white/15 bg-[#0F1626] shadow-2xl animate-scale-in"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}
@@ -119,8 +153,8 @@ export function TrackOrderModal({
           </button>
         </div>
 
-        {/* Search Input */}
-        <div className="border-b border-white/[0.06] px-5 py-3.5">
+        {/* Search Input + Status Filter Chips */}
+        <div className="border-b border-white/[0.06] px-5 py-3.5 space-y-2.5">
           <div className="relative">
             <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
             <input
@@ -141,18 +175,38 @@ export function TrackOrderModal({
               </button>
             )}
           </div>
+
+          <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
+            {filterButtons.map((btn) => (
+              <button
+                key={btn.id}
+                type="button"
+                onClick={() => setStatusFilter(btn.id)}
+                className={`shrink-0 rounded-lg border px-2.5 py-1 text-[11px] font-bold transition ${
+                  statusFilter === btn.id
+                    ? "border-cyan-400/60 bg-cyan-400/15 text-cyan-200"
+                    : "border-white/10 bg-[#151E33] text-slate-400 hover:text-white"
+                }`}
+              >
+                {btn.label}
+              </button>
+            ))}
+          </div>
         </div>
 
         {/* Orders List */}
         <div className="flex-1 overflow-y-auto p-5 space-y-3">
           <div className="flex items-center justify-between">
             <p className="text-xs font-bold uppercase tracking-wider text-slate-400">
-              {t("trackRecentTitle")} ({orders.length})
+              {t("trackRecentTitle")} ({visibleOrders.length})
             </p>
-            {query && (
+            {(query || statusFilter !== "all") && (
               <button
                 type="button"
-                onClick={() => handleSearch("")}
+                onClick={() => {
+                  handleSearch("");
+                  setStatusFilter("all");
+                }}
                 className="text-xs font-semibold text-cyan-300 hover:underline"
               >
                 {t("trackShowAll")}
@@ -160,20 +214,23 @@ export function TrackOrderModal({
             )}
           </div>
 
-          {orders.length === 0 ? (
+          {visibleOrders.length === 0 ? (
             <div className="rounded-2xl border border-white/10 bg-[#151E33] p-8 text-center">
               <p className="text-sm font-bold text-white">{t("trackEmptyTitle")}</p>
               <p className="mt-1 text-xs text-slate-400">{t("trackEmptyDesc")}</p>
               <button
                 type="button"
-                onClick={() => handleSearch("")}
+                onClick={() => {
+                  handleSearch("");
+                  setStatusFilter("all");
+                }}
                 className="mt-4 rounded-xl bg-cyan-400/15 border border-cyan-400/35 px-4 py-2 text-xs font-bold text-cyan-200 hover:bg-cyan-400/25"
               >
                 {t("trackShowAll")}
               </button>
             </div>
           ) : (
-            orders.map((order) => {
+            visibleOrders.map((order) => {
               const pm = PAYMENT_METHODS.find((m) => m.id === order.paymentMethod);
               const isSample = order.orderId === "KH-2026-ML88";
               return (
@@ -205,15 +262,20 @@ export function TrackOrderModal({
                   </div>
 
                   <div className="mt-3 flex items-start justify-between gap-3">
-                    <div className="min-w-0">
-                      <p className="font-bold text-sm text-white">{order.gameName}</p>
-                      <p className="text-xs font-semibold text-amber-300">
-                        {pick(order.packageNameEn, order.packageNameKm)}
-                      </p>
-                      <p className="mt-1 text-xs text-slate-400">
-                        ID: <span className="font-mono text-slate-200">{order.accountDisplay}</span>
-                        {order.verifiedNickname ? ` • ${order.verifiedNickname}` : ""}
-                      </p>
+                    <div className="flex items-start gap-3 min-w-0">
+                      <div className="h-12 w-12 shrink-0 overflow-hidden rounded-xl border border-white/10">
+                        <GameArtwork slug={order.gameSlug} className="h-12 w-12" />
+                      </div>
+                      <div className="min-w-0">
+                        <p className="font-bold text-sm text-white truncate">{order.gameName}</p>
+                        <p className="text-xs font-semibold text-amber-300 truncate">
+                          {pick(order.packageNameEn, order.packageNameKm)}
+                        </p>
+                        <p className="mt-1 text-xs text-slate-400 truncate">
+                          ID: <span className="font-mono text-slate-200">{order.accountDisplay}</span>
+                          {order.verifiedNickname ? ` • ${order.verifiedNickname}` : ""}
+                        </p>
+                      </div>
                     </div>
 
                     <div className="shrink-0 text-right">
@@ -230,8 +292,33 @@ export function TrackOrderModal({
                     <span>
                       {t("paymentVia")}:{" "}
                       <strong className="text-slate-200">{pm?.name ?? "Bakong KHQR"}</strong>
+                      {" • "}
+                      {formatTimestamp(order.createdAt)}
                     </span>
-                    <span>{formatTimestamp(order.createdAt)}</span>
+
+                    <div className="flex items-center gap-1.5">
+                      {order.status === "processing" && (
+                        <button
+                          type="button"
+                          onClick={() => handleCompleteProcessingOrder(order.orderId)}
+                          className="inline-flex items-center gap-1 rounded-lg bg-emerald-500/20 border border-emerald-400/40 px-2.5 py-1 text-[11px] font-bold text-emerald-300 hover:bg-emerald-500/30"
+                        >
+                          <ShieldCheck className="h-3 w-3" />
+                          {t("markDemoPaid")}
+                        </button>
+                      )}
+                      <button
+                        type="button"
+                        onClick={() => {
+                          downloadOrderReceiptPng(order);
+                          onNotify(t("toastReceiptDownloaded"), "success");
+                        }}
+                        className="inline-flex items-center gap-1 rounded-lg border border-white/15 bg-white/[0.05] px-2.5 py-1 text-[11px] font-bold text-slate-200 hover:border-cyan-400/40 hover:text-cyan-200"
+                      >
+                        <Download className="h-3 w-3" />
+                        PNG
+                      </button>
+                    </div>
                   </div>
                 </div>
               );

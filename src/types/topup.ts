@@ -133,6 +133,8 @@ export interface TopupOrder {
   playerIdRaw: string;
   verifiedNickname?: string;
   paymentMethod: PaymentMethodId;
+  promoCode?: string;
+  discountUsd?: number;
   amountUsd: number;
   amountKhr: number;
   status: OrderStatus;

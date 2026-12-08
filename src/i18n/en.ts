@@ -191,6 +191,30 @@ export const en = {
   toastPaymentSuccess: "Payment confirmed! Order completed.",
   toastVerified: "Account verified",
   toastCheckForm: "Please complete your account ID and select a package.",
+  toastDemoFilled: "Demo ID filled — click Check ID to verify!",
+  toastReceiptDownloaded: "Order receipt PNG downloaded",
+  toastReceiptCopied: "Receipt summary copied to clipboard",
+  toastPromoApplied: "Promo code applied!",
+  toastOrderCompleted: "Demo order marked as completed!",
+
+  // Enhanced Interactive Features
+  fillDemoId: "Try Demo ID",
+  recentIdsLabel: "Recent",
+  promoTitle: "Promo / Voucher Code (Optional)",
+  promoPlaceholder: "Enter code (KHPLAY5, WELCOME, MLBB10)",
+  promoApply: "Apply",
+  promoRemove: "Remove",
+  promoDiscountLabel: "Promo Discount",
+  promoInvalid: "Invalid promo code. Try KHPLAY5, WELCOME, or MLBB10.",
+  promoMinSpend: "Selected package is below the minimum spend for this promo.",
+  promoWrongGame: "This promo code is valid for Mobile Legends only.",
+  downloadReceiptPng: "Download Receipt",
+  copyReceiptText: "Copy Receipt",
+  trackFilterAll: "All",
+  markDemoPaid: "Complete Demo Payment",
+  liveFeedBadge: "LIVE",
+  liveFeedJustToppedUp: "just topped up",
+  liveFeedAgo: "ago",
 } as const;
 
 export type TranslationKey = keyof typeof en;

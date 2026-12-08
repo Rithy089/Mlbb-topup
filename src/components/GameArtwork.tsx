@@ -1,4 +1,25 @@
+import { useState } from "react";
 import type { GameSlug, TopupPackage } from "../types/topup";
+
+const GAME_IMAGE_PATHS: Record<GameSlug, string> = {
+  mlbb: "/images/games/mlbb.jpg",
+  "free-fire": "/images/games/free-fire.jpg",
+  "pubg-mobile": "/images/games/pubg-mobile.jpg",
+  "honor-of-kings": "/images/games/honor-of-kings.jpg",
+  "genshin-impact": "/images/games/genshin-impact.jpg",
+  valorant: "/images/games/valorant.jpg",
+  roblox: "/images/games/roblox.jpg",
+};
+
+const GAME_ALT_NAMES: Record<GameSlug, string> = {
+  mlbb: "Mobile Legends: Bang Bang",
+  "free-fire": "Free Fire",
+  "pubg-mobile": "PUBG Mobile",
+  "honor-of-kings": "Honor of Kings",
+  "genshin-impact": "Genshin Impact",
+  valorant: "Valorant",
+  roblox: "Roblox",
+};
 
 interface GameArtworkProps {
   slug: GameSlug;
@@ -6,9 +27,29 @@ interface GameArtworkProps {
 }
 
 /**
- * Custom vector game artwork cards — crisp at any DPI with zero external image dependencies.
+ * Renders the high-resolution custom game cover art from `public/images/games/`,
+ * automatically falling back to crisp vector SVG artwork if an image is unavailable.
  */
 export function GameArtwork({ slug, className = "w-full h-full" }: GameArtworkProps) {
+  const [imgFailed, setImgFailed] = useState(false);
+
+  if (!imgFailed) {
+    return (
+      <img
+        src={GAME_IMAGE_PATHS[slug]}
+        alt={GAME_ALT_NAMES[slug]}
+        loading="lazy"
+        decoding="async"
+        onError={() => setImgFailed(true)}
+        className={`object-cover ${className}`}
+      />
+    );
+  }
+
+  return <GameArtworkSvgFallback slug={slug} className={className} />;
+}
+
+function GameArtworkSvgFallback({ slug, className }: GameArtworkProps) {
   switch (slug) {
     case "mlbb":
       return (
@@ -32,33 +73,9 @@ export function GameArtwork({ slug, className = "w-full h-full" }: GameArtworkPr
           </defs>
           <rect width="320" height="320" fill="url(#mlbb-bg)" />
           <circle cx="160" cy="145" r="118" fill="#22D3EE" fillOpacity="0.14" />
-          <circle cx="260" cy="52" r="76" fill="#F59E0B" fillOpacity="0.14" />
-          {/* Crossed Battle Blades */}
-          <path d="M68 238L244 62L256 74L80 250L68 238Z" fill="url(#mlbb-gold)" fillOpacity="0.85" />
-          <path d="M252 238L76 62L64 74L240 250L252 238Z" fill="url(#mlbb-gold)" fillOpacity="0.55" />
-          {/* Hero Shield Emblem */}
-          <path
-            d="M160 44L238 82V156C238 206 205 245 160 264C115 245 82 206 82 156V82L160 44Z"
-            fill="#0B132B"
-            stroke="url(#mlbb-gold)"
-            strokeWidth="6"
-          />
-          {/* Radiant Diamond Core */}
+          <path d="M160 44L238 82V156C238 206 205 245 160 264C115 245 82 206 82 156V82L160 44Z" fill="#0B132B" stroke="url(#mlbb-gold)" strokeWidth="6" />
           <path d="M160 76L210 138L160 226L110 138L160 76Z" fill="url(#mlbb-gem)" />
-          <path d="M160 76L210 138H160V76Z" fill="#CFFAFE" fillOpacity="0.55" />
-          <path d="M160 138H210L160 226V138Z" fill="#0369A1" fillOpacity="0.45" />
-          {/* Crown Accent */}
-          <path d="M132 54L146 34L160 48L174 34L188 54H132Z" fill="#FBBF24" />
-          <text
-            x="160"
-            y="296"
-            textAnchor="middle"
-            fill="#E0F2FE"
-            fontSize="20"
-            fontWeight="800"
-            letterSpacing="3"
-            fontFamily="Space Grotesk, sans-serif"
-          >
+          <text x="160" y="296" textAnchor="middle" fill="#E0F2FE" fontSize="20" fontWeight="800" letterSpacing="3" fontFamily="Space Grotesk, sans-serif">
             MLBB
           </text>
         </svg>
@@ -80,29 +97,8 @@ export function GameArtwork({ slug, className = "w-full h-full" }: GameArtworkPr
             </linearGradient>
           </defs>
           <rect width="320" height="320" fill="url(#ff-bg)" />
-          <circle cx="160" cy="150" r="110" fill="#FB923C" fillOpacity="0.16" />
-          {/* Flame Emblem */}
-          <path
-            d="M170 42C194 84 226 112 226 164C226 208 196 244 160 244C122 244 94 212 94 170C94 134 114 106 132 88C130 112 142 124 148 124C144 92 154 64 170 42Z"
-            fill="url(#ff-flame)"
-          />
-          <path
-            d="M164 114C178 138 192 154 192 182C192 206 178 224 160 224C142 224 128 206 128 184C128 164 140 144 164 114Z"
-            fill="#FEF9C3"
-            fillOpacity="0.88"
-          />
-          {/* Crosshair Ring */}
-          <circle cx="160" cy="154" r="92" stroke="#FDBA74" strokeOpacity="0.45" strokeWidth="3" strokeDasharray="16 12" />
-          <text
-            x="160"
-            y="294"
-            textAnchor="middle"
-            fill="#FFEDD5"
-            fontSize="20"
-            fontWeight="800"
-            letterSpacing="2.5"
-            fontFamily="Space Grotesk, sans-serif"
-          >
+          <path d="M170 42C194 84 226 112 226 164C226 208 196 244 160 244C122 244 94 212 94 170C94 134 114 106 132 88C130 112 142 124 148 124C144 92 154 64 170 42Z" fill="url(#ff-flame)" />
+          <text x="160" y="294" textAnchor="middle" fill="#FFEDD5" fontSize="20" fontWeight="800" letterSpacing="2.5" fontFamily="Space Grotesk, sans-serif">
             FREE FIRE
           </text>
         </svg>
@@ -117,35 +113,11 @@ export function GameArtwork({ slug, className = "w-full h-full" }: GameArtworkPr
               <stop offset="50%" stopColor="#78350F" />
               <stop offset="100%" stopColor="#090D16" />
             </linearGradient>
-            <linearGradient id="pubg-gold" x1="80" y1="60" x2="240" y2="230" gradientUnits="userSpaceOnUse">
-              <stop offset="0%" stopColor="#FDE047" />
-              <stop offset="100%" stopColor="#D97706" />
-            </linearGradient>
           </defs>
           <rect width="320" height="320" fill="url(#pubg-bg)" />
-          <rect x="44" y="44" width="232" height="202" rx="20" stroke="url(#pubg-gold)" strokeWidth="4" strokeOpacity="0.35" />
-          {/* Tactical Helmet Silhouette */}
-          <path
-            d="M160 66C116 66 86 98 86 142V196C86 212 98 224 114 224H206C222 224 234 212 234 196V142C234 98 204 66 160 66Z"
-            fill="#111827"
-            stroke="url(#pubg-gold)"
-            strokeWidth="7"
-          />
-          {/* Visor Slit */}
-          <rect x="108" y="138" width="104" height="24" rx="8" fill="url(#pubg-gold)" />
-          <rect x="122" y="144" width="76" height="12" rx="4" fill="#1C1917" />
-          {/* Crosshair */}
-          <path d="M160 44V62M160 228V246M54 148H74M246 148H266" stroke="#FBBF24" strokeWidth="4" strokeLinecap="round" />
-          <text
-            x="160"
-            y="294"
-            textAnchor="middle"
-            fill="#FEF3C7"
-            fontSize="19"
-            fontWeight="800"
-            letterSpacing="2.5"
-            fontFamily="Space Grotesk, sans-serif"
-          >
+          <path d="M160 66C116 66 86 98 86 142V196C86 212 98 224 114 224H206C222 224 234 212 234 196V142C234 98 204 66 160 66Z" fill="#111827" stroke="#F59E0B" strokeWidth="7" />
+          <rect x="108" y="138" width="104" height="24" rx="8" fill="#F59E0B" />
+          <text x="160" y="294" textAnchor="middle" fill="#FEF3C7" fontSize="19" fontWeight="800" letterSpacing="2.5" fontFamily="Space Grotesk, sans-serif">
             PUBG MOBILE
           </text>
         </svg>
@@ -154,40 +126,9 @@ export function GameArtwork({ slug, className = "w-full h-full" }: GameArtworkPr
     case "honor-of-kings":
       return (
         <svg viewBox="0 0 320 320" fill="none" className={className} aria-hidden="true">
-          <defs>
-            <linearGradient id="hok-bg" x1="0" y1="0" x2="320" y2="320" gradientUnits="userSpaceOnUse">
-              <stop offset="0%" stopColor="#1E1B4B" />
-              <stop offset="48%" stopColor="#92400E" />
-              <stop offset="100%" stopColor="#0F172A" />
-            </linearGradient>
-            <linearGradient id="hok-gold" x1="90" y1="54" x2="230" y2="236" gradientUnits="userSpaceOnUse">
-              <stop offset="0%" stopColor="#FEF08A" />
-              <stop offset="50%" stopColor="#F59E0B" />
-              <stop offset="100%" stopColor="#EA580C" />
-            </linearGradient>
-          </defs>
-          <rect width="320" height="320" fill="url(#hok-bg)" />
-          <circle cx="160" cy="146" r="102" fill="#F59E0B" fillOpacity="0.16" />
-          {/* Royal Crown */}
-          <path
-            d="M78 196L64 102L118 140L160 72L202 140L256 102L242 196H78Z"
-            fill="url(#hok-gold)"
-            stroke="#FEF9C3"
-            strokeWidth="4"
-            strokeLinejoin="round"
-          />
-          <rect x="82" y="206" width="156" height="22" rx="11" fill="#FDE68A" />
-          <circle cx="160" cy="158" r="16" fill="#0F172A" stroke="#FEF08A" strokeWidth="4" />
-          <text
-            x="160"
-            y="294"
-            textAnchor="middle"
-            fill="#FEF3C7"
-            fontSize="18"
-            fontWeight="800"
-            letterSpacing="2"
-            fontFamily="Space Grotesk, sans-serif"
-          >
+          <rect width="320" height="320" fill="#1E1B4B" />
+          <path d="M78 196L64 102L118 140L160 72L202 140L256 102L242 196H78Z" fill="#F59E0B" stroke="#FEF9C3" strokeWidth="4" strokeLinejoin="round" />
+          <text x="160" y="294" textAnchor="middle" fill="#FEF3C7" fontSize="18" fontWeight="800" letterSpacing="2" fontFamily="Space Grotesk, sans-serif">
             HONOR OF KINGS
           </text>
         </svg>
@@ -196,45 +137,9 @@ export function GameArtwork({ slug, className = "w-full h-full" }: GameArtworkPr
     case "genshin-impact":
       return (
         <svg viewBox="0 0 320 320" fill="none" className={className} aria-hidden="true">
-          <defs>
-            <linearGradient id="gi-bg" x1="0" y1="0" x2="320" y2="320" gradientUnits="userSpaceOnUse">
-              <stop offset="0%" stopColor="#1E1B4B" />
-              <stop offset="52%" stopColor="#4338CA" />
-              <stop offset="100%" stopColor="#0F172A" />
-            </linearGradient>
-            <linearGradient id="gi-star" x1="160" y1="48" x2="160" y2="244" gradientUnits="userSpaceOnUse">
-              <stop offset="0%" stopColor="#F5D0FE" />
-              <stop offset="50%" stopColor="#A5B4FC" />
-              <stop offset="100%" stopColor="#38BDF8" />
-            </linearGradient>
-          </defs>
-          <rect width="320" height="320" fill="url(#gi-bg)" />
-          <circle cx="160" cy="146" r="108" stroke="#C7D2FE" strokeOpacity="0.25" strokeWidth="2" />
-          <circle cx="160" cy="146" r="78" stroke="#E0E7FF" strokeOpacity="0.3" strokeWidth="2" strokeDasharray="8 8" />
-          {/* Primogem 4-Point Star */}
-          <path
-            d="M160 48L188 118L258 146L188 174L160 244L132 174L62 146L132 118L160 48Z"
-            fill="url(#gi-star)"
-          />
-          <path
-            d="M160 88L174 132L218 146L174 160L160 204L146 160L102 146L146 132L160 88Z"
-            fill="#FFFFFF"
-            fillOpacity="0.85"
-          />
-          {/* Ambient Sparkles */}
-          <circle cx="82" cy="74" r="4" fill="#E0E7FF" />
-          <circle cx="242" cy="84" r="3" fill="#BAE6FD" />
-          <circle cx="236" cy="216" r="4" fill="#F5D0FE" />
-          <text
-            x="160"
-            y="294"
-            textAnchor="middle"
-            fill="#E0E7FF"
-            fontSize="18"
-            fontWeight="800"
-            letterSpacing="2"
-            fontFamily="Space Grotesk, sans-serif"
-          >
+          <rect width="320" height="320" fill="#312E81" />
+          <path d="M160 48L188 118L258 146L188 174L160 244L132 174L62 146L132 118L160 48Z" fill="#A5B4FC" />
+          <text x="160" y="294" textAnchor="middle" fill="#E0E7FF" fontSize="18" fontWeight="800" letterSpacing="2" fontFamily="Space Grotesk, sans-serif">
             GENSHIN IMPACT
           </text>
         </svg>
@@ -243,29 +148,10 @@ export function GameArtwork({ slug, className = "w-full h-full" }: GameArtworkPr
     case "valorant":
       return (
         <svg viewBox="0 0 320 320" fill="none" className={className} aria-hidden="true">
-          <defs>
-            <linearGradient id="val-bg" x1="0" y1="0" x2="320" y2="320" gradientUnits="userSpaceOnUse">
-              <stop offset="0%" stopColor="#18181B" />
-              <stop offset="50%" stopColor="#881337" />
-              <stop offset="100%" stopColor="#090D16" />
-            </linearGradient>
-          </defs>
-          <rect width="320" height="320" fill="url(#val-bg)" />
-          <path d="M0 240L320 80V120L0 280V240Z" fill="#FB7185" fillOpacity="0.1" />
-          {/* Geometric V Emblem */}
+          <rect width="320" height="320" fill="#18181B" />
           <path d="M74 86H118L174 196H132L74 86Z" fill="#FF4655" />
           <path d="M246 86H202L174 142L196 184L246 86Z" fill="#FDA4AF" />
-          <rect x="74" y="216" width="172" height="6" rx="3" fill="#FF4655" fillOpacity="0.7" />
-          <text
-            x="160"
-            y="294"
-            textAnchor="middle"
-            fill="#FFE4E6"
-            fontSize="20"
-            fontWeight="800"
-            letterSpacing="3.5"
-            fontFamily="Space Grotesk, sans-serif"
-          >
+          <text x="160" y="294" textAnchor="middle" fill="#FFE4E6" fontSize="20" fontWeight="800" letterSpacing="3.5" fontFamily="Space Grotesk, sans-serif">
             VALORANT
           </text>
         </svg>
@@ -274,34 +160,12 @@ export function GameArtwork({ slug, className = "w-full h-full" }: GameArtworkPr
     case "roblox":
       return (
         <svg viewBox="0 0 320 320" fill="none" className={className} aria-hidden="true">
-          <defs>
-            <linearGradient id="rbx-bg" x1="0" y1="0" x2="320" y2="320" gradientUnits="userSpaceOnUse">
-              <stop offset="0%" stopColor="#064E3B" />
-              <stop offset="55%" stopColor="#0F766E" />
-              <stop offset="100%" stopColor="#0B0F19" />
-            </linearGradient>
-            <linearGradient id="rbx-tile" x1="90" y1="68" x2="230" y2="224" gradientUnits="userSpaceOnUse">
-              <stop offset="0%" stopColor="#A7F3D0" />
-              <stop offset="100%" stopColor="#10B981" />
-            </linearGradient>
-          </defs>
-          <rect width="320" height="320" fill="url(#rbx-bg)" />
-          <circle cx="160" cy="146" r="106" fill="#34D399" fillOpacity="0.14" />
-          {/* Tilted Iconic Square Tile */}
+          <rect width="320" height="320" fill="#064E3B" />
           <g transform="rotate(14 160 146)">
-            <rect x="86" y="72" width="148" height="148" rx="22" fill="url(#rbx-tile)" />
+            <rect x="86" y="72" width="148" height="148" rx="22" fill="#10B981" />
             <rect x="136" y="122" width="48" height="48" rx="8" fill="#064E3B" />
           </g>
-          <text
-            x="160"
-            y="294"
-            textAnchor="middle"
-            fill="#D1FAE5"
-            fontSize="20"
-            fontWeight="800"
-            letterSpacing="3.5"
-            fontFamily="Space Grotesk, sans-serif"
-          >
+          <text x="160" y="294" textAnchor="middle" fill="#D1FAE5" fontSize="20" fontWeight="800" letterSpacing="3.5" fontFamily="Space Grotesk, sans-serif">
             ROBLOX
           </text>
         </svg>

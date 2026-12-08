@@ -1,4 +1,5 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import QRCode from "qrcode";
 import {
   Check,
   CheckCircle2,
@@ -16,6 +17,7 @@ import { formatKhr, formatUsd } from "../config/store";
 import { PAYMENT_METHODS } from "../data/games";
 import { useI18n } from "../i18n/useI18n";
 import { confirmDemoPayment } from "../services/paymentService";
+import { downloadKhqrSlipPng, downloadOrderReceiptPng } from "../lib/slipExporter";
 import type {
   GameCatalogItem,
   KhqrPaymentSession,
@@ -31,74 +33,14 @@ interface KhqrPaymentModalProps {
   accountDisplay: string;
   playerIdRaw: string;
   verifiedNickname?: string;
+  promoCode?: string;
+  discountUsd?: number;
   onClose: () => void;
   onRegenerate: () => void;
   onPaymentCompleted: (order: TopupOrder) => void;
   onOrderExpired: (orderId: string) => void;
   onOpenTrackOrder: (orderId: string) => void;
   onNotify: (message: string, variant?: "success" | "info" | "error") => void;
-}
-
-/**
- * Deterministic crisp 25x25 QR matrix with authentic finder & alignment patterns
- * seeded from the KHQR payload string.
- */
-function buildQrMatrix(payload: string): boolean[][] {
-  const size = 25;
-  const grid: boolean[][] = Array.from({ length: size }, () => Array(size).fill(false));
-  const reserved: boolean[][] = Array.from({ length: size }, () => Array(size).fill(false));
-
-  const placeFinder = (row0: number, col0: number) => {
-    for (let r = -1; r <= 7; r++) {
-      for (let c = -1; c <= 7; c++) {
-        const rr = row0 + r;
-        const cc = col0 + c;
-        if (rr < 0 || cc < 0 || rr >= size || cc >= size) continue;
-        reserved[rr][cc] = true;
-        const inBorder = r === 0 || r === 6 || c === 0 || c === 6;
-        const inCore = r >= 2 && r <= 4 && c >= 2 && c <= 4;
-        const inSeparator = r === -1 || r === 7 || c === -1 || c === 7;
-        grid[rr][cc] = !inSeparator && (inBorder || inCore);
-      }
-    }
-  };
-
-  placeFinder(0, 0);
-  placeFinder(0, size - 7);
-  placeFinder(size - 7, 0);
-
-  // Timing patterns
-  for (let i = 8; i < size - 8; i++) {
-    reserved[6][i] = true;
-    reserved[i][6] = true;
-    grid[6][i] = i % 2 === 0;
-    grid[i][6] = i % 2 === 0;
-  }
-
-  // Center emblem quiet area
-  for (let r = 10; r <= 14; r++) {
-    for (let c = 10; c <= 14; c++) {
-      reserved[r][c] = true;
-      grid[r][c] = false;
-    }
-  }
-
-  // Seeded PRNG from payload
-  let seed = 2166136261;
-  for (let i = 0; i < payload.length; i++) {
-    seed ^= payload.charCodeAt(i);
-    seed = Math.imul(seed, 16777619) >>> 0;
-  }
-
-  for (let r = 0; r < size; r++) {
-    for (let c = 0; c < size; c++) {
-      if (reserved[r][c]) continue;
-      seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
-      grid[r][c] = (seed & 7) < 4;
-    }
-  }
-
-  return grid;
 }
 
 export function KhqrPaymentModal({
@@ -109,6 +51,8 @@ export function KhqrPaymentModal({
   accountDisplay,
   playerIdRaw,
   verifiedNickname,
+  promoCode,
+  discountUsd = 0,
   onClose,
   onRegenerate,
   onPaymentCompleted,
@@ -121,11 +65,34 @@ export function KhqrPaymentModal({
     session ? Math.max(0, Math.ceil((session.expiresAt - Date.now()) / 1000)) : 300
   );
   const [simulating, setSimulating] = useState(false);
+  const [downloading, setDownloading] = useState(false);
   const [completedOrder, setCompletedOrder] = useState<TopupOrder | null>(null);
   const [copied, setCopied] = useState(false);
+  const [qrDataUrl, setQrDataUrl] = useState<string>("");
   const expiredNotifiedRef = useRef(false);
-  const qrSvgRef = useRef<SVGSVGElement | null>(null);
 
+  // Generate genuine ISO/IEC 18004 scannable QR code from session payload
+  useEffect(() => {
+    if (!open || !session) return;
+    let cancelled = false;
+    QRCode.toDataURL(session.qrPayload, {
+      width: 440,
+      margin: 2,
+      errorCorrectionLevel: "H",
+      color: { dark: "#0F172A", light: "#FFFFFF" },
+    })
+      .then((url) => {
+        if (!cancelled) setQrDataUrl(url);
+      })
+      .catch(() => {
+        if (!cancelled) setQrDataUrl("");
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [open, session]);
+
+  // Live 5:00 countdown timer
   useEffect(() => {
     if (!open || !session) return;
 
@@ -141,10 +108,15 @@ export function KhqrPaymentModal({
     return () => window.clearInterval(timer);
   }, [open, session, onOrderExpired]);
 
-  const qrMatrix = useMemo(
-    () => (session ? buildQrMatrix(session.qrPayload) : []),
-    [session]
-  );
+  // ESC key closes modal
+  useEffect(() => {
+    if (!open) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") onClose();
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [open, onClose]);
 
   if (!open || !session) return null;
 
@@ -164,21 +136,36 @@ export function KhqrPaymentModal({
     }
   };
 
-  const handleDownloadQr = () => {
-    if (!qrSvgRef.current) return;
-    const svgClone = qrSvgRef.current.cloneNode(true) as SVGSVGElement;
-    svgClone.setAttribute("xmlns", "http://www.w3.org/2000/svg");
-    const svgText = new XMLSerializer().serializeToString(svgClone);
-    const blob = new Blob([svgText], { type: "image/svg+xml;charset=utf-8" });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = `KHQR-${session.orderId}.svg`;
-    document.body.appendChild(a);
-    a.click();
-    a.remove();
-    URL.revokeObjectURL(url);
-    onNotify(t("toastQrDownloaded"), "success");
+  const handleDownloadQrPng = async () => {
+    if (downloading || isExpired) return;
+    setDownloading(true);
+    try {
+      await downloadKhqrSlipPng(
+        session,
+        game.shortName,
+        selectedPackage.nameEn,
+        accountDisplay
+      );
+      onNotify(t("toastQrDownloaded"), "success");
+    } finally {
+      setDownloading(false);
+    }
+  };
+
+  const handleCopyReceiptText = async (order: TopupOrder) => {
+    const summary = [
+      `✅ ${order.gameName} — ${order.packageNameEn}`,
+      `Order ID: ${order.orderId}`,
+      `Account: ${order.accountDisplay}${order.verifiedNickname ? ` (${order.verifiedNickname})` : ""}`,
+      `Paid: ${formatUsd(order.amountUsd)} (${formatKhr(order.amountUsd)}) via ${paymentMeta?.name ?? "Bakong KHQR"}`,
+      `Status: ${order.status.toUpperCase()}`,
+    ].join("\n");
+    try {
+      await navigator.clipboard.writeText(summary);
+      onNotify(t("toastReceiptCopied"), "success");
+    } catch {
+      onNotify(order.orderId, "info");
+    }
   };
 
   const handleSimulateSuccess = async () => {
@@ -198,6 +185,8 @@ export function KhqrPaymentModal({
         playerIdRaw,
         verifiedNickname,
         paymentMethod: session.paymentMethod,
+        promoCode,
+        discountUsd,
         amountUsd: session.amountUsd,
         amountKhr: session.amountKhr,
         status: "completed",
@@ -288,6 +277,15 @@ export function KhqrPaymentModal({
                 </div>
               )}
 
+              {completedOrder.promoCode && (completedOrder.discountUsd ?? 0) > 0 && (
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-slate-400">{t("promoDiscountLabel")}</span>
+                  <span className="font-semibold text-emerald-300">
+                    -{formatUsd(completedOrder.discountUsd ?? 0)} ({completedOrder.promoCode})
+                  </span>
+                </div>
+              )}
+
               <div className="flex items-center justify-between gap-2">
                 <span className="text-slate-400">{t("receiptPayment")}</span>
                 <span className="font-semibold text-white">{paymentMeta?.name ?? "Bakong KHQR"}</span>
@@ -314,7 +312,30 @@ export function KhqrPaymentModal({
               </div>
             </div>
 
-            <div className="mt-5 grid grid-cols-2 gap-2.5">
+            {/* Download & Copy Receipt Actions */}
+            <div className="mt-4 grid grid-cols-2 gap-2.5">
+              <button
+                type="button"
+                onClick={() => {
+                  downloadOrderReceiptPng(completedOrder);
+                  onNotify(t("toastReceiptDownloaded"), "success");
+                }}
+                className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-cyan-400/35 bg-cyan-400/10 py-2.5 text-xs font-bold text-cyan-200 transition hover:bg-cyan-400/20"
+              >
+                <Download className="h-3.5 w-3.5" />
+                {t("downloadReceiptPng")}
+              </button>
+              <button
+                type="button"
+                onClick={() => handleCopyReceiptText(completedOrder)}
+                className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-white/15 bg-white/[0.04] py-2.5 text-xs font-bold text-slate-200 transition hover:bg-white/10"
+              >
+                <Copy className="h-3.5 w-3.5" />
+                {t("copyReceiptText")}
+              </button>
+            </div>
+
+            <div className="mt-2.5 grid grid-cols-2 gap-2.5">
               <button
                 type="button"
                 onClick={() => {
@@ -384,7 +405,7 @@ export function KhqrPaymentModal({
             </div>
 
             <div className="p-5 space-y-4">
-              {/* Order ID & Method Row */}
+              {/* Order ID & Copy Row */}
               <div className="flex items-center justify-between gap-2 rounded-xl border border-white/10 bg-[#151E33] px-3.5 py-2.5 text-xs">
                 <div>
                   <p className="text-slate-400">{t("orderIdLabel")}</p>
@@ -400,8 +421,8 @@ export function KhqrPaymentModal({
                 </button>
               </div>
 
-              {/* White KHQR Card + Crisp SVG QR */}
-              <div className="relative mx-auto flex max-w-[270px] flex-col items-center rounded-2xl bg-white p-4 text-slate-900 shadow-lg">
+              {/* White KHQR Card + Real Scannable QR Code */}
+              <div className="relative mx-auto flex max-w-[272px] flex-col items-center rounded-2xl bg-white p-4 text-slate-900 shadow-lg">
                 {isExpired ? (
                   <div className="flex h-[220px] flex-col items-center justify-center text-center px-3">
                     <p className="text-base font-extrabold text-rose-600">{t("expiredTitle")}</p>
@@ -422,46 +443,23 @@ export function KhqrPaymentModal({
                       <span className="text-[#E1232E]">{paymentMeta?.shortCode ?? "KHQR"}</span>
                     </div>
 
-                    <svg
-                      ref={qrSvgRef}
-                      viewBox="0 0 290 290"
-                      className="mt-3 h-[212px] w-[212px]"
-                      role="img"
-                      aria-label={`KHQR code for ${session.orderId}`}
-                    >
-                      <rect width="290" height="290" rx="12" fill="#FFFFFF" />
-                      <g transform="translate(20, 20)">
-                        {qrMatrix.map((row, rIdx) =>
-                          row.map((cell, cIdx) =>
-                            cell ? (
-                              <rect
-                                key={`${rIdx}-${cIdx}`}
-                                x={cIdx * 10}
-                                y={rIdx * 10}
-                                width="10"
-                                height="10"
-                                rx="1.6"
-                                fill="#0F172A"
-                              />
-                            ) : null
-                          )
-                        )}
-                        {/* Center KHQR USD Badge */}
-                        <circle cx="125" cy="125" r="24" fill="#FFFFFF" />
-                        <circle cx="125" cy="125" r="20" fill="#E1232E" />
-                        <text
-                          x="125"
-                          y="131"
-                          textAnchor="middle"
-                          fill="#FFFFFF"
-                          fontSize="18"
-                          fontWeight="800"
-                          fontFamily="Space Grotesk, sans-serif"
-                        >
+                    <div className="relative mt-3 flex h-[212px] w-[212px] items-center justify-center">
+                      {qrDataUrl ? (
+                        <img
+                          src={qrDataUrl}
+                          alt={`KHQR code for ${session.orderId}`}
+                          className="h-full w-full rounded-lg"
+                        />
+                      ) : (
+                        <Loader2 className="h-8 w-8 animate-spin text-slate-400" />
+                      )}
+                      {/* Center KHQR USD Emblem */}
+                      <div className="pointer-events-none absolute flex h-10 w-10 items-center justify-center rounded-full bg-white p-1 shadow">
+                        <div className="flex h-full w-full items-center justify-center rounded-full bg-[#E1232E] font-display text-sm font-black text-white">
                           $
-                        </text>
-                      </g>
-                    </svg>
+                        </div>
+                      </div>
+                    </div>
 
                     <p className="mt-2 text-center text-[11px] font-medium text-slate-600">
                       {t("khqrScanPrompt")}
@@ -502,11 +500,15 @@ export function KhqrPaymentModal({
                 <div className="grid grid-cols-2 gap-2.5">
                   <button
                     type="button"
-                    disabled={isExpired}
-                    onClick={handleDownloadQr}
+                    disabled={isExpired || downloading}
+                    onClick={handleDownloadQrPng}
                     className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-white/15 bg-white/[0.04] py-2.5 text-xs sm:text-sm font-bold text-slate-100 transition hover:bg-white/10 disabled:opacity-40"
                   >
-                    <Download className="h-4 w-4 text-cyan-300" />
+                    {downloading ? (
+                      <Loader2 className="h-4 w-4 animate-spin text-cyan-300" />
+                    ) : (
+                      <Download className="h-4 w-4 text-cyan-300" />
+                    )}
                     {t("downloadQr")}
                   </button>
                   <button

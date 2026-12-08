@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { ArrowRight, ChevronLeft, ChevronRight, QrCode, Sparkles, Zap } from "lucide-react";
 import { useI18n } from "../i18n/useI18n";
+import { GameArtwork } from "./GameArtwork";
 
 interface HeroSlide {
   id: string;
@@ -139,17 +140,17 @@ export function HeroBanner() {
 
           {/* Right Highlight Visual Badge */}
           <div className="hidden md:flex shrink-0 items-center justify-center">
-            <div className="relative flex h-40 w-40 items-center justify-center rounded-3xl border border-white/15 bg-white/[0.04] backdrop-blur-md shadow-inner">
-              {slide.icon === "diamond" && (
-                <div className="flex flex-col items-center">
-                  <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-gradient-to-br from-cyan-400 to-blue-600 shadow-lg shadow-cyan-500/30">
-                    <Sparkles className="h-8 w-8 text-white" />
-                  </div>
-                  <span className="mt-2.5 text-lg font-extrabold text-white">$1.65</span>
-                  <span className="text-xs font-semibold text-amber-300">6,765 ៛</span>
+            {slide.icon === "diamond" && (
+              <div className="relative h-44 w-44 overflow-hidden rounded-3xl border border-cyan-300/35 bg-[#0B0F19] shadow-2xl shadow-cyan-500/20">
+                <GameArtwork slug="mlbb" className="h-full w-full" />
+                <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/90 via-black/60 to-transparent p-3 text-center">
+                  <span className="block text-lg font-extrabold text-white leading-tight">$1.65</span>
+                  <span className="block text-[11px] font-bold text-amber-300">6,765 ៛</span>
                 </div>
-              )}
-              {slide.icon === "khqr" && (
+              </div>
+            )}
+            {slide.icon === "khqr" && (
+              <div className="relative flex h-44 w-44 items-center justify-center rounded-3xl border border-white/15 bg-white/[0.04] backdrop-blur-md shadow-inner">
                 <div className="flex flex-col items-center">
                   <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-[#E1232E] shadow-lg shadow-rose-600/35">
                     <QrCode className="h-9 w-9 text-white" />
@@ -159,8 +160,10 @@ export function HeroBanner() {
                   </span>
                   <span className="text-[11px] font-medium text-rose-200">ABA • ACLEDA • Wing</span>
                 </div>
-              )}
-              {slide.icon === "zap" && (
+              </div>
+            )}
+            {slide.icon === "zap" && (
+              <div className="relative flex h-44 w-44 items-center justify-center rounded-3xl border border-white/15 bg-white/[0.04] backdrop-blur-md shadow-inner">
                 <div className="flex flex-col items-center">
                   <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-gradient-to-br from-amber-400 to-orange-500 shadow-lg shadow-amber-500/30">
                     <Zap className="h-8 w-8 text-slate-950" />
@@ -168,8 +171,8 @@ export function HeroBanner() {
                   <span className="mt-2.5 text-base font-extrabold text-white">10–30s</span>
                   <span className="text-[11px] font-medium text-amber-200">Auto-Delivery</span>
                 </div>
-              )}
-            </div>
+              </div>
+            )}
           </div>
         </div>
 
