@@ -42,7 +42,7 @@ export function Navbar({
         : "KHR";
 
   return (
-    <header className="sticky top-0 z-40 border-b border-white/[0.08] bg-[#0B0F19]/85 backdrop-blur-xl">
+    <header className="sticky top-0 z-40 border-b border-cyan-300/15 bg-[#05141F]/88 backdrop-blur-xl">
       <div className="mx-auto max-w-6xl px-3.5 sm:px-6">
         <div className="flex h-16 items-center justify-between gap-2.5 sm:gap-4">
           {/* Store Logo (Miku Nakano Khmer Style Mascot) */}
@@ -58,7 +58,7 @@ export function Navbar({
             <div className="flex flex-col leading-none">
               <span className="font-display text-base sm:text-lg font-extrabold tracking-tight text-white">
                 {STORE_CONFIG.storeName}
-                <span className="ml-1 bg-gradient-to-r from-amber-300 via-cyan-300 to-sky-400 bg-clip-text text-transparent">
+                <span className="ml-1 bg-gradient-to-r from-cyan-300 via-sky-300 to-amber-300 bg-clip-text text-transparent">
                   {STORE_CONFIG.storeSubtitle}
                 </span>
               </span>
@@ -76,7 +76,7 @@ export function Navbar({
               value={searchQuery}
               onChange={(e) => handleSearchInput(e.target.value)}
               placeholder={t("searchPlaceholder")}
-              className="w-full rounded-xl border border-white/10 bg-[#151C2F]/90 py-2 pl-10 pr-9 text-sm text-slate-100 placeholder:text-slate-400 outline-none transition focus:border-cyan-400/70 focus:ring-2 focus:ring-cyan-400/20"
+              className="w-full rounded-xl border border-cyan-300/15 bg-[#0B2438]/90 py-2 pl-10 pr-9 text-sm text-slate-100 placeholder:text-slate-400 outline-none transition focus:border-cyan-300 focus:ring-2 focus:ring-cyan-400/25"
             />
             {searchQuery && (
               <button
@@ -97,7 +97,7 @@ export function Navbar({
               type="button"
               onClick={cycleCurrencyMode}
               title={t("fxRateHint")}
-              className="inline-flex items-center gap-1 rounded-xl border border-white/10 bg-[#151C2F]/80 px-2.5 py-2 text-xs font-semibold text-amber-300 transition hover:border-amber-400/40 hover:bg-[#1A233A]"
+              className="inline-flex items-center gap-1 rounded-xl border border-cyan-300/15 bg-[#0B2438]/85 px-2.5 py-2 text-xs font-semibold text-cyan-200 transition hover:border-cyan-300/50 hover:bg-[#0F2F47]"
             >
               <Coins className="h-3.5 w-3.5 shrink-0" />
               <span>{currencyLabel}</span>
@@ -107,7 +107,7 @@ export function Navbar({
             <button
               type="button"
               onClick={onOpenTrackOrder}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-white/10 bg-[#151C2F]/80 px-2.5 sm:px-3.5 py-2 text-xs sm:text-sm font-semibold text-slate-100 transition hover:border-cyan-400/50 hover:bg-cyan-500/10 hover:text-cyan-200"
+              className="inline-flex items-center gap-1.5 rounded-xl border border-cyan-300/15 bg-[#0B2438]/85 px-2.5 sm:px-3.5 py-2 text-xs sm:text-sm font-semibold text-slate-100 transition hover:border-cyan-300/60 hover:bg-cyan-400/15 hover:text-cyan-100"
             >
               <ReceiptText className="h-4 w-4 text-cyan-400 shrink-0" />
               <span className="hidden sm:inline">{t("trackOrder")}</span>
@@ -117,7 +117,7 @@ export function Navbar({
             <div
               role="group"
               aria-label="Language switcher"
-              className="flex items-center rounded-xl border border-white/15 bg-[#121829] p-0.5"
+              className="flex items-center rounded-xl border border-cyan-300/20 bg-[#081C2C] p-0.5"
             >
               <button
                 type="button"
@@ -154,7 +154,7 @@ export function Navbar({
               value={searchQuery}
               onChange={(e) => handleSearchInput(e.target.value)}
               placeholder={t("searchPlaceholder")}
-              className="w-full rounded-xl border border-white/10 bg-[#151C2F]/90 py-2.5 pl-10 pr-9 text-sm text-slate-100 placeholder:text-slate-400 outline-none transition focus:border-cyan-400/70"
+              className="w-full rounded-xl border border-cyan-300/15 bg-[#0B2438]/90 py-2.5 pl-10 pr-9 text-sm text-slate-100 placeholder:text-slate-400 outline-none transition focus:border-cyan-300"
             />
             {searchQuery && (
               <button

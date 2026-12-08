@@ -25,7 +25,7 @@ export function BrandMascotLogo({
 
   return (
     <div
-      className={`relative shrink-0 overflow-hidden rounded-full ring-amber-400/75 bg-[#0B1221] shadow-[0_0_20px_-2px_rgba(251,191,36,0.45)] ${sizeClass} ${className}`}
+      className={`relative shrink-0 overflow-hidden rounded-full ring-cyan-300/85 bg-[#06B6D4] shadow-[0_0_22px_-2px_rgba(34,211,238,0.6)] ${sizeClass} ${className}`}
     >
       <img
         src={BRAND_LOGO_URL}
@@ -75,9 +75,9 @@ export function GameArtwork({
   const [imgFailed, setImgFailed] = useState(false);
 
   const cornerBadge = showStoreBadge ? (
-    <div className="pointer-events-none absolute right-2 bottom-2 z-10 inline-flex items-center gap-1 rounded-full border border-amber-300/45 bg-[#090F1E]/90 pl-0.5 pr-2 py-0.5 backdrop-blur-md shadow-lg">
+    <div className="pointer-events-none absolute right-2 bottom-2 z-10 inline-flex items-center gap-1 rounded-full border border-cyan-300/55 bg-[#051826]/90 pl-0.5 pr-2 py-0.5 backdrop-blur-md shadow-lg shadow-cyan-500/20">
       <BrandMascotLogo size="xs" />
-      <span className="font-display text-[9px] font-black tracking-wider text-amber-100">
+      <span className="font-display text-[9px] font-black tracking-wider text-cyan-100">
         {STORE_CONFIG.storeName}
       </span>
     </div>

@@ -99,7 +99,7 @@ export function GameGrid({ searchQuery, onClearSearch }: GameGridProps) {
               <Link
                 key={game.slug}
                 to={`/topup/${game.slug}`}
-                className="group relative flex flex-col overflow-hidden rounded-2xl border border-white/[0.09] bg-gradient-to-b from-[#151D32] to-[#0F1627] transition-all duration-300 hover:-translate-y-1.5 hover:border-amber-300/55 hover:shadow-[0_18px_42px_-12px_rgba(34,211,238,0.38)]"
+                className="group relative flex flex-col overflow-hidden rounded-2xl border border-cyan-300/15 bg-gradient-to-b from-[#0C253B] to-[#071929] transition-all duration-300 hover:-translate-y-1.5 hover:border-cyan-300/75 hover:shadow-[0_18px_42px_-10px_rgba(34,211,238,0.45)]"
               >
                 {/* Artwork */}
                 <div className="relative aspect-square w-full overflow-hidden bg-[#0B0F19]">
@@ -119,7 +119,7 @@ export function GameGrid({ searchQuery, onClearSearch }: GameGridProps) {
                     )}
                   </div>
 
-                  <div className="absolute inset-x-0 bottom-0 h-14 bg-gradient-to-t from-[#131A2C] via-[#131A2C]/60 to-transparent" />
+                  <div className="absolute inset-x-0 bottom-0 h-14 bg-gradient-to-t from-[#0C253B] via-[#0C253B]/60 to-transparent" />
                 </div>
 
                 {/* Details */}

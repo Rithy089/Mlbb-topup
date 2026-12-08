@@ -9,7 +9,7 @@ export function Footer() {
   const { t } = useI18n();
 
   return (
-    <footer className="mt-14 border-t border-white/[0.08] bg-[#080C15]">
+    <footer className="mt-14 border-t border-cyan-300/15 bg-[#04111B]">
       <div className="mx-auto max-w-6xl px-4 sm:px-6 py-10">
         <div className="grid grid-cols-1 md:grid-cols-12 gap-8">
           {/* Brand */}

@@ -47,7 +47,7 @@ export default function App() {
   const isTopupPage = location.pathname.startsWith("/topup/");
 
   return (
-    <div className="flex min-h-screen flex-col bg-[#0B0F19] text-slate-100">
+    <div className="flex min-h-screen flex-col bg-[#05141F] text-slate-100">
       <Navbar
         searchQuery={searchQuery}
         onSearchChange={setSearchQuery}

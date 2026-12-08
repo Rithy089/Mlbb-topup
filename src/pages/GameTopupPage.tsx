@@ -645,8 +645,8 @@ function GameTopupContent({
                     }}
                     className={`group relative flex flex-col justify-between rounded-2xl border p-3.5 text-left transition-all duration-200 ${
                       isSelected
-                        ? "border-cyan-400 bg-gradient-to-b from-cyan-400/[0.16] to-blue-500/[0.07] kh-glow-cyan -translate-y-0.5"
-                        : "border-white/[0.09] bg-gradient-to-b from-[#131B2F] to-[#0D1424] hover:border-cyan-400/50 hover:-translate-y-0.5"
+                        ? "border-cyan-300 bg-gradient-to-b from-cyan-400/[0.22] to-sky-500/[0.08] kh-glow-cyan -translate-y-0.5"
+                        : "border-cyan-300/[0.14] bg-gradient-to-b from-[#0C253B] to-[#081A2A] hover:border-cyan-300/60 hover:-translate-y-0.5"
                     }`}
                   >
                     <div className="flex items-start justify-between gap-2">
@@ -949,7 +949,7 @@ function GameTopupContent({
       </div>
 
       {/* ================= STEP 4: MOBILE STICKY BOTTOM CHECKOUT BAR ================= */}
-      <div className="fixed inset-x-0 bottom-0 z-30 border-t border-white/15 bg-[#0B0F19]/95 px-4 py-3 backdrop-blur-xl lg:hidden">
+      <div className="fixed inset-x-0 bottom-0 z-30 border-t border-cyan-300/20 bg-[#05141F]/95 px-4 py-3 backdrop-blur-xl lg:hidden">
         <div className="mx-auto flex max-w-2xl items-center justify-between gap-3">
           <div className="min-w-0">
             <p className="truncate text-[11px] font-semibold text-slate-400">
