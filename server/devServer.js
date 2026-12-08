@@ -89,5 +89,5 @@ const server = http.createServer(async (req, res) => {
 });
 
 server.listen(PORT, () => {
-  console.log(`🚀 KHPLAY Top-Up API server running on http://localhost:${PORT}`);
+  console.log(`🚀 MIKU TOPUP API server running on http://localhost:${PORT}`);
 });

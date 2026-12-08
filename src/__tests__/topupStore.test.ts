@@ -229,8 +229,8 @@ describe("Account Validation & Mock Verification Service", () => {
 });
 
 describe("Promo Code Discounts", () => {
-  it("applies KHPLAY5 (5% off) across any game", () => {
-    const res = applyPromoCode("khplay5", 10, "pubg-mobile");
+  it("applies MIKU5 (5% off) across any game", () => {
+    const res = applyPromoCode("miku5", 10, "pubg-mobile");
     expect(res.valid).toBe(true);
     expect(res.discountUsd).toBe(0.5);
     expect(res.finalUsd).toBe(9.5);

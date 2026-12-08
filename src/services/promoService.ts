@@ -12,7 +12,7 @@ export interface PromoCodeDefinition {
 
 export const PROMO_CODES: PromoCodeDefinition[] = [
   {
-    code: "KHPLAY5",
+    code: "MIKU5",
     type: "percent",
     value: 5,
     minSpendUsd: 0.5,

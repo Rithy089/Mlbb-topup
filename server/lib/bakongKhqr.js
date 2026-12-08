@@ -30,10 +30,10 @@ export function createDynamicKhqr({
 }) {
   loadLocalEnv();
 
-  const bakongAccountId = process.env.BAKONG_ACCOUNT_ID || "khplay_demo@bakong";
+  const bakongAccountId = process.env.BAKONG_ACCOUNT_ID || "mikutopup_demo@bakong";
   const merchantId = (process.env.BAKONG_MERCHANT_ID || "").trim();
   const acquiringBank = (process.env.BAKONG_ACQUIRING_BANK || "ABA Bank").trim();
-  const merchantName = (process.env.MERCHANT_NAME || "KHPLAY GAMING STORE").slice(0, 25);
+  const merchantName = (process.env.MERCHANT_NAME || "MIKU TOPUP STORE").slice(0, 25);
   const merchantCity = (process.env.MERCHANT_CITY || "PHNOM PENH").slice(0, 15);
   const mobileNumber = process.env.MERCHANT_PHONE || "85512345678";
   const isLiveAccount = Boolean(process.env.BAKONG_ACCOUNT_ID);

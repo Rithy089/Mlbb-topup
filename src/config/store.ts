@@ -1,9 +1,9 @@
 export const STORE_CONFIG = {
-  /** Change this to your live storefront brand name */
-  storeName: "KHPLAY",
+  /** Storefront brand name */
+  storeName: "MIKU",
   storeSubtitle: "TOPUP",
-  /** Merchant name shown on Bakong KHQR slip */
-  merchantName: "KHPLAY GAMING STORE",
+  /** Merchant name shown on demo KHQR slip (live KHQR uses .env MERCHANT_NAME) */
+  merchantName: "MIKU TOPUP STORE",
   merchantCity: "PHNOM PENH",
   /** Standard Cambodia e-commerce conversion rate */
   usdToKhrRate: 4100,
