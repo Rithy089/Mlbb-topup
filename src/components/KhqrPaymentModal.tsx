@@ -643,7 +643,11 @@ export function KhqrPaymentModal({
                 </div>
               </div>
 
-              <p className="text-center text-[11px] text-slate-400">{t("demoNotice")}</p>
+              <p className="text-center text-[11px] text-slate-400">
+                {(session.allowDemoSimulate ?? session.mode !== "live-khqr")
+                  ? t("demoNotice")
+                  : t("waitingForPaymentLive")}
+              </p>
             </div>
           </div>
         )}

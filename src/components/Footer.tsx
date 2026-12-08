@@ -1,7 +1,7 @@
 import { Link } from "react-router-dom";
-import { Send, Sparkles } from "lucide-react";
+import { Send } from "lucide-react";
 import { GAMES_CATALOG, PAYMENT_METHODS } from "../data/games";
-import { PaymentMethodLogo } from "./GameArtwork";
+import { BrandMascotLogo, PaymentMethodLogo } from "./GameArtwork";
 import { getTelegramUrl, STORE_CONFIG } from "../config/store";
 import { useI18n } from "../i18n/useI18n";
 
@@ -14,16 +14,19 @@ export function Footer() {
         <div className="grid grid-cols-1 md:grid-cols-12 gap-8">
           {/* Brand */}
           <div className="md:col-span-5">
-            <div className="flex items-center gap-2.5">
-              <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-cyan-400 via-blue-500 to-amber-400 p-[1.5px]">
-                <div className="flex h-full w-full items-center justify-center rounded-[10px] bg-[#0B0F19]">
-                  <Sparkles className="h-5 w-5 text-cyan-300" />
-                </div>
+            <div className="flex items-center gap-3">
+              <BrandMascotLogo size="md" />
+              <div className="flex flex-col">
+                <span className="font-display text-lg font-extrabold text-white leading-none">
+                  {STORE_CONFIG.storeName}
+                  <span className="ml-1 bg-gradient-to-r from-amber-300 to-cyan-300 bg-clip-text text-transparent">
+                    {STORE_CONFIG.storeSubtitle}
+                  </span>
+                </span>
+                <span className="text-[11px] font-medium text-slate-400 mt-1">
+                  {t("brandTagline")}
+                </span>
               </div>
-              <span className="font-display text-lg font-bold text-white">
-                {STORE_CONFIG.storeName}
-                <span className="ml-1 text-cyan-400">{STORE_CONFIG.storeSubtitle}</span>
-              </span>
             </div>
             <p className="mt-3 text-xs sm:text-sm text-slate-400 max-w-md">{t("footerDesc")}</p>
 

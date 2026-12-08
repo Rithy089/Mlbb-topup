@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { ArrowRight, ChevronLeft, ChevronRight, Sparkles, Zap } from "lucide-react";
 import { useI18n } from "../i18n/useI18n";
-import { PaymentMethodLogo } from "./GameArtwork";
+import { BrandMascotLogo, PaymentMethodLogo } from "./GameArtwork";
 
 interface HeroSlide {
   id: string;
@@ -141,20 +141,24 @@ export function HeroBanner() {
           {/* Right Highlight Visual Badge */}
           <div className="hidden md:flex shrink-0 items-center justify-center">
             {slide.icon === "diamond" && (
-              <div className="relative flex h-44 w-44 flex-col items-center justify-center overflow-hidden rounded-3xl border border-cyan-300/35 bg-gradient-to-br from-[#162347] via-[#1B183E] to-[#0B0F19] p-3 shadow-2xl shadow-cyan-500/20">
+              <div className="relative flex h-48 w-48 flex-col items-center justify-center overflow-hidden rounded-3xl border border-amber-300/35 bg-gradient-to-br from-[#17254E] via-[#1B173D] to-[#0B0F19] p-3.5 shadow-[0_18px_45px_-12px_rgba(34,211,238,0.4)]">
+                <div className="pointer-events-none absolute -top-10 -right-10 h-28 w-28 rounded-full bg-amber-400/20 blur-2xl" />
+                <div className="absolute right-2.5 top-2.5">
+                  <BrandMascotLogo size="xs" />
+                </div>
                 <img
                   src="/images/packages/mlbb-weekly-pass.png"
                   alt="MLBB Weekly Diamond Pass"
-                  className="h-24 w-24 object-contain drop-shadow-[0_8px_18px_rgba(34,211,238,0.35)]"
+                  className="h-28 w-28 object-contain drop-shadow-[0_10px_20px_rgba(34,211,238,0.45)] transition-transform duration-500 hover:scale-105"
                 />
-                <div className="mt-1.5 text-center">
-                  <span className="block text-lg font-extrabold text-white leading-tight">$1.65</span>
-                  <span className="block text-[11px] font-bold text-amber-300">6,765 ៛</span>
+                <div className="mt-1 text-center">
+                  <span className="block text-xl font-black text-white leading-tight">$1.65</span>
+                  <span className="block text-xs font-bold text-amber-300">6,765 ៛</span>
                 </div>
               </div>
             )}
             {slide.icon === "khqr" && (
-              <div className="relative flex h-44 w-44 flex-col items-center justify-center rounded-3xl border border-white/15 bg-white/[0.04] p-4 backdrop-blur-md shadow-inner">
+              <div className="relative flex h-48 w-48 flex-col items-center justify-center rounded-3xl border border-rose-400/30 bg-white/[0.05] p-4 backdrop-blur-md shadow-2xl">
                 <div className="flex h-12 w-full items-center justify-center rounded-xl bg-[#E1232E] px-3 shadow-lg shadow-rose-600/35">
                   <img
                     src="/images/payments/khqr.svg"
@@ -162,23 +166,26 @@ export function HeroBanner() {
                     className="h-5 w-auto object-contain brightness-0 invert"
                   />
                 </div>
-                <div className="mt-3 flex items-center gap-2">
+                <div className="mt-3.5 flex items-center gap-2">
                   <PaymentMethodLogo methodId="aba" size="sm" />
                   <PaymentMethodLogo methodId="acleda" size="sm" />
                   <PaymentMethodLogo methodId="wing" size="sm" />
                 </div>
-                <span className="mt-2 text-[11px] font-bold text-rose-200">0% Fee Instant</span>
+                <span className="mt-2.5 rounded-full bg-emerald-500/20 border border-emerald-400/35 px-2.5 py-0.5 text-[11px] font-bold text-emerald-300">
+                  0% Fee Instant
+                </span>
               </div>
             )}
             {slide.icon === "zap" && (
-              <div className="relative flex h-44 w-44 items-center justify-center rounded-3xl border border-white/15 bg-white/[0.04] backdrop-blur-md shadow-inner">
-                <div className="flex flex-col items-center">
-                  <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-gradient-to-br from-amber-400 to-orange-500 shadow-lg shadow-amber-500/30">
-                    <Zap className="h-8 w-8 text-slate-950" />
-                  </div>
-                  <span className="mt-2.5 text-base font-extrabold text-white">10–30s</span>
-                  <span className="text-[11px] font-medium text-amber-200">Auto-Delivery</span>
-                </div>
+              <div className="relative flex h-48 w-48 flex-col items-center justify-center rounded-3xl border border-amber-400/30 bg-gradient-to-br from-[#1C192E] to-[#0B0F19] p-4 shadow-2xl">
+                <BrandMascotLogo size="lg" />
+                <span className="mt-3 inline-flex items-center gap-1 rounded-full bg-amber-400/15 border border-amber-400/35 px-2.5 py-0.5 text-xs font-extrabold text-amber-300">
+                  <Zap className="h-3.5 w-3.5" />
+                  10–30s Auto
+                </span>
+                <span className="mt-1 text-[11px] font-medium text-slate-300">
+                  Cambodia 24/7 Top-Up
+                </span>
               </div>
             )}
           </div>

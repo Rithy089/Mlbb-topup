@@ -1,7 +1,40 @@
 import { useState } from "react";
-import { Sparkles } from "lucide-react";
 import { STORE_CONFIG } from "../config/store";
 import type { GameSlug, PaymentMethodId, TopupPackage } from "../types/topup";
+
+export const BRAND_LOGO_URL = "/images/brand/logo-miku-khmer.jpg";
+
+/**
+ * Miku Nakano Khmer-style anime mascot logo emblem used in Navbar, Footer, and corner watermarks.
+ */
+export function BrandMascotLogo({
+  size = "md",
+  className = "",
+}: {
+  size?: "xs" | "sm" | "md" | "lg";
+  className?: string;
+}) {
+  const sizeClass =
+    size === "xs"
+      ? "h-4 w-4 ring-1"
+      : size === "sm"
+        ? "h-9 w-9 ring-[1.5px]"
+        : size === "lg"
+          ? "h-14 w-14 ring-2"
+          : "h-10 w-10 sm:h-11 sm:w-11 ring-2";
+
+  return (
+    <div
+      className={`relative shrink-0 overflow-hidden rounded-full ring-amber-400/75 bg-[#0B1221] shadow-[0_0_20px_-2px_rgba(251,191,36,0.45)] ${sizeClass} ${className}`}
+    >
+      <img
+        src={BRAND_LOGO_URL}
+        alt={`${STORE_CONFIG.storeName} Miku Khmer Logo`}
+        className="h-full w-full object-cover scale-105"
+      />
+    </div>
+  );
+}
 
 const GAME_IMAGE_PATHS: Record<GameSlug, string> = {
   mlbb: "/images/games/mlbb.jpg",
@@ -42,9 +75,9 @@ export function GameArtwork({
   const [imgFailed, setImgFailed] = useState(false);
 
   const cornerBadge = showStoreBadge ? (
-    <div className="pointer-events-none absolute right-2 bottom-2 z-10 inline-flex items-center gap-1 rounded-lg border border-cyan-300/40 bg-[#0B0F19]/85 px-1.5 py-0.5 backdrop-blur-md shadow-md">
-      <Sparkles className="h-2.5 w-2.5 text-cyan-300 shrink-0" />
-      <span className="font-display text-[9px] font-black tracking-wider text-white">
+    <div className="pointer-events-none absolute right-2 bottom-2 z-10 inline-flex items-center gap-1 rounded-full border border-amber-300/45 bg-[#090F1E]/90 pl-0.5 pr-2 py-0.5 backdrop-blur-md shadow-lg">
+      <BrandMascotLogo size="xs" />
+      <span className="font-display text-[9px] font-black tracking-wider text-amber-100">
         {STORE_CONFIG.storeName}
       </span>
     </div>
@@ -227,6 +260,28 @@ export function PackageIcon({
   const [imgFailed, setImgFailed] = useState(false);
 
   if (image && !imgFailed) {
+    const isBadgeWrap = type === "vp" || type === "robux";
+    if (isBadgeWrap) {
+      const wrapBg =
+        type === "vp"
+          ? "bg-gradient-to-br from-[#FF4655] to-[#9F1239] border-rose-300/35 shadow-rose-500/25"
+          : "bg-gradient-to-br from-emerald-500 to-teal-700 border-emerald-300/35 shadow-emerald-500/25";
+      return (
+        <div
+          className={`flex items-center justify-center rounded-xl border p-2 shadow-md ${wrapBg} ${className}`}
+        >
+          <img
+            src={image}
+            alt={alt}
+            loading="lazy"
+            decoding="async"
+            onError={() => setImgFailed(true)}
+            className="h-full w-full object-contain drop-shadow"
+          />
+        </div>
+      );
+    }
+
     return (
       <img
         src={image}
@@ -234,7 +289,7 @@ export function PackageIcon({
         loading="lazy"
         decoding="async"
         onError={() => setImgFailed(true)}
-        className={`object-contain rounded-lg drop-shadow-[0_4px_10px_rgba(0,0,0,0.45)] ${className}`}
+        className={`object-contain rounded-lg drop-shadow-[0_6px_12px_rgba(0,0,0,0.5)] ${className}`}
       />
     );
   }

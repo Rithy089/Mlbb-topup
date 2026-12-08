@@ -1,7 +1,8 @@
 import { Link, useLocation, useNavigate } from "react-router-dom";
-import { ReceiptText, Search, Sparkles, X, Coins } from "lucide-react";
+import { ReceiptText, Search, X, Coins } from "lucide-react";
 import { STORE_CONFIG } from "../config/store";
 import { useI18n } from "../i18n/useI18n";
+import { BrandMascotLogo } from "./GameArtwork";
 
 interface NavbarProps {
   searchQuery: string;
@@ -44,23 +45,24 @@ export function Navbar({
     <header className="sticky top-0 z-40 border-b border-white/[0.08] bg-[#0B0F19]/85 backdrop-blur-xl">
       <div className="mx-auto max-w-6xl px-3.5 sm:px-6">
         <div className="flex h-16 items-center justify-between gap-2.5 sm:gap-4">
-          {/* Store Logo */}
+          {/* Store Logo (Miku Nakano Khmer Style Mascot) */}
           <Link
             to="/"
             onClick={() => onSearchChange("")}
-            className="flex shrink-0 items-center gap-2.5 group"
+            className="flex shrink-0 items-center gap-2.5 sm:gap-3 group"
           >
-            <div className="relative flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-cyan-400 via-blue-500 to-amber-400 p-[1.5px] shadow-lg shadow-cyan-500/20 transition-transform group-hover:scale-105">
-              <div className="flex h-full w-full items-center justify-center rounded-[10px] bg-[#0B0F19]">
-                <Sparkles className="h-5 w-5 text-cyan-300" />
-              </div>
-            </div>
+            <BrandMascotLogo
+              size="md"
+              className="transition-transform duration-300 group-hover:scale-105"
+            />
             <div className="flex flex-col leading-none">
-              <span className="font-display text-base sm:text-lg font-bold tracking-tight text-white">
+              <span className="font-display text-base sm:text-lg font-extrabold tracking-tight text-white">
                 {STORE_CONFIG.storeName}
-                <span className="ml-1 text-cyan-400">{STORE_CONFIG.storeSubtitle}</span>
+                <span className="ml-1 bg-gradient-to-r from-amber-300 via-cyan-300 to-sky-400 bg-clip-text text-transparent">
+                  {STORE_CONFIG.storeSubtitle}
+                </span>
               </span>
-              <span className="hidden sm:block text-[10px] font-medium text-slate-400 mt-0.5">
+              <span className="hidden sm:block text-[10px] font-semibold text-slate-400 mt-1">
                 {t("brandTagline")}
               </span>
             </div>

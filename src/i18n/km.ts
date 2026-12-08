@@ -226,4 +226,5 @@ export const km: TranslationDictionary = {
   slipSubmitBtn: "ផ្ញើទៅ Admin",
   slipSubmittedToast: "បានផ្ញើលេខយោងជោគជ័យ! Admin នឹងពិនិត្យ និងបញ្ចូលជូនភ្លាមៗ។",
   paymentNotYetFound: "មិនទាន់ឃើញការបង់ប្រាក់ទេ។ សូមរង់ចាំ ៥ វិនាទី ឬផ្ញើលេខយោងខាងក្រោម។",
+  waitingForPaymentLive: "កំពុងរង់ចាំការផ្ទៀងផ្ទាត់ពីធនាគារ — វិក្កយបត្រនឹងបង្ហាញដោយស្វ័យប្រវត្តិពេលទូទាត់ជោគជ័យ។",
 };

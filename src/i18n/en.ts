@@ -224,6 +224,7 @@ export const en = {
   slipSubmitBtn: "Send to Admin",
   slipSubmittedToast: "Payment ref submitted! Admin will verify & deliver shortly.",
   paymentNotYetFound: "Payment not detected yet. Wait 5s after paying or submit your ref below.",
+  waitingForPaymentLive: "Waiting for bank payment confirmation — receipt opens automatically once confirmed.",
 } as const;
 
 export type TranslationKey = keyof typeof en;

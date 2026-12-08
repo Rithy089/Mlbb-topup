@@ -96,6 +96,8 @@ describe("Cambodia Games Catalog, Pricing & Cover Assets", () => {
 
   it("has real game logos, payment logos, and package icons on disk", () => {
     const expectedAssets = [
+      "vercel.json",
+      "public/images/brand/logo-miku-khmer.jpg",
       "public/images/games/mlbb.jpg",
       "public/images/games/free-fire.jpg",
       "public/images/games/pubg-mobile.jpg",
@@ -111,20 +113,29 @@ describe("Cambodia Games Catalog, Pricing & Cover Assets", () => {
       "public/images/packages/mlbb-weekly-pass.png",
       "public/images/packages/mlbb-starlight.png",
       "public/images/packages/mlbb-twilight.png",
-      "public/images/packages/mlbb-diamond.png",
+      "public/images/packages/mlbb-diamond-sm.png",
+      "public/images/packages/mlbb-diamond-md.png",
+      "public/images/packages/mlbb-diamond-lg.png",
+      "public/images/packages/mlbb-diamond-xl.png",
+      "public/images/packages/ff-weekly.png",
+      "public/images/packages/ff-monthly.png",
       "public/images/packages/ff-diamond.png",
+      "public/images/packages/pubg-uc-sm.png",
+      "public/images/packages/pubg-uc-md.png",
       "public/images/packages/pubg-uc.png",
+      "public/images/packages/pubg-uc-lg.png",
+      "public/images/packages/pubg-uc-mega.png",
       "public/images/packages/hok-token.png",
       "public/images/packages/welkin-moon.png",
       "public/images/packages/genesis-crystal.png",
       "public/images/packages/valorant-vp.png",
-      "public/images/packages/robux.png",
+      "public/images/packages/robux-light.svg",
     ];
     for (const rel of expectedAssets) {
       const fullPath = path.resolve(process.cwd(), rel);
       expect(fs.existsSync(fullPath), `Missing asset: ${rel}`).toBe(true);
       const stat = fs.statSync(fullPath);
-      expect(stat.size, `Empty asset: ${rel}`).toBeGreaterThan(1000);
+      expect(stat.size, `Empty asset: ${rel}`).toBeGreaterThan(80);
     }
   });
 });

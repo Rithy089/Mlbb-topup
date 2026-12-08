@@ -351,16 +351,16 @@ function GameTopupContent({
       {/* Game Header Banner */}
       <section className="glass-card relative overflow-hidden rounded-2xl sm:rounded-3xl p-4 sm:p-6">
         <div
-          className="pointer-events-none absolute -right-12 -top-12 h-48 w-48 rounded-full blur-3xl opacity-30"
+          className="pointer-events-none absolute -right-12 -top-12 h-52 w-52 rounded-full blur-3xl opacity-35"
           style={{ background: game.accentFrom }}
         />
         <div className="relative z-10 flex items-center gap-4 sm:gap-5">
-          <div className="h-20 w-20 sm:h-24 sm:w-24 shrink-0 overflow-hidden rounded-2xl border border-white/15 shadow-lg">
+          <div className="h-20 w-20 sm:h-24 sm:w-24 shrink-0 overflow-hidden rounded-2xl border border-amber-300/35 shadow-xl">
             <GameArtwork slug={game.slug} showStoreBadge className="h-20 w-20 sm:h-24 sm:w-24" />
           </div>
           <div className="min-w-0 flex-1">
             <div className="flex flex-wrap items-center gap-2">
-              <span className="km-badge rounded-full border border-cyan-400/35 bg-cyan-400/15 px-2.5 py-0.5 text-[11px] font-bold text-cyan-200">
+              <span className="km-badge rounded-full border border-cyan-400/40 bg-cyan-400/15 px-2.5 py-0.5 text-[11px] font-bold text-cyan-200">
                 {pick(game.deliveryBadgeEn, game.deliveryBadgeKm)}
               </span>
               <span className="km-badge rounded-full border border-white/10 bg-white/[0.06] px-2.5 py-0.5 text-[11px] font-semibold text-slate-300">
@@ -374,6 +374,39 @@ function GameTopupContent({
               {game.publisher} • {pick(game.currencyNameEn, game.currencyNameKm)}
             </p>
           </div>
+        </div>
+
+        {/* Interactive 4-Step Progress Bar */}
+        <div className="relative z-10 mt-5 grid grid-cols-4 gap-2 border-t border-white/[0.07] pt-4">
+          {[
+            { num: 1, label: t("step1Title"), done: Boolean(verification?.verified) },
+            { num: 2, label: t("step2Title"), done: Boolean(selectedPackage) },
+            { num: 3, label: t("step3Title"), done: Boolean(paymentMethod) },
+            { num: 4, label: t("buyNow"), done: khqrOpen },
+          ].map((st) => (
+            <div
+              key={st.num}
+              className={`flex items-center gap-2 rounded-xl border px-2.5 py-1.5 text-[11px] font-bold transition ${
+                st.done
+                  ? "border-emerald-400/40 bg-emerald-500/10 text-emerald-200"
+                  : "border-white/[0.07] bg-white/[0.03] text-slate-400"
+              }`}
+            >
+              <span
+                className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-[10px] font-black ${
+                  st.done
+                    ? "bg-emerald-400 text-slate-950"
+                    : "bg-white/10 text-slate-300"
+                }`}
+              >
+                {st.done ? <Check className="h-3 w-3 stroke-[3]" /> : st.num}
+              </span>
+              <span className="truncate hidden sm:inline">{st.label}</span>
+              <span className="sm:hidden">
+                {t("stepLabel")} {st.num}
+              </span>
+            </div>
+          ))}
         </div>
       </section>
 
@@ -610,36 +643,44 @@ function GameTopupContent({
                       setSelectedPackage(pkg);
                       setFormError(null);
                     }}
-                    className={`group relative flex flex-col justify-between rounded-2xl border p-3.5 text-left transition duration-200 ${
+                    className={`group relative flex flex-col justify-between rounded-2xl border p-3.5 text-left transition-all duration-200 ${
                       isSelected
-                        ? "border-cyan-400 bg-cyan-400/[0.12] kh-glow-cyan scale-[1.01]"
-                        : "border-white/10 bg-[#0E1525] hover:border-cyan-400/45 hover:bg-[#131C31]"
+                        ? "border-cyan-400 bg-gradient-to-b from-cyan-400/[0.16] to-blue-500/[0.07] kh-glow-cyan -translate-y-0.5"
+                        : "border-white/[0.09] bg-gradient-to-b from-[#131B2F] to-[#0D1424] hover:border-cyan-400/50 hover:-translate-y-0.5"
                     }`}
                   >
                     <div className="flex items-start justify-between gap-2">
-                      <PackageIcon
-                        type={pkg.iconType}
-                        image={
-                          pkg.image ??
-                          (pkg.iconType === "diamond"
-                            ? game.slug === "free-fire"
-                              ? "/images/packages/ff-diamond.png"
-                              : "/images/packages/mlbb-diamond.png"
-                            : pkg.iconType === "uc"
-                              ? "/images/packages/pubg-uc.png"
-                              : pkg.iconType === "token"
-                                ? "/images/packages/hok-token.png"
-                                : pkg.iconType === "crystal"
-                                  ? "/images/packages/genesis-crystal.png"
-                                  : pkg.iconType === "vp"
-                                    ? "/images/packages/valorant-vp.png"
-                                    : pkg.iconType === "robux"
-                                      ? "/images/packages/robux.png"
-                                      : undefined)
-                        }
-                        alt={pkg.nameEn}
-                        className="h-11 w-11 sm:h-12 sm:w-12 shrink-0"
-                      />
+                      <div
+                        className={`flex h-12 w-12 sm:h-14 sm:w-14 shrink-0 items-center justify-center rounded-2xl border p-1.5 transition ${
+                          isSelected
+                            ? "border-cyan-300/40 bg-cyan-400/10"
+                            : "border-white/[0.08] bg-white/[0.03] group-hover:border-white/15"
+                        }`}
+                      >
+                        <PackageIcon
+                          type={pkg.iconType}
+                          image={
+                            pkg.image ??
+                            (pkg.iconType === "diamond"
+                              ? game.slug === "free-fire"
+                                ? "/images/packages/ff-diamond.png"
+                                : "/images/packages/mlbb-diamond-sm.png"
+                              : pkg.iconType === "uc"
+                                ? "/images/packages/pubg-uc.png"
+                                : pkg.iconType === "token"
+                                  ? "/images/packages/hok-token.png"
+                                  : pkg.iconType === "crystal"
+                                    ? "/images/packages/genesis-crystal.png"
+                                    : pkg.iconType === "vp"
+                                      ? "/images/packages/valorant-vp.png"
+                                      : pkg.iconType === "robux"
+                                        ? "/images/packages/robux-light.svg"
+                                        : undefined)
+                          }
+                          alt={pkg.nameEn}
+                          className="h-full w-full"
+                        />
+                      </div>
                       <div className="flex flex-col items-end gap-1">
                         {renderPackageTag(pkg.tag)}
                         {isSelected && (
