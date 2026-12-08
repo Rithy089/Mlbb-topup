@@ -6,6 +6,7 @@ import khqrCreateHandler from "../api/khqr/create.js";
 import khqrCheckHandler from "../api/khqr/check.js";
 import ordersHandler from "../api/orders.js";
 import telegramWebhookHandler from "../api/telegram/webhook.js";
+import abaAlertHandler from "../api/payments/aba-alert.js";
 
 loadLocalEnv();
 
@@ -18,6 +19,7 @@ const ROUTES = {
   "/api/khqr/check": khqrCheckHandler,
   "/api/orders": ordersHandler,
   "/api/telegram/webhook": telegramWebhookHandler,
+  "/api/payments/aba-alert": abaAlertHandler,
 };
 
 function readJsonBody(req) {

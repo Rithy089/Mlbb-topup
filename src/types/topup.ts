@@ -159,4 +159,5 @@ export interface KhqrPaymentSession {
   ttlSeconds: number;
   mode?: "live-khqr" | "demo-khqr";
   canAutoVerify?: boolean;
+  allowDemoSimulate?: boolean;
 }

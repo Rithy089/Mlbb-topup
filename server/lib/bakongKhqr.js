@@ -98,6 +98,8 @@ export function createDynamicKhqr({
     ttlSeconds,
     mode: isLiveAccount ? "live-khqr" : "demo-khqr",
     canAutoVerify: Boolean(process.env.BAKONG_TOKEN),
+    allowDemoSimulate:
+      !isLiveAccount || String(process.env.ALLOW_DEMO_SIMULATE || "false").toLowerCase() === "true",
   };
 }
 

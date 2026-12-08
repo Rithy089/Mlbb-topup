@@ -22,6 +22,7 @@ import {
   submitPaymentSlipRef,
   verifyKhqrPaymentOnDemand,
 } from "../services/paymentService";
+import { syncOrdersWithBackend } from "../services/orderService";
 import { downloadKhqrSlipPng, downloadOrderReceiptPng } from "../lib/slipExporter";
 import type {
   GameCatalogItem,
@@ -115,6 +116,33 @@ export function KhqrPaymentModal({
 
     return () => window.clearInterval(timer);
   }, [open, session, onOrderExpired]);
+
+  // Free live auto-polling of OUR OWN backend `/api/orders` (0 Bakong API calls!).
+  // The moment ABA alert webhook or Telegram Admin marks this order `completed`,
+  // the modal automatically switches to the Success Receipt screen with zero clicks!
+  useEffect(() => {
+    if (!open || !session || completedOrder || secondsLeft <= 0) return;
+
+    let cancelled = false;
+    const poll = window.setInterval(async () => {
+      try {
+        const list = await syncOrdersWithBackend(session.orderId);
+        const match = list.find((o) => o.orderId === session.orderId);
+        if (!cancelled && match && match.status === "completed") {
+          setCompletedOrder(match);
+          onPaymentCompleted(match);
+          onNotify(t("toastPaymentSuccess"), "success");
+        }
+      } catch {
+        // Ignore transient poll errors
+      }
+    }, 2500);
+
+    return () => {
+      cancelled = true;
+      window.clearInterval(poll);
+    };
+  }, [open, session, completedOrder, secondsLeft, onPaymentCompleted, onNotify, t]);
 
   // ESC key closes modal
   useEffect(() => {
@@ -544,24 +572,26 @@ export function KhqrPaymentModal({
                   </button>
                 )}
 
-                <button
-                  type="button"
-                  disabled={simulating || isExpired}
-                  onClick={handleSimulateSuccess}
-                  className="flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-emerald-400 to-cyan-400 py-3 text-sm font-extrabold text-slate-950 shadow-lg shadow-emerald-500/20 transition hover:brightness-110 disabled:opacity-50 disabled:cursor-not-allowed"
-                >
-                  {simulating ? (
-                    <>
-                      <Loader2 className="h-4 w-4 animate-spin" />
-                      <span>{t("simulatingPayment")}</span>
-                    </>
-                  ) : (
-                    <>
-                      <ShieldCheck className="h-5 w-5" />
-                      <span>{t("simulatePayment")}</span>
-                    </>
-                  )}
-                </button>
+                {(session.allowDemoSimulate ?? session.mode !== "live-khqr") && (
+                  <button
+                    type="button"
+                    disabled={simulating || isExpired}
+                    onClick={handleSimulateSuccess}
+                    className="flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-emerald-400 to-cyan-400 py-3 text-sm font-extrabold text-slate-950 shadow-lg shadow-emerald-500/20 transition hover:brightness-110 disabled:opacity-50 disabled:cursor-not-allowed"
+                  >
+                    {simulating ? (
+                      <>
+                        <Loader2 className="h-4 w-4 animate-spin" />
+                        <span>{t("simulatingPayment")}</span>
+                      </>
+                    ) : (
+                      <>
+                        <ShieldCheck className="h-5 w-5" />
+                        <span>{t("simulatePayment")}</span>
+                      </>
+                    )}
+                  </button>
+                )}
 
                 {/* Manual Bank Ref / Slip Submission for $0 Telegram Admin Approval */}
                 {!isExpired && (

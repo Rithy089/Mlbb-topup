@@ -3,6 +3,7 @@ import { BakongKHQR } from "bakong-khqr";
 import { createDynamicKhqr } from "../lib/bakongKhqr.js";
 import { resolvePlayerNickname } from "../lib/playerLookup.js";
 import { getBackendCapabilities } from "../lib/env.js";
+import { parseAbaAlertText } from "../../api/payments/aba-alert.js";
 
 describe("Real Backend Modules (Bakong KHQR & Player Lookup)", () => {
   it("generates an official EMVCo-compliant Bakong KHQR string & MD5 hash", () => {
@@ -76,5 +77,23 @@ describe("Real Backend Modules (Bakong KHQR & Player Lookup)", () => {
     expect(res.verified).toBe(true);
     expect(res.nickname).toBeTruthy();
     expect(["roblox-official", "demo-fallback"]).toContain(res.source);
+  });
+
+  it("parses real ABA Merchant USD and KHR notification alert text accurately", () => {
+    expect(parseAbaAlertText("$1.65 paid by SOKHA DARA to SAY RETHY")).toEqual({
+      currency: "USD",
+      amountUsd: 1.65,
+      orderId: null,
+    });
+    expect(parseAbaAlertText("You received USD 0.22 (Ref KH-2026-AB12)")).toEqual({
+      currency: "USD",
+      amountUsd: 0.22,
+      orderId: "KH-2026-AB12",
+    });
+    expect(parseAbaAlertText("KHR 6,765 paid by RITHY")).toEqual({
+      currency: "KHR",
+      amountKhr: 6765,
+      orderId: null,
+    });
   });
 });
