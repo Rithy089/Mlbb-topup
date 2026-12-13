@@ -135,7 +135,7 @@ export const GAMES_CATALOG: GameCatalogItem[] = [
         category: "passes",
         tag: "hot",
         iconType: "pass",
-        image: "/images/packages/mlbb-weekly-pass.webp",
+        image: "/images/packages/mlbb-weekly-x2.webp",
       },
       {
         id: "mlbb-weekly-x3",
@@ -147,7 +147,7 @@ export const GAMES_CATALOG: GameCatalogItem[] = [
         category: "passes",
         tag: "bestSeller",
         iconType: "pass",
-        image: "/images/packages/mlbb-weekly-pass.webp",
+        image: "/images/packages/mlbb-weekly-x3.webp",
       },
       {
         id: "mlbb-165-weekly",
@@ -159,7 +159,7 @@ export const GAMES_CATALOG: GameCatalogItem[] = [
         category: "passes",
         tag: "hot",
         iconType: "pass",
-        image: "/images/packages/mlbb-weekly-pass.webp",
+        image: "/images/packages/mlbb-165-weekly.webp",
       },
       {
         id: "mlbb-275-weekly",
@@ -171,7 +171,7 @@ export const GAMES_CATALOG: GameCatalogItem[] = [
         category: "passes",
         tag: "hot",
         iconType: "pass",
-        image: "/images/packages/mlbb-weekly-pass.webp",
+        image: "/images/packages/mlbb-275-weekly.webp",
       },
       {
         id: "mlbb-twilight",
@@ -195,7 +195,7 @@ export const GAMES_CATALOG: GameCatalogItem[] = [
         category: "passes",
         tag: "instant",
         iconType: "pass",
-        image: "/images/packages/mlbb-weekly-pass.webp",
+        image: "/images/packages/mlbb-weekly-elite.webp",
         hidden: true,
       },
       {
@@ -208,7 +208,7 @@ export const GAMES_CATALOG: GameCatalogItem[] = [
         category: "passes",
         tag: "hot",
         iconType: "pass",
-        image: "/images/packages/mlbb-twilight.webp",
+        image: "/images/packages/mlbb-monthly-elite.webp",
         hidden: true,
       },
       {
@@ -257,7 +257,7 @@ export const GAMES_CATALOG: GameCatalogItem[] = [
         category: "currency",
         tag: "bestSeller",
         iconType: "diamond",
-        image: "/images/packages/mlbb-diamond-md.webp",
+        image: "/images/packages/mlbb-251.webp",
       },
       {
         id: "mlbb-275",
