@@ -41,7 +41,7 @@ export const SERVER_CATALOG_PRICING = {
       "mlbb-twilight": {
         nameEn: "Twilight Pass",
         nameKm: "កញ្ចប់ Twilight Pass",
-        priceUsd: 9.95,
+        priceUsd: 8.95,
       },
       "mlbb-weekly-elite": {
         nameEn: "Weekly Elite Pack",
