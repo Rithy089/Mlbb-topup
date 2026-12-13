@@ -133,7 +133,7 @@ export const GAMES_CATALOG: GameCatalogItem[] = [
         nameKm: "កញ្ចប់ Twilight Pass",
         bonusEn: "Exclusive Rewards & Miya Skin",
         bonusKm: "រង្វាន់ពិសេស និង Skin Miya",
-        priceUsd: 8.95,
+        priceUsd: 8.99,
         category: "passes",
         tag: "instant",
         iconType: "pass",
