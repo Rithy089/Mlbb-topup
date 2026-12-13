@@ -75,15 +75,23 @@ describe("Cambodia Games Catalog, Pricing & Cover Assets", () => {
     expect(names).toContain("Weekly Diamond Pass");
     expect(names).toContain("Weekly Pass ×2");
     expect(names).toContain("Weekly Pass ×3");
-    expect(names).toContain("165 DM + Weekly Pass");
-    expect(names).toContain("275 DM + Weekly Pass");
+    expect(names).toContain("165 DM + Weekly");
+    expect(names).toContain("275 DM + Weekly");
     expect(names).toContain("Twilight Pass");
     expect(names).not.toContain("Starlight Card");
     expect(names).toContain("55 Diamonds");
     expect(names).toContain("86 Diamonds");
     expect(names).toContain("165 Diamonds");
-    expect(names).toContain("251 Diamonds");
+    expect(names).toContain("251 Diamonds Combo");
     expect(names).toContain("275 Diamonds");
+    const specials = mlbb?.packages.filter((p) => p.category === "special") ?? [];
+    expect(specials.map((p) => p.id)).toEqual([
+      "mlbb-weekly-x2",
+      "mlbb-weekly-x3",
+      "mlbb-251",
+      "mlbb-165-weekly",
+      "mlbb-275-weekly",
+    ]);
     expect(names).toContain("343 Diamonds");
     expect(names).toContain("600 Diamonds");
     expect(names).toContain("706 Diamonds");

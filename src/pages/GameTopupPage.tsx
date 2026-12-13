@@ -52,7 +52,7 @@ interface GameTopupPageProps {
   onNotify: (message: string, variant?: "success" | "info" | "error") => void;
 }
 
-type PackageFilter = "all" | "passes" | "currency";
+type PackageFilter = "all" | "passes" | "special" | "currency";
 
 export function GameTopupPage({ onOpenTrackOrder, onNotify }: GameTopupPageProps) {
   const { slug } = useParams<{ slug: string }>();
@@ -560,33 +560,49 @@ function GameTopupContent({
                 <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
                   {(
                     [
-                      { id: "all", label: t("pkgFilterAll") },
+                      { id: "all" as const, label: t("pkgFilterAll") },
                       {
-                        id: "passes",
+                        id: "passes" as const,
                         label: pick(
                           game.passFilterLabelEn ?? "Passes",
                           game.passFilterLabelKm ?? "កញ្ចប់ Pass"
                         ),
                       },
+                      ...(visiblePackages.some((p) => p.category === "special")
+                        ? [
+                            {
+                              id: "special" as const,
+                              label: pick(
+                                game.specialFilterLabelEn ?? "Special",
+                                game.specialFilterLabelKm ?? "កញ្ចប់ពិសេស"
+                              ),
+                            },
+                          ]
+                        : []),
                       {
-                        id: "currency",
+                        id: "currency" as const,
                         label: pick(
                           game.currencyFilterLabelEn ?? game.currencyNameEn,
                           game.currencyFilterLabelKm ?? game.currencyNameKm
                         ),
                       },
-                    ] as const
+                    ]
                   ).map((tab) => (
                     <button
                       key={tab.id}
                       type="button"
                       onClick={() => setPackageFilter(tab.id)}
-                      className={`shrink-0 rounded-xl border px-3 py-1.5 text-xs font-bold transition ${
+                      className={`shrink-0 inline-flex items-center gap-1 rounded-xl border px-3 py-1.5 text-xs font-bold transition ${
                         packageFilter === tab.id
-                          ? "border-cyan-400/60 bg-cyan-400/15 text-cyan-200"
+                          ? tab.id === "special"
+                            ? "border-amber-300/70 bg-amber-400/15 text-amber-200"
+                            : "border-cyan-400/60 bg-cyan-400/15 text-cyan-200"
                           : "border-white/10 bg-[#151C2F] text-slate-300 hover:text-white"
                       }`}
                     >
+                      {tab.id === "special" && (
+                        <Sparkles className="h-3 w-3 shrink-0 text-amber-300" />
+                      )}
                       {tab.label}
                     </button>
                   ))}
@@ -608,7 +624,9 @@ function GameTopupContent({
                     className={`group relative flex flex-col justify-between rounded-2xl border p-3.5 text-left transition-all duration-200 ${
                       isSelected
                         ? "border-cyan-300 bg-gradient-to-b from-cyan-400/[0.22] to-sky-500/[0.08] kh-glow-cyan -translate-y-0.5"
-                        : "border-cyan-300/[0.14] bg-gradient-to-b from-[#0C253B] to-[#081A2A] hover:border-cyan-300/60 hover:-translate-y-0.5"
+                        : pkg.category === "special"
+                          ? "border-amber-300/25 bg-gradient-to-b from-[#13293F] to-[#081A2A] hover:border-amber-300/65 hover:-translate-y-0.5"
+                          : "border-cyan-300/[0.14] bg-gradient-to-b from-[#0C253B] to-[#081A2A] hover:border-cyan-300/60 hover:-translate-y-0.5"
                     }`}
                   >
                     <div className="flex items-start justify-between gap-2">

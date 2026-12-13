@@ -6,7 +6,7 @@ export type GamePlatform = "mobile" | "pc";
 
 export type PackageTag = "bestSeller" | "hot" | "instant" | "doubleBonus";
 
-export type PackageCategory = "passes" | "currency";
+export type PackageCategory = "passes" | "special" | "currency";
 
 export type GameSlug =
   | "mlbb"
@@ -78,6 +78,8 @@ export interface GameCatalogItem {
   hasPassFilter: boolean;
   passFilterLabelEn?: string;
   passFilterLabelKm?: string;
+  specialFilterLabelEn?: string;
+  specialFilterLabelKm?: string;
   currencyFilterLabelEn?: string;
   currencyFilterLabelKm?: string;
   howToFindEn: string[];
