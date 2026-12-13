@@ -21,12 +21,12 @@ export const SERVER_CATALOG_PRICING = {
       "mlbb-weekly-x2": {
         nameEn: "Weekly Pass ×2",
         nameKm: "កញ្ចប់ Weekly Pass ×2",
-        priceUsd: 3.3,
+        priceUsd: 3.33,
       },
       "mlbb-weekly-x3": {
         nameEn: "Weekly Pass ×3",
         nameKm: "កញ្ចប់ Weekly Pass ×3",
-        priceUsd: 4.95,
+        priceUsd: 4.99,
       },
       "mlbb-165-weekly": {
         nameEn: "165 DM + Weekly Pass",
@@ -36,7 +36,7 @@ export const SERVER_CATALOG_PRICING = {
       "mlbb-275-weekly": {
         nameEn: "275 DM + Weekly Pass",
         nameKm: "275 ពេជ្រ + Weekly Pass",
-        priceUsd: 5.85,
+        priceUsd: 5.9,
       },
       "mlbb-twilight": {
         nameEn: "Twilight Pass",
@@ -57,8 +57,8 @@ export const SERVER_CATALOG_PRICING = {
       },
       "mlbb-55": { nameEn: "55 Diamonds", nameKm: "55 ពេជ្រ", priceUsd: 0.93 },
       "mlbb-86": { nameEn: "86 Diamonds", nameKm: "86 ពេជ្រ", priceUsd: 1.38 },
-      "mlbb-165": { nameEn: "165 Diamonds", nameKm: "165 ពេជ្រ", priceUsd: 2.63 },
-      "mlbb-251": { nameEn: "251 Diamonds", nameKm: "251 ពេជ្រ", priceUsd: 3.95 },
+      "mlbb-165": { nameEn: "165 Diamonds", nameKm: "165 ពេជ្រ", priceUsd: 2.65 },
+      "mlbb-251": { nameEn: "251 Diamonds", nameKm: "251 ពេជ្រ", priceUsd: 3.99 },
       "mlbb-275": { nameEn: "275 Diamonds", nameKm: "275 ពេជ្រ", priceUsd: 4.25 },
       "mlbb-343": { nameEn: "343 Diamonds", nameKm: "343 ពេជ្រ", priceUsd: 5.25 },
       "mlbb-514": { nameEn: "514 Diamonds", nameKm: "514 ពេជ្រ", priceUsd: 7.7 },
