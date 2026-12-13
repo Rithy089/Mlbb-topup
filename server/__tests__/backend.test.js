@@ -135,8 +135,17 @@ describe("Phase 1 Security Hardening & Authoritative Pricing", () => {
       );
       for (const pkg of game.packages) {
         expect(serverGame.packages[pkg.id].priceUsd).toBe(pkg.priceUsd);
+        expect(Boolean(serverGame.packages[pkg.id].hidden)).toBe(Boolean(pkg.hidden));
       }
     }
+
+    // Hidden draft packages (Weekly/Monthly Elite Pack) must be rejected by server pricing
+    expect(
+      resolveAuthoritativePrice({ gameSlug: "mlbb", packageId: "mlbb-weekly-elite" }).ok
+    ).toBe(false);
+    expect(
+      resolveAuthoritativePrice({ gameSlug: "mlbb", packageId: "mlbb-monthly-elite" }).ok
+    ).toBe(false);
 
     expect(Object.keys(SERVER_PROMO_CODES).sort()).toEqual(
       PROMO_CODES.map((p) => p.code).sort()

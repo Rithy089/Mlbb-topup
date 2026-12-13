@@ -94,7 +94,8 @@ export function GameGrid({ searchQuery, onClearSearch }: GameGridProps) {
       ) : (
         <div className="mt-5 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3.5 sm:gap-5">
           {filteredGames.map((game) => {
-            const minPrice = Math.min(...game.packages.map((p) => p.priceUsd));
+            const visiblePackages = game.packages.filter((p) => !p.hidden);
+            const minPrice = Math.min(...visiblePackages.map((p) => p.priceUsd));
             return (
               <Link
                 key={game.slug}
@@ -132,7 +133,7 @@ export function GameGrid({ searchQuery, onClearSearch }: GameGridProps) {
                       {game.name}
                     </h3>
                     <p className="mt-0.5 text-[11px] sm:text-xs text-slate-400">
-                      {game.publisher} • {game.packages.length} {t("packagesCount")}
+                      {game.publisher} • {visiblePackages.length} {t("packagesCount")}
                     </p>
                   </div>
 

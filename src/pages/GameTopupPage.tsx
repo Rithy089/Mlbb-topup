@@ -97,9 +97,14 @@ function GameTopupContent({
   const [verification, setVerification] = useState<PlayerVerificationResult | null>(null);
   const [verifying, setVerifying] = useState(false);
 
+  const visiblePackages = useMemo(
+    () => game.packages.filter((p) => !p.hidden),
+    [game]
+  );
+
   const [packageFilter, setPackageFilter] = useState<PackageFilter>("all");
   const [selectedPackage, setSelectedPackage] = useState<TopupPackage | null>(
-    game.packages[0] ?? null
+    visiblePackages[0] ?? null
   );
   const [paymentMethod, setPaymentMethod] = useState<PaymentMethodId>("khqr");
 
@@ -113,9 +118,9 @@ function GameTopupContent({
   }, [game.slug]);
 
   const filteredPackages = useMemo(() => {
-    if (packageFilter === "all") return game.packages;
-    return game.packages.filter((p) => p.category === packageFilter);
-  }, [game, packageFilter]);
+    if (packageFilter === "all") return visiblePackages;
+    return visiblePackages.filter((p) => p.category === packageFilter);
+  }, [visiblePackages, packageFilter]);
 
   const pricing = useMemo(() => {
     const subtotal = selectedPackage?.priceUsd ?? 0;

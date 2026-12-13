@@ -23,6 +23,18 @@ export const SERVER_CATALOG_PRICING = {
         nameKm: "កញ្ចប់ Twilight Pass",
         priceUsd: 9.95,
       },
+      "mlbb-weekly-elite": {
+        nameEn: "Weekly Elite Pack",
+        nameKm: "កញ្ចប់ Weekly Elite Pack",
+        priceUsd: 0.93,
+        hidden: true,
+      },
+      "mlbb-monthly-elite": {
+        nameEn: "Monthly Elite Pack",
+        nameKm: "កញ្ចប់ Monthly Elite Pack",
+        priceUsd: 4.45,
+        hidden: true,
+      },
       "mlbb-55": { nameEn: "55 Diamonds", nameKm: "55 ពេជ្រ", priceUsd: 0.93 },
       "mlbb-86": { nameEn: "86 Diamonds", nameKm: "86 ពេជ្រ", priceUsd: 1.38 },
       "mlbb-172": { nameEn: "172 Diamonds", nameKm: "172 ពេជ្រ", priceUsd: 2.73 },
@@ -174,6 +186,9 @@ export function resolveAuthoritativePrice({ gameSlug, packageId, promoCode }) {
   const pkg = game.packages[String(packageId || "").trim()];
   if (!pkg) {
     return { ok: false, error: `Unknown package '${packageId}' for game '${gameSlug}'` };
+  }
+  if (pkg.hidden) {
+    return { ok: false, error: `Package '${packageId}' is currently unavailable` };
   }
 
   const subtotalUsd = Number(pkg.priceUsd.toFixed(2));

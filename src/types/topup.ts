@@ -53,6 +53,8 @@ export interface TopupPackage {
   tag?: PackageTag;
   iconType: "diamond" | "pass" | "uc" | "token" | "crystal" | "vp" | "robux";
   image?: string;
+  /** Keep package in catalog as a draft without showing or selling it on the storefront */
+  hidden?: boolean;
 }
 
 export interface GameCatalogItem {
