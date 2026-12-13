@@ -155,7 +155,7 @@ export const GAMES_CATALOG: GameCatalogItem[] = [
         nameKm: "165 ពេជ្រ + Weekly Pass",
         bonusEn: "Combo 165 Diamonds + 1x Weekly",
         bonusKm: "កញ្ចប់គូ 165 ពេជ្រ + Weekly Pass",
-        priceUsd: 4.25,
+        priceUsd: 4.3,
         category: "passes",
         tag: "hot",
         iconType: "pass",

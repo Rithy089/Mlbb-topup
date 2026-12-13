@@ -31,7 +31,7 @@ export const SERVER_CATALOG_PRICING = {
       "mlbb-165-weekly": {
         nameEn: "165 DM + Weekly Pass",
         nameKm: "165 ពេជ្រ + Weekly Pass",
-        priceUsd: 4.25,
+        priceUsd: 4.3,
       },
       "mlbb-275-weekly": {
         nameEn: "275 DM + Weekly Pass",
