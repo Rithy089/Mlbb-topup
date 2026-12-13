@@ -67,15 +67,22 @@ describe("Cambodia Games Catalog, Pricing & Cover Assets", () => {
     ]);
   });
 
-  it("includes MLBB Weekly Diamond Pass, Twilight Pass, Starlight Card & Diamond tiers", () => {
+  it("includes MLBB Weekly Diamond Pass, Twilight Pass & updated Diamond tiers", () => {
     const mlbb = getGameBySlug("mlbb");
     expect(mlbb).toBeDefined();
     expect(mlbb?.fields.map((f) => f.key)).toEqual(["userId", "zoneId"]);
     const names = mlbb?.packages.map((p) => p.nameEn) ?? [];
     expect(names).toContain("Weekly Diamond Pass");
     expect(names).toContain("Twilight Pass");
-    expect(names).toContain("Starlight Card");
+    expect(names).not.toContain("Starlight Card");
+    expect(names).toContain("55 Diamonds");
     expect(names).toContain("86 Diamonds");
+    expect(names).toContain("275 Diamonds");
+    expect(names).toContain("343 Diamonds");
+    expect(names).toContain("600 Diamonds");
+    expect(names).toContain("706 Diamonds");
+    expect(names).toContain("1,050 Diamonds");
+    expect(names).toContain("1,412 Diamonds");
     expect(names).toContain("3,688 Diamonds");
   });
 

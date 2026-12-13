@@ -16,7 +16,7 @@ export const km: TranslationDictionary = {
   heroSlide1Badge: "ប្រូម៉ូសិនពេញនិយមនៅកម្ពុជា",
   heroSlide1Title: "MLBB Weekly Diamond Pass",
   heroSlide1Subtitle:
-    "ទទួលបាន 220 ពេជ្រ + ពិន្ទុ Starlight ត្រឹមតែ $1.65 (6,765 ៛)។ បញ្ចូលអូតូភ្លាមៗក្នុង ១០–៣០ វិនាទី។",
+    "ទទួលបាន 220 ពេជ្រ + ពិន្ទុ Starlight ត្រឹមតែ $1.67 (6,847 ៛)។ បញ្ចូលអូតូភ្លាមៗក្នុង ១០–៣០ វិនាទី។",
   heroSlide1Cta: "បញ្ចូល MLBB ឥឡូវនេះ",
 
   heroSlide2Badge: "បាគង KHQR • ឥតគិតថ្លៃសេវា 0%",

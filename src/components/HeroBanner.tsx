@@ -153,8 +153,8 @@ export function HeroBanner() {
                   className="h-28 w-28 object-contain drop-shadow-[0_10px_20px_rgba(34,211,238,0.45)] transition-transform duration-500 hover:scale-105"
                 />
                 <div className="mt-1 text-center">
-                  <span className="block text-xl font-black text-white leading-tight">$1.65</span>
-                  <span className="block text-xs font-bold text-amber-300">6,765 ៛</span>
+                  <span className="block text-xl font-black text-white leading-tight">$1.67</span>
+                  <span className="block text-xs font-bold text-amber-300">6,847 ៛</span>
                 </div>
               </div>
             )}

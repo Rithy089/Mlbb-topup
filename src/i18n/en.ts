@@ -14,7 +14,7 @@ export const en = {
   heroSlide1Badge: "FEATURED CAMBODIA DEAL",
   heroSlide1Title: "MLBB Weekly Diamond Pass",
   heroSlide1Subtitle:
-    "Get 220 Diamonds + Starlight Points at $1.65 (6,765 ៛). Instant auto-delivery in 10–30 seconds.",
+    "Get 220 Diamonds + Starlight Points at $1.67 (6,847 ៛). Instant auto-delivery in 10–30 seconds.",
   heroSlide1Cta: "Top Up MLBB Now",
 
   heroSlide2Badge: "BAKONG KHQR • 0% FEE",
