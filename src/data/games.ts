@@ -286,7 +286,7 @@ export const GAMES_CATALOG: GameCatalogItem[] = [
         nameKm: "3,688 ពេជ្រ",
         bonusEn: "3,099 + 589 Bonus",
         bonusKm: "3,099 + ថែម 589",
-        priceUsd: 51.5,
+        priceUsd: 52,
         category: "currency",
         tag: "hot",
         iconType: "diamond",

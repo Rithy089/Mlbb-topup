@@ -35,7 +35,7 @@ export const SERVER_CATALOG_PRICING = {
       "mlbb-1050": { nameEn: "1,050 Diamonds", nameKm: "1,050 ពេជ្រ", priceUsd: 15.4 },
       "mlbb-1412": { nameEn: "1,412 Diamonds", nameKm: "1,412 ពេជ្រ", priceUsd: 20.4 },
       "mlbb-2195": { nameEn: "2,195 Diamonds", nameKm: "2,195 ពេជ្រ", priceUsd: 30.9 },
-      "mlbb-3688": { nameEn: "3,688 Diamonds", nameKm: "3,688 ពេជ្រ", priceUsd: 51.5 },
+      "mlbb-3688": { nameEn: "3,688 Diamonds", nameKm: "3,688 ពេជ្រ", priceUsd: 52 },
     },
   },
   "free-fire": {
@@ -160,11 +160,8 @@ export const SERVER_CATALOG_PRICING = {
   },
 };
 
-export const SERVER_PROMO_CODES = {
-  MIKU5: { code: "MIKU5", type: "percent", value: 5, minSpendUsd: 0.5 },
-  WELCOME: { code: "WELCOME", type: "fixed", value: 0.2, minSpendUsd: 1.0 },
-  MLBB10: { code: "MLBB10", type: "percent", value: 10, minSpendUsd: 1.0, gameSlug: "mlbb" },
-};
+// All promo codes disabled — storefront already uses direct low pricing
+export const SERVER_PROMO_CODES = {};
 
 /**
  * Resolves the authoritative USD price & promo discount strictly on the server.

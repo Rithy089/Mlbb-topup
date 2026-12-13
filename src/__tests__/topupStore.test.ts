@@ -247,28 +247,15 @@ describe("Account Validation & Mock Verification Service", () => {
   });
 });
 
-describe("Promo Code Discounts", () => {
-  it("applies MIKU5 (5% off) across any game", () => {
-    const res = applyPromoCode("miku5", 10, "pubg-mobile");
-    expect(res.valid).toBe(true);
-    expect(res.discountUsd).toBe(0.5);
-    expect(res.finalUsd).toBe(9.5);
-  });
-
-  it("enforces WELCOME minimum spend of $1.00", () => {
-    expect(applyPromoCode("WELCOME", 0.22, "mlbb").errorKey).toBe("promoMinSpend");
-    const ok = applyPromoCode("WELCOME", 1.65, "mlbb");
-    expect(ok.valid).toBe(true);
-    expect(ok.discountUsd).toBe(0.2);
-    expect(ok.finalUsd).toBe(1.45);
-  });
-
-  it("restricts MLBB10 strictly to Mobile Legends", () => {
-    expect(applyPromoCode("MLBB10", 5, "free-fire").errorKey).toBe("promoWrongGame");
-    const ok = applyPromoCode("MLBB10", 10, "mlbb");
-    expect(ok.valid).toBe(true);
-    expect(ok.discountUsd).toBe(1);
-    expect(ok.finalUsd).toBe(9);
+describe("Promo Code Discounts (Disabled for Direct Low Pricing)", () => {
+  it("keeps all promo codes disabled so margins stay protected", () => {
+    for (const code of ["MIKU5", "WELCOME", "MLBB10"]) {
+      const res = applyPromoCode(code, 10, "mlbb");
+      expect(res.valid).toBe(false);
+      expect(res.discountUsd).toBe(0);
+      expect(res.finalUsd).toBe(10);
+      expect(res.errorKey).toBe("promoInvalid");
+    }
   });
 });
 

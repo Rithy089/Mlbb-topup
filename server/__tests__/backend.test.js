@@ -155,19 +155,19 @@ describe("Phase 1 Security Hardening & Authoritative Pricing", () => {
     expect(mlbb?.packages.some((p) => p.tag === "doubleBonus")).toBe(false);
   });
 
-  it("ignores client-tampered amountUsd on POST /api/khqr/create and computes authoritative server price", async () => {
-    // Direct unit check with valid MLBB10 promo
-    const withPromo = resolveAuthoritativePrice({
+  it("ignores client-tampered amountUsd & disabled promo codes on POST /api/khqr/create", async () => {
+    // Direct unit check: disabled promo codes apply $0 discount and keep authoritative price
+    const withDisabledPromo = resolveAuthoritativePrice({
       gameSlug: "mlbb",
       packageId: "mlbb-3688",
       promoCode: "MLBB10",
     });
-    expect(withPromo.ok).toBe(true);
-    expect(withPromo.subtotalUsd).toBe(51.5);
-    expect(withPromo.discountUsd).toBe(5.15);
-    expect(withPromo.finalUsd).toBe(46.35);
+    expect(withDisabledPromo.ok).toBe(true);
+    expect(withDisabledPromo.subtotalUsd).toBe(52);
+    expect(withDisabledPromo.discountUsd).toBe(0);
+    expect(withDisabledPromo.finalUsd).toBe(52);
 
-    // Tampered request attempting to pay $0.01 for 3,688 Diamonds ($51.50)
+    // Tampered request attempting to pay $0.01 for 3,688 Diamonds ($52.00)
     const res = createMockRes();
     await createKhqrHandler(
       {
@@ -176,7 +176,8 @@ describe("Phase 1 Security Hardening & Authoritative Pricing", () => {
           gameSlug: "mlbb",
           packageId: "mlbb-3688",
           amountUsd: 0.01,
-          discountUsd: 51.49,
+          discountUsd: 51.99,
+          promoCode: "MIKU5",
           accountDisplay: "184920341 (2514)",
           playerIdRaw: "184920341",
         },
@@ -185,8 +186,8 @@ describe("Phase 1 Security Hardening & Authoritative Pricing", () => {
     );
 
     expect(res.statusCode).toBe(200);
-    expect(res.body.amountUsd).toBe(51.5);
-    expect(res.body.order.amountUsd).toBe(51.5);
+    expect(res.body.amountUsd).toBe(52);
+    expect(res.body.order.amountUsd).toBe(52);
     expect(res.body.order.discountUsd).toBe(0);
 
     // Unknown package rejected with 400

@@ -10,33 +10,8 @@ export interface PromoCodeDefinition {
   labelKm: string;
 }
 
-export const PROMO_CODES: PromoCodeDefinition[] = [
-  {
-    code: "MIKU5",
-    type: "percent",
-    value: 5,
-    minSpendUsd: 0.5,
-    labelEn: "5% OFF all games",
-    labelKm: "បញ្ចុះតម្លៃ 5% គ្រប់ហ្គេម",
-  },
-  {
-    code: "WELCOME",
-    type: "fixed",
-    value: 0.2,
-    minSpendUsd: 1.0,
-    labelEn: "$0.20 OFF (min $1.00)",
-    labelKm: "បញ្ចុះ $0.20 (ទិញចាប់ពី $1.00)",
-  },
-  {
-    code: "MLBB10",
-    type: "percent",
-    value: 10,
-    minSpendUsd: 1.0,
-    gameSlug: "mlbb",
-    labelEn: "10% OFF Mobile Legends",
-    labelKm: "បញ្ចុះតម្លៃ 10% សម្រាប់ MLBB",
-  },
-];
+// All promo codes disabled — storefront already offers direct low pricing
+export const PROMO_CODES: PromoCodeDefinition[] = [];
 
 export interface PromoValidationResult {
   valid: boolean;

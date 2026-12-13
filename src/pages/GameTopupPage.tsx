@@ -13,9 +13,7 @@ import {
   QrCode,
   ShieldCheck,
   Sparkles,
-  Tag,
   Wand2,
-  X,
   Zap,
 } from "lucide-react";
 import { getGameBySlug, PAYMENT_METHODS } from "../data/games";
@@ -31,14 +29,13 @@ import {
 } from "../services/gameVerificationService";
 import { createKhqrPaymentSession } from "../services/paymentService";
 import { saveOrder, updateOrderStatus } from "../services/orderService";
-import { applyPromoCode, PROMO_CODES } from "../services/promoService";
 import {
   DEMO_ACCOUNT_PRESETS,
   getSavedAccounts,
   saveRecentAccount,
   type SavedAccountEntry,
 } from "../services/savedAccountService";
-import { formatUsd, usdToKhr } from "../config/store";
+import { usdToKhr } from "../config/store";
 import type {
   AccountInputValues,
   GameCatalogItem,
@@ -106,11 +103,6 @@ function GameTopupContent({
   );
   const [paymentMethod, setPaymentMethod] = useState<PaymentMethodId>("khqr");
 
-  // Promo code state
-  const [promoInput, setPromoInput] = useState("");
-  const [appliedPromoCode, setAppliedPromoCode] = useState<string | null>(null);
-  const [promoError, setPromoError] = useState<string | null>(null);
-
   const [helpOpen, setHelpOpen] = useState(false);
   const [khqrOpen, setKhqrOpen] = useState(false);
   const [khqrSession, setKhqrSession] = useState<KhqrPaymentSession | null>(null);
@@ -125,23 +117,15 @@ function GameTopupContent({
     return game.packages.filter((p) => p.category === packageFilter);
   }, [game, packageFilter]);
 
-  // Live promo calculation when package changes
   const pricing = useMemo(() => {
     const subtotal = selectedPackage?.priceUsd ?? 0;
-    if (!appliedPromoCode || !selectedPackage) {
-      return { subtotalUsd: subtotal, discountUsd: 0, finalUsd: subtotal, activeCode: undefined };
-    }
-    const res = applyPromoCode(appliedPromoCode, subtotal, game.slug);
-    if (!res.valid) {
-      return { subtotalUsd: subtotal, discountUsd: 0, finalUsd: subtotal, activeCode: undefined };
-    }
     return {
       subtotalUsd: subtotal,
-      discountUsd: res.discountUsd,
-      finalUsd: res.finalUsd,
-      activeCode: res.promo?.code,
+      discountUsd: 0,
+      finalUsd: subtotal,
+      activeCode: undefined as string | undefined,
     };
-  }, [appliedPromoCode, selectedPackage, game.slug]);
+  }, [selectedPackage]);
 
   const accountDisplay = formatAccountDisplay(game.slug, accountValues);
   const selectedPaymentMeta = PAYMENT_METHODS.find((m) => m.id === paymentMethod);
@@ -198,29 +182,6 @@ function GameTopupContent({
     } finally {
       setVerifying(false);
     }
-  };
-
-  const handleApplyPromo = (codeOverride?: string) => {
-    if (!selectedPackage) return;
-    const targetCode = (codeOverride ?? promoInput).trim().toUpperCase();
-    setPromoInput(targetCode);
-    const res = applyPromoCode(targetCode, selectedPackage.priceUsd, game.slug);
-    if (!res.valid) {
-      setAppliedPromoCode(null);
-      const errText = res.errorKey ? t(res.errorKey) : t("promoInvalid");
-      setPromoError(errText);
-      onNotify(errText, "error");
-      return;
-    }
-    setPromoError(null);
-    setAppliedPromoCode(res.promo?.code ?? targetCode);
-    onNotify(`${t("toastPromoApplied")} (-${formatUsd(res.discountUsd)})`, "success");
-  };
-
-  const handleRemovePromo = () => {
-    setAppliedPromoCode(null);
-    setPromoInput("");
-    setPromoError(null);
   };
 
   const startKhqrSession = async () => {
@@ -329,10 +290,6 @@ function GameTopupContent({
         );
     }
   };
-
-  const suggestedPromos = PROMO_CODES.filter(
-    (p) => !p.gameSlug || p.gameSlug === game.slug
-  );
 
   return (
     <main className="mx-auto max-w-6xl px-3.5 sm:px-6 pt-4 pb-28 lg:pb-12">
@@ -779,71 +736,6 @@ function GameTopupContent({
                 );
               })}
             </div>
-
-            {/* Promo / Voucher Code Input */}
-            <div className="mt-5 rounded-2xl border border-white/[0.08] bg-[#0D1424] p-4">
-              <div className="flex items-center gap-2 text-xs font-bold text-slate-200">
-                <Tag className="h-3.5 w-3.5 text-amber-300" />
-                <span>{t("promoTitle")}</span>
-              </div>
-
-              <div className="mt-2.5 flex gap-2">
-                <input
-                  type="text"
-                  value={promoInput}
-                  onChange={(e) => {
-                    setPromoInput(e.target.value.toUpperCase());
-                    setPromoError(null);
-                  }}
-                  placeholder={t("promoPlaceholder")}
-                  className="flex-1 rounded-xl border border-white/15 bg-[#0B0F19] px-3.5 py-2 text-xs sm:text-sm font-mono font-bold uppercase text-white placeholder:font-sans placeholder:normal-case placeholder:text-slate-500 outline-none focus:border-amber-400/70"
-                />
-                {pricing.activeCode ? (
-                  <button
-                    type="button"
-                    onClick={handleRemovePromo}
-                    className="inline-flex items-center gap-1 rounded-xl border border-rose-400/40 bg-rose-500/15 px-3.5 py-2 text-xs font-bold text-rose-200 hover:bg-rose-500/25"
-                  >
-                    <X className="h-3.5 w-3.5" />
-                    {t("promoRemove")}
-                  </button>
-                ) : (
-                  <button
-                    type="button"
-                    onClick={() => handleApplyPromo()}
-                    className="rounded-xl bg-amber-400/20 border border-amber-400/45 px-4 py-2 text-xs font-extrabold text-amber-200 transition hover:bg-amber-400/30"
-                  >
-                    {t("promoApply")}
-                  </button>
-                )}
-              </div>
-
-              {/* Quick clickable promo chips */}
-              <div className="mt-2.5 flex flex-wrap gap-1.5">
-                {suggestedPromos.map((p) => {
-                  const isUsed = pricing.activeCode === p.code;
-                  return (
-                    <button
-                      key={p.code}
-                      type="button"
-                      onClick={() => handleApplyPromo(p.code)}
-                      className={`inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1 text-[11px] font-semibold transition ${
-                        isUsed
-                          ? "border-emerald-400/50 bg-emerald-500/15 text-emerald-300"
-                          : "border-white/10 bg-white/[0.03] text-slate-300 hover:border-amber-400/45 hover:text-amber-200"
-                      }`}
-                    >
-                      <span className="font-mono font-bold">{p.code}</span>
-                      <span className="text-slate-400">• {pick(p.labelEn, p.labelKm)}</span>
-                    </button>
-                  );
-                })}
-              </div>
-
-              {promoError && (
-                <p className="mt-2 text-xs font-semibold text-rose-300">{promoError}</p>
-              )}
-            </div>
           </section>
         </div>
 
@@ -892,17 +784,6 @@ function GameTopupContent({
                 <span className="text-slate-400">{t("receiptPayment")}</span>
                 <span className="font-bold text-white">{selectedPaymentMeta?.name}</span>
               </div>
-
-              {pricing.discountUsd > 0 && pricing.activeCode && (
-                <div className="flex items-center justify-between gap-2">
-                  <span className="text-slate-400">
-                    {t("promoDiscountLabel")} ({pricing.activeCode})
-                  </span>
-                  <span className="font-bold text-emerald-300">
-                    -{formatUsd(pricing.discountUsd)}
-                  </span>
-                </div>
-              )}
 
               <div className="flex items-center justify-between gap-2">
                 <span className="text-slate-400">{t("feeLabel")}</span>
