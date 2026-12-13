@@ -52,7 +52,7 @@ interface GameTopupPageProps {
   onNotify: (message: string, variant?: "success" | "info" | "error") => void;
 }
 
-type PackageFilter = "all" | "passes" | "special" | "currency";
+type PackageFilter = "all" | "passes" | "currency";
 
 export function GameTopupPage({ onOpenTrackOrder, onNotify }: GameTopupPageProps) {
   const { slug } = useParams<{ slug: string }>();
@@ -102,9 +102,19 @@ function GameTopupContent({
     [game]
   );
 
+  const specialPackages = useMemo(
+    () => visiblePackages.filter((p) => p.category === "special"),
+    [visiblePackages]
+  );
+
+  const standardPackages = useMemo(
+    () => visiblePackages.filter((p) => p.category !== "special"),
+    [visiblePackages]
+  );
+
   const [packageFilter, setPackageFilter] = useState<PackageFilter>("all");
   const [selectedPackage, setSelectedPackage] = useState<TopupPackage | null>(
-    visiblePackages[0] ?? null
+    standardPackages[0] ?? visiblePackages[0] ?? null
   );
   const [paymentMethod, setPaymentMethod] = useState<PaymentMethodId>("khqr");
 
@@ -118,9 +128,9 @@ function GameTopupContent({
   }, [game.slug]);
 
   const filteredPackages = useMemo(() => {
-    if (packageFilter === "all") return visiblePackages;
-    return visiblePackages.filter((p) => p.category === packageFilter);
-  }, [visiblePackages, packageFilter]);
+    if (packageFilter === "all") return standardPackages;
+    return standardPackages.filter((p) => p.category === packageFilter);
+  }, [standardPackages, packageFilter]);
 
   const pricing = useMemo(() => {
     const subtotal = selectedPackage?.priceUsd ?? 0;
@@ -543,18 +553,121 @@ function GameTopupContent({
 
           {/* ================= STEP 2: SELECT PACKAGE ================= */}
           <section className="glass-card rounded-2xl sm:rounded-3xl p-4 sm:p-6">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-              <div className="flex items-center gap-3">
-                <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-cyan-400 to-blue-500 font-display text-sm font-black text-slate-950">
-                  2
-                </span>
-                <div>
-                  <h2 className="font-display text-base sm:text-lg font-extrabold text-white">
-                    {t("step2Title")}
-                  </h2>
-                  <p className="text-xs text-slate-400">{t("step2Subtitle")}</p>
+            <div className="flex items-center gap-3">
+              <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-cyan-400 to-blue-500 font-display text-sm font-black text-slate-950">
+                2
+              </span>
+              <div>
+                <h2 className="font-display text-base sm:text-lg font-extrabold text-white">
+                  {t("step2Title")}
+                </h2>
+                <p className="text-xs text-slate-400">{t("step2Subtitle")}</p>
+              </div>
+            </div>
+
+            {/* Dedicated Featured ✨ Special Combo Shelf at the Top of Step 2 */}
+            {specialPackages.length > 0 && (
+              <div className="relative mt-4 overflow-hidden rounded-2xl border border-amber-300/35 bg-gradient-to-br from-amber-400/[0.09] via-[#0B2338] to-cyan-400/[0.08] p-3.5 sm:p-4 shadow-[0_12px_35px_-14px_rgba(251,191,36,0.3)]">
+                <div className="pointer-events-none absolute -right-10 -top-10 h-32 w-32 rounded-full bg-amber-400/15 blur-2xl" />
+                <div className="relative flex flex-wrap items-center justify-between gap-2">
+                  <div className="flex items-center gap-2">
+                    <span className="inline-flex h-6 w-6 items-center justify-center rounded-lg bg-amber-400/20 border border-amber-300/45 text-amber-300">
+                      <Sparkles className="h-3.5 w-3.5" />
+                    </span>
+                    <div>
+                      <h3 className="font-display text-xs sm:text-sm font-extrabold text-amber-200 tracking-wide">
+                        {pick(
+                          game.specialFilterLabelEn
+                            ? `${game.specialFilterLabelEn} Combo Packs`
+                            : "Special Combo Packs",
+                          game.specialFilterLabelKm
+                            ? `${game.specialFilterLabelKm} (Combo)`
+                            : "កញ្ចប់ពិសេស (Combo)"
+                        )}
+                      </h3>
+                      <p className="text-[11px] text-slate-300/90">
+                        {pick(
+                          "Event & multi-pass bundles — cheaper than buying separately",
+                          "កញ្ចប់គូ Event និង Weekly — តម្លៃធូរថ្លៃជាងទិញដាច់ដោយឡែក"
+                        )}
+                      </p>
+                    </div>
+                  </div>
+                  <span className="km-badge rounded-full border border-amber-300/45 bg-amber-400/15 px-2.5 py-0.5 text-[10px] font-extrabold uppercase tracking-wider text-amber-200">
+                    {pick("Best Value", "ចំណេញជាង")}
+                  </span>
+                </div>
+
+                <div className="relative mt-3 grid grid-cols-2 sm:grid-cols-3 gap-2.5 sm:gap-3">
+                  {specialPackages.map((pkg) => {
+                    const isSelected = selectedPackage?.id === pkg.id;
+                    return (
+                      <button
+                        key={pkg.id}
+                        type="button"
+                        onClick={() => {
+                          setSelectedPackage(pkg);
+                          setFormError(null);
+                        }}
+                        className={`group relative flex flex-col justify-between rounded-2xl border p-3.5 text-left transition-all duration-200 ${
+                          isSelected
+                            ? "border-amber-300 bg-gradient-to-b from-amber-400/[0.22] via-cyan-400/[0.12] to-[#081A2A] shadow-[0_0_24px_-4px_rgba(251,191,36,0.5)] -translate-y-0.5"
+                            : "border-amber-300/25 bg-[#081B2C]/90 hover:border-amber-300/70 hover:-translate-y-0.5"
+                        }`}
+                      >
+                        <div className="flex items-start justify-between gap-2">
+                          <div
+                            className={`flex h-12 w-12 sm:h-14 sm:w-14 shrink-0 items-center justify-center rounded-2xl border p-1.5 transition ${
+                              isSelected
+                                ? "border-amber-300/55 bg-amber-400/15"
+                                : "border-amber-300/15 bg-white/[0.04] group-hover:border-amber-300/35"
+                            }`}
+                          >
+                            <PackageIcon
+                              type={pkg.iconType}
+                              image={pkg.image}
+                              alt={pkg.nameEn}
+                              className="h-full w-full"
+                            />
+                          </div>
+                          <div className="flex flex-col items-end gap-1">
+                            {renderPackageTag(pkg.tag)}
+                            {isSelected && (
+                              <span className="flex h-5 w-5 items-center justify-center rounded-full bg-amber-300 text-slate-950">
+                                <Check className="h-3.5 w-3.5 stroke-[3]" />
+                              </span>
+                            )}
+                          </div>
+                        </div>
+
+                        <div className="mt-3">
+                          <p className="text-xs sm:text-sm font-extrabold text-white leading-snug">
+                            {pick(pkg.nameEn, pkg.nameKm)}
+                          </p>
+                          {(pkg.bonusEn || pkg.bonusKm) && (
+                            <p className="mt-0.5 text-[11px] text-amber-100/75 line-clamp-2">
+                              {pick(pkg.bonusEn ?? "", pkg.bonusKm ?? "")}
+                            </p>
+                          )}
+                        </div>
+
+                        <div className="mt-3 pt-2.5 border-t border-amber-300/15">
+                          <PriceDisplay usd={pkg.priceUsd} size="sm" />
+                        </div>
+                      </button>
+                    );
+                  })}
                 </div>
               </div>
+            )}
+
+            {/* Regular Packages Header & Filter Tabs */}
+            <div className="mt-5 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+              {specialPackages.length > 0 && (
+                <p className="text-xs font-bold uppercase tracking-wider text-cyan-300/90">
+                  {pick("Standard Packages", "កញ្ចប់ធម្មតា")}
+                </p>
+              )}
 
               {game.hasPassFilter && (
                 <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
@@ -568,17 +681,6 @@ function GameTopupContent({
                           game.passFilterLabelKm ?? "កញ្ចប់ Pass"
                         ),
                       },
-                      ...(visiblePackages.some((p) => p.category === "special")
-                        ? [
-                            {
-                              id: "special" as const,
-                              label: pick(
-                                game.specialFilterLabelEn ?? "Special",
-                                game.specialFilterLabelKm ?? "កញ្ចប់ពិសេស"
-                              ),
-                            },
-                          ]
-                        : []),
                       {
                         id: "currency" as const,
                         label: pick(
@@ -592,17 +694,12 @@ function GameTopupContent({
                       key={tab.id}
                       type="button"
                       onClick={() => setPackageFilter(tab.id)}
-                      className={`shrink-0 inline-flex items-center gap-1 rounded-xl border px-3 py-1.5 text-xs font-bold transition ${
+                      className={`shrink-0 rounded-xl border px-3 py-1.5 text-xs font-bold transition ${
                         packageFilter === tab.id
-                          ? tab.id === "special"
-                            ? "border-amber-300/70 bg-amber-400/15 text-amber-200"
-                            : "border-cyan-400/60 bg-cyan-400/15 text-cyan-200"
+                          ? "border-cyan-400/60 bg-cyan-400/15 text-cyan-200"
                           : "border-white/10 bg-[#151C2F] text-slate-300 hover:text-white"
                       }`}
                     >
-                      {tab.id === "special" && (
-                        <Sparkles className="h-3 w-3 shrink-0 text-amber-300" />
-                      )}
                       {tab.label}
                     </button>
                   ))}
@@ -610,7 +707,7 @@ function GameTopupContent({
               )}
             </div>
 
-            <div className="mt-4 grid grid-cols-2 sm:grid-cols-3 gap-2.5 sm:gap-3.5">
+            <div className="mt-3 grid grid-cols-2 sm:grid-cols-3 gap-2.5 sm:gap-3.5">
               {filteredPackages.map((pkg) => {
                 const isSelected = selectedPackage?.id === pkg.id;
                 return (
@@ -624,9 +721,7 @@ function GameTopupContent({
                     className={`group relative flex flex-col justify-between rounded-2xl border p-3.5 text-left transition-all duration-200 ${
                       isSelected
                         ? "border-cyan-300 bg-gradient-to-b from-cyan-400/[0.22] to-sky-500/[0.08] kh-glow-cyan -translate-y-0.5"
-                        : pkg.category === "special"
-                          ? "border-amber-300/25 bg-gradient-to-b from-[#13293F] to-[#081A2A] hover:border-amber-300/65 hover:-translate-y-0.5"
-                          : "border-cyan-300/[0.14] bg-gradient-to-b from-[#0C253B] to-[#081A2A] hover:border-cyan-300/60 hover:-translate-y-0.5"
+                        : "border-cyan-300/[0.14] bg-gradient-to-b from-[#0C253B] to-[#081A2A] hover:border-cyan-300/60 hover:-translate-y-0.5"
                     }`}
                   >
                     <div className="flex items-start justify-between gap-2">
