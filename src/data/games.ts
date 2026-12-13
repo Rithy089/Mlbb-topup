@@ -138,18 +138,6 @@ export const GAMES_CATALOG: GameCatalogItem[] = [
         image: "/images/packages/mlbb-twilight.webp",
       },
       {
-        id: "mlbb-11",
-        nameEn: "11 Diamonds",
-        nameKm: "11 ពេជ្រ",
-        bonusEn: "10 + 1 Bonus",
-        bonusKm: "10 + ថែម 1",
-        priceUsd: 0.22,
-        category: "currency",
-        tag: "instant",
-        iconType: "diamond",
-        image: "/images/packages/mlbb-diamond-sm.webp",
-      },
-      {
         id: "mlbb-55",
         nameEn: "55 Diamonds",
         nameKm: "55 ពេជ្រ",

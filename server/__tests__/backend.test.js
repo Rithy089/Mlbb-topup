@@ -213,7 +213,7 @@ describe("Phase 1 Security Hardening & Authoritative Pricing", () => {
       await createKhqrHandler(
         {
           method: "POST",
-          body: { gameSlug: "mlbb", packageId: "mlbb-11", playerIdRaw: "123456789" },
+          body: { gameSlug: "mlbb", packageId: "mlbb-55", playerIdRaw: "123456789" },
         },
         createRes
       );

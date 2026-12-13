@@ -23,7 +23,6 @@ export const SERVER_CATALOG_PRICING = {
         nameKm: "កញ្ចប់ Twilight Pass",
         priceUsd: 9.95,
       },
-      "mlbb-11": { nameEn: "11 Diamonds", nameKm: "11 ពេជ្រ", priceUsd: 0.22 },
       "mlbb-55": { nameEn: "55 Diamonds", nameKm: "55 ពេជ្រ", priceUsd: 0.93 },
       "mlbb-86": { nameEn: "86 Diamonds", nameKm: "86 ពេជ្រ", priceUsd: 1.38 },
       "mlbb-172": { nameEn: "172 Diamonds", nameKm: "172 ពេជ្រ", priceUsd: 2.73 },
