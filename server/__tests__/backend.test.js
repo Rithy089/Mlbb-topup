@@ -1,9 +1,32 @@
 import { describe, expect, it } from "vitest";
 import { BakongKHQR } from "bakong-khqr";
 import { createDynamicKhqr } from "../lib/bakongKhqr.js";
+import { resolveAuthoritativePrice, SERVER_CATALOG_PRICING, SERVER_PROMO_CODES } from "../lib/catalogPricing.js";
 import { resolvePlayerNickname } from "../lib/playerLookup.js";
 import { getBackendCapabilities } from "../lib/env.js";
 import { parseAbaAlertText } from "../../api/payments/aba-alert.js";
+import createKhqrHandler from "../../api/khqr/create.js";
+import checkKhqrHandler from "../../api/khqr/check.js";
+import ordersHandler from "../../api/orders.js";
+import telegramWebhookHandler from "../../api/telegram/webhook.js";
+import { GAMES_CATALOG } from "../../src/data/games.ts";
+import { PROMO_CODES } from "../../src/services/promoService.ts";
+
+function createMockRes() {
+  const res = {
+    statusCode: 200,
+    body: null,
+    status(code) {
+      this.statusCode = code;
+      return this;
+    },
+    json(payload) {
+      this.body = payload;
+      return this;
+    },
+  };
+  return res;
+}
 
 describe("Real Backend Modules (Bakong KHQR & Player Lookup)", () => {
   it("generates an official EMVCo-compliant Bakong KHQR string & MD5 hash", () => {
@@ -95,5 +118,195 @@ describe("Real Backend Modules (Bakong KHQR & Player Lookup)", () => {
       amountKhr: 6765,
       orderId: null,
     });
+  });
+});
+
+describe("Phase 1 Security Hardening & Authoritative Pricing", () => {
+  it("keeps server catalog pricing & promo codes 100% in sync with frontend catalog", () => {
+    expect(Object.keys(SERVER_CATALOG_PRICING).sort()).toEqual(
+      GAMES_CATALOG.map((g) => g.slug).sort()
+    );
+
+    for (const game of GAMES_CATALOG) {
+      const serverGame = SERVER_CATALOG_PRICING[game.slug];
+      expect(serverGame).toBeDefined();
+      expect(Object.keys(serverGame.packages).sort()).toEqual(
+        game.packages.map((p) => p.id).sort()
+      );
+      for (const pkg of game.packages) {
+        expect(serverGame.packages[pkg.id].priceUsd).toBe(pkg.priceUsd);
+      }
+    }
+
+    expect(Object.keys(SERVER_PROMO_CODES).sort()).toEqual(
+      PROMO_CODES.map((p) => p.code).sort()
+    );
+    for (const promo of PROMO_CODES) {
+      expect(SERVER_PROMO_CODES[promo.code]).toMatchObject({
+        code: promo.code,
+        type: promo.type,
+        value: promo.value,
+        minSpendUsd: promo.minSpendUsd,
+      });
+    }
+
+    // Ensure MLBB no longer uses misleading 2x Bonus badges
+    const mlbb = GAMES_CATALOG.find((g) => g.slug === "mlbb");
+    expect(mlbb?.packages.some((p) => p.tag === "doubleBonus")).toBe(false);
+  });
+
+  it("ignores client-tampered amountUsd on POST /api/khqr/create and computes authoritative server price", async () => {
+    // Direct unit check with valid MLBB10 promo
+    const withPromo = resolveAuthoritativePrice({
+      gameSlug: "mlbb",
+      packageId: "mlbb-3688",
+      promoCode: "MLBB10",
+    });
+    expect(withPromo.ok).toBe(true);
+    expect(withPromo.subtotalUsd).toBe(51.5);
+    expect(withPromo.discountUsd).toBe(5.15);
+    expect(withPromo.finalUsd).toBe(46.35);
+
+    // Tampered request attempting to pay $0.01 for 3,688 Diamonds ($51.50)
+    const res = createMockRes();
+    await createKhqrHandler(
+      {
+        method: "POST",
+        body: {
+          gameSlug: "mlbb",
+          packageId: "mlbb-3688",
+          amountUsd: 0.01,
+          discountUsd: 51.49,
+          accountDisplay: "184920341 (2514)",
+          playerIdRaw: "184920341",
+        },
+      },
+      res
+    );
+
+    expect(res.statusCode).toBe(200);
+    expect(res.body.amountUsd).toBe(51.5);
+    expect(res.body.order.amountUsd).toBe(51.5);
+    expect(res.body.order.discountUsd).toBe(0);
+
+    // Unknown package rejected with 400
+    const badRes = createMockRes();
+    await createKhqrHandler(
+      {
+        method: "POST",
+        body: { gameSlug: "mlbb", packageId: "fake-pkg-9999", amountUsd: 0.01 },
+      },
+      badRes
+    );
+    expect(badRes.statusCode).toBe(400);
+  });
+
+  it("blocks mode:'demo' payment bypass when live BAKONG_ACCOUNT_ID is set and ALLOW_DEMO_SIMULATE=false", async () => {
+    const prevAcc = process.env.BAKONG_ACCOUNT_ID;
+    const prevDemo = process.env.ALLOW_DEMO_SIMULATE;
+    process.env.BAKONG_ACCOUNT_ID = "abaakhppxxx@abaa";
+    process.env.ALLOW_DEMO_SIMULATE = "false";
+
+    try {
+      const createRes = createMockRes();
+      await createKhqrHandler(
+        {
+          method: "POST",
+          body: { gameSlug: "mlbb", packageId: "mlbb-11", playerIdRaw: "123456789" },
+        },
+        createRes
+      );
+      const orderId = createRes.body.orderId;
+
+      const checkRes = createMockRes();
+      await checkKhqrHandler(
+        {
+          method: "POST",
+          body: { orderId, mode: "demo" },
+        },
+        checkRes
+      );
+
+      expect(checkRes.statusCode).toBe(403);
+      expect(checkRes.body.paid).toBe(false);
+    } finally {
+      if (prevAcc === undefined) delete process.env.BAKONG_ACCOUNT_ID;
+      else process.env.BAKONG_ACCOUNT_ID = prevAcc;
+      if (prevDemo === undefined) delete process.env.ALLOW_DEMO_SIMULATE;
+      else process.env.ALLOW_DEMO_SIMULATE = prevDemo;
+    }
+  });
+
+  it("enforces admin token on PATCH/POST /api/orders and blocks unauthenticated order scraping", async () => {
+    const prevAdmin = process.env.ADMIN_SECRET;
+    process.env.ADMIN_SECRET = "test-admin-secret-999";
+
+    try {
+      // Unauthenticated PATCH must return 401
+      const patchUnauth = createMockRes();
+      await ordersHandler(
+        {
+          method: "PATCH",
+          headers: {},
+          body: { orderId: "KH-2026-ANY", status: "completed" },
+        },
+        patchUnauth
+      );
+      expect(patchUnauth.statusCode).toBe(401);
+
+      // Unauthenticated empty GET returns empty list (no full dump scraping)
+      const getPublicEmpty = createMockRes();
+      await ordersHandler({ method: "GET", headers: {}, query: {} }, getPublicEmpty);
+      expect(getPublicEmpty.statusCode).toBe(200);
+      expect(getPublicEmpty.body.orders).toEqual([]);
+
+      // Admin GET with valid x-admin-token succeeds
+      const getAdmin = createMockRes();
+      await ordersHandler(
+        {
+          method: "GET",
+          headers: { "x-admin-token": "test-admin-secret-999" },
+          query: {},
+        },
+        getAdmin
+      );
+      expect(getAdmin.statusCode).toBe(200);
+      expect(Array.isArray(getAdmin.body.orders)).toBe(true);
+    } finally {
+      if (prevAdmin === undefined) delete process.env.ADMIN_SECRET;
+      else process.env.ADMIN_SECRET = prevAdmin;
+    }
+  });
+
+  it("enforces TELEGRAM_WEBHOOK_SECRET on POST /api/telegram/webhook when configured", async () => {
+    const prevSecret = process.env.TELEGRAM_WEBHOOK_SECRET;
+    process.env.TELEGRAM_WEBHOOK_SECRET = "tg-secret-xyz";
+
+    try {
+      const badRes = createMockRes();
+      await telegramWebhookHandler(
+        {
+          method: "POST",
+          headers: { "x-telegram-bot-api-secret-token": "wrong-secret" },
+          body: {},
+        },
+        badRes
+      );
+      expect(badRes.statusCode).toBe(401);
+
+      const okRes = createMockRes();
+      await telegramWebhookHandler(
+        {
+          method: "POST",
+          headers: { "x-telegram-bot-api-secret-token": "tg-secret-xyz" },
+          body: {},
+        },
+        okRes
+      );
+      expect(okRes.statusCode).toBe(200);
+    } finally {
+      if (prevSecret === undefined) delete process.env.TELEGRAM_WEBHOOK_SECRET;
+      else process.env.TELEGRAM_WEBHOOK_SECRET = prevSecret;
+    }
   });
 });

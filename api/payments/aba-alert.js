@@ -1,3 +1,4 @@
+import { safeSecretEqual } from "../../server/lib/auth.js";
 import { listOrders, patchOrderStatus } from "../../server/lib/orderStore.js";
 import { dispatchTopupToSupplier } from "../../server/lib/supplierAdapter.js";
 import { sendTelegramOrderAlert } from "../../server/lib/telegramBot.js";
@@ -58,14 +59,18 @@ export default async function handler(req, res) {
     return res.status(405).json({ error: "Method not allowed" });
   }
 
-  const configuredSecret = process.env.PAYMENT_WEBHOOK_SECRET;
+  const configuredSecret = (process.env.PAYMENT_WEBHOOK_SECRET || "").trim();
   const incomingSecret =
     req.headers?.["x-webhook-secret"] ||
     req.body?.secret ||
     req.query?.secret ||
     "";
 
-  if (configuredSecret && incomingSecret !== configuredSecret) {
+  if (!configuredSecret) {
+    return res.status(503).json({ error: "PAYMENT_WEBHOOK_SECRET is not configured on server" });
+  }
+
+  if (!safeSecretEqual(incomingSecret, configuredSecret)) {
     return res.status(401).json({ error: "Invalid webhook secret" });
   }
 

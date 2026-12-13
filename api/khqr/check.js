@@ -1,3 +1,4 @@
+import { isDemoSimulateAllowed } from "../../server/lib/auth.js";
 import { checkBakongTransactionByMd5 } from "../../server/lib/bakongKhqr.js";
 import { getOrderById, patchOrderStatus } from "../../server/lib/orderStore.js";
 import { dispatchTopupToSupplier } from "../../server/lib/supplierAdapter.js";
@@ -53,8 +54,14 @@ export default async function handler(req, res) {
       });
     }
 
-    // Mode B: Explicit Demo Confirmation (only when no live BAKONG_TOKEN is enforced)
+    // Mode B: Explicit Demo Confirmation (blocked in live KHQR mode unless ALLOW_DEMO_SIMULATE=true)
     if (mode === "demo") {
+      if (!isDemoSimulateAllowed()) {
+        return res.status(403).json({
+          paid: false,
+          error: "Demo payment simulation is disabled in live KHQR mode.",
+        });
+      }
       const txRef = `DEMO-${orderId.replace(/[^A-Z0-9]/g, "")}`;
       const completed = await patchOrderStatus(orderId, "completed", {
         paymentRef: txRef,

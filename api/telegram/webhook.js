@@ -1,3 +1,5 @@
+import { safeSecretEqual } from "../../server/lib/auth.js";
+import { loadLocalEnv } from "../../server/lib/env.js";
 import { getOrderById, patchOrderStatus } from "../../server/lib/orderStore.js";
 import { dispatchTopupToSupplier } from "../../server/lib/supplierAdapter.js";
 import {
@@ -12,8 +14,18 @@ import {
  * - `reject:<orderId>`  -> marks order expired
  */
 export default async function handler(req, res) {
+  loadLocalEnv();
+
   if (req.method !== "POST") {
     return res.status(405).json({ error: "Method not allowed" });
+  }
+
+  const webhookSecret = (process.env.TELEGRAM_WEBHOOK_SECRET || "").trim();
+  if (webhookSecret) {
+    const incomingSecret = req.headers?.["x-telegram-bot-api-secret-token"] || "";
+    if (!safeSecretEqual(incomingSecret, webhookSecret)) {
+      return res.status(401).json({ error: "Invalid Telegram webhook secret" });
+    }
   }
 
   try {

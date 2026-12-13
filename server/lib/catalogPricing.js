@@ -1,0 +1,214 @@
+/**
+ * Authoritative Server-Side Catalog Pricing & Promo Engine
+ *
+ * Security guarantee: `POST /api/khqr/create` NEVER trusts `amountUsd` or
+ * `discountUsd` submitted by the browser. Prices and promo discounts are
+ * computed exclusively here from `gameSlug`, `packageId`, and `promoCode`.
+ *
+ * Kept 100% in sync with `src/data/games.ts` and `src/services/promoService.ts`
+ * via automated Vitest parity assertions.
+ */
+
+export const SERVER_CATALOG_PRICING = {
+  mlbb: {
+    name: "Mobile Legends: Bang Bang",
+    packages: {
+      "mlbb-weekly-pass": {
+        nameEn: "Weekly Diamond Pass",
+        nameKm: "កញ្ចប់ Weekly Diamond Pass",
+        priceUsd: 1.67,
+      },
+      "mlbb-twilight": {
+        nameEn: "Twilight Pass",
+        nameKm: "កញ្ចប់ Twilight Pass",
+        priceUsd: 9.95,
+      },
+      "mlbb-11": { nameEn: "11 Diamonds", nameKm: "11 ពេជ្រ", priceUsd: 0.22 },
+      "mlbb-55": { nameEn: "55 Diamonds", nameKm: "55 ពេជ្រ", priceUsd: 0.93 },
+      "mlbb-86": { nameEn: "86 Diamonds", nameKm: "86 ពេជ្រ", priceUsd: 1.38 },
+      "mlbb-172": { nameEn: "172 Diamonds", nameKm: "172 ពេជ្រ", priceUsd: 2.73 },
+      "mlbb-275": { nameEn: "275 Diamonds", nameKm: "275 ពេជ្រ", priceUsd: 4.25 },
+      "mlbb-343": { nameEn: "343 Diamonds", nameKm: "343 ពេជ្រ", priceUsd: 5.25 },
+      "mlbb-514": { nameEn: "514 Diamonds", nameKm: "514 ពេជ្រ", priceUsd: 7.7 },
+      "mlbb-600": { nameEn: "600 Diamonds", nameKm: "600 ពេជ្រ", priceUsd: 8.95 },
+      "mlbb-706": { nameEn: "706 Diamonds", nameKm: "706 ពេជ្រ", priceUsd: 10.25 },
+      "mlbb-1050": { nameEn: "1,050 Diamonds", nameKm: "1,050 ពេជ្រ", priceUsd: 15.4 },
+      "mlbb-1412": { nameEn: "1,412 Diamonds", nameKm: "1,412 ពេជ្រ", priceUsd: 20.4 },
+      "mlbb-2195": { nameEn: "2,195 Diamonds", nameKm: "2,195 ពេជ្រ", priceUsd: 30.9 },
+      "mlbb-3688": { nameEn: "3,688 Diamonds", nameKm: "3,688 ពេជ្រ", priceUsd: 51.5 },
+    },
+  },
+  "free-fire": {
+    name: "Free Fire",
+    packages: {
+      "ff-weekly": {
+        nameEn: "Weekly Membership",
+        nameKm: "កញ្ចប់ Weekly Membership",
+        priceUsd: 1.75,
+      },
+      "ff-monthly": {
+        nameEn: "Monthly Membership",
+        nameKm: "កញ្ចប់ Monthly Membership",
+        priceUsd: 8.5,
+      },
+      "ff-100": { nameEn: "100 Diamonds", nameKm: "100 ពេជ្រ", priceUsd: 0.99 },
+      "ff-310": { nameEn: "310 Diamonds", nameKm: "310 ពេជ្រ", priceUsd: 2.95 },
+      "ff-520": { nameEn: "520 Diamonds", nameKm: "520 ពេជ្រ", priceUsd: 4.85 },
+      "ff-1060": { nameEn: "1,060 Diamonds", nameKm: "1,060 ពេជ្រ", priceUsd: 9.6 },
+      "ff-2180": { nameEn: "2,180 Diamonds", nameKm: "2,180 ពេជ្រ", priceUsd: 19.2 },
+      "ff-5600": { nameEn: "5,600 Diamonds", nameKm: "5,600 ពេជ្រ", priceUsd: 47.5 },
+    },
+  },
+  "pubg-mobile": {
+    name: "PUBG Mobile",
+    packages: {
+      "pubg-rp": {
+        nameEn: "Royale Pass Pack",
+        nameKm: "កញ្ចប់ Royale Pass",
+        priceUsd: 9.99,
+      },
+      "pubg-60": { nameEn: "60 UC", nameKm: "60 UC", priceUsd: 0.95 },
+      "pubg-325": { nameEn: "325 UC", nameKm: "325 UC", priceUsd: 4.75 },
+      "pubg-660": { nameEn: "660 UC", nameKm: "660 UC", priceUsd: 9.45 },
+      "pubg-1800": { nameEn: "1,800 UC", nameKm: "1,800 UC", priceUsd: 23.5 },
+      "pubg-3850": { nameEn: "3,850 UC", nameKm: "3,850 UC", priceUsd: 46.9 },
+      "pubg-8100": { nameEn: "8,100 UC", nameKm: "8,100 UC", priceUsd: 92.0 },
+    },
+  },
+  "honor-of-kings": {
+    name: "Honor of Kings",
+    packages: {
+      "hok-weekly": {
+        nameEn: "Weekly Card",
+        nameKm: "កាត Weekly Card",
+        priceUsd: 0.99,
+      },
+      "hok-weekly-plus": {
+        nameEn: "Weekly Card Plus",
+        nameKm: "កាត Weekly Card Plus",
+        priceUsd: 2.95,
+      },
+      "hok-16": { nameEn: "16 Tokens", nameKm: "16 Tokens", priceUsd: 0.25 },
+      "hok-80": { nameEn: "80 Tokens", nameKm: "80 Tokens", priceUsd: 0.99 },
+      "hok-240": { nameEn: "240 Tokens", nameKm: "240 Tokens", priceUsd: 2.95 },
+      "hok-400": { nameEn: "400 Tokens", nameKm: "400 Tokens", priceUsd: 4.9 },
+      "hok-560": { nameEn: "560 Tokens", nameKm: "560 Tokens", priceUsd: 6.8 },
+      "hok-830": { nameEn: "830 Tokens", nameKm: "830 Tokens", priceUsd: 9.95 },
+      "hok-1245": { nameEn: "1,245 Tokens", nameKm: "1,245 Tokens", priceUsd: 14.85 },
+    },
+  },
+  "genshin-impact": {
+    name: "Genshin Impact",
+    packages: {
+      "gi-welkin": {
+        nameEn: "Blessing of the Welkin Moon",
+        nameKm: "កញ្ចប់ Welkin Moon (៣០ ថ្ងៃ)",
+        priceUsd: 4.5,
+      },
+      "gi-60": {
+        nameEn: "60 Genesis Crystals",
+        nameKm: "60 Genesis Crystals",
+        priceUsd: 0.95,
+      },
+      "gi-300": {
+        nameEn: "300 Genesis Crystals",
+        nameKm: "300 Genesis Crystals",
+        priceUsd: 4.5,
+      },
+      "gi-980": {
+        nameEn: "980 Genesis Crystals",
+        nameKm: "980 Genesis Crystals",
+        priceUsd: 13.5,
+      },
+      "gi-1980": {
+        nameEn: "1,980 Genesis Crystals",
+        nameKm: "1,980 Genesis Crystals",
+        priceUsd: 26.9,
+      },
+      "gi-3280": {
+        nameEn: "3,280 Genesis Crystals",
+        nameKm: "3,280 Genesis Crystals",
+        priceUsd: 43.9,
+      },
+      "gi-6480": {
+        nameEn: "6,480 Genesis Crystals",
+        nameKm: "6,480 Genesis Crystals",
+        priceUsd: 86.5,
+      },
+    },
+  },
+  valorant: {
+    name: "Valorant",
+    packages: {
+      "val-475": { nameEn: "475 VP", nameKm: "475 VP", priceUsd: 4.5 },
+      "val-1000": { nameEn: "1,000 VP", nameKm: "1,000 VP", priceUsd: 9.2 },
+      "val-2050": { nameEn: "2,050 VP", nameKm: "2,050 VP", priceUsd: 18.4 },
+      "val-3650": { nameEn: "3,650 VP", nameKm: "3,650 VP", priceUsd: 31.9 },
+      "val-5350": { nameEn: "5,350 VP", nameKm: "5,350 VP", priceUsd: 45.9 },
+      "val-11000": { nameEn: "11,000 VP", nameKm: "11,000 VP", priceUsd: 89.9 },
+    },
+  },
+  roblox: {
+    name: "Roblox",
+    packages: {
+      "rbx-400": { nameEn: "400 Robux", nameKm: "400 Robux", priceUsd: 4.99 },
+      "rbx-800": { nameEn: "800 Robux", nameKm: "800 Robux", priceUsd: 9.95 },
+      "rbx-1700": { nameEn: "1,700 Robux", nameKm: "1,700 Robux", priceUsd: 19.8 },
+      "rbx-4500": { nameEn: "4,500 Robux", nameKm: "4,500 Robux", priceUsd: 48.5 },
+      "rbx-10000": { nameEn: "10,000 Robux", nameKm: "10,000 Robux", priceUsd: 96.0 },
+    },
+  },
+};
+
+export const SERVER_PROMO_CODES = {
+  MIKU5: { code: "MIKU5", type: "percent", value: 5, minSpendUsd: 0.5 },
+  WELCOME: { code: "WELCOME", type: "fixed", value: 0.2, minSpendUsd: 1.0 },
+  MLBB10: { code: "MLBB10", type: "percent", value: 10, minSpendUsd: 1.0, gameSlug: "mlbb" },
+};
+
+/**
+ * Resolves the authoritative USD price & promo discount strictly on the server.
+ */
+export function resolveAuthoritativePrice({ gameSlug, packageId, promoCode }) {
+  const game = SERVER_CATALOG_PRICING[String(gameSlug || "").trim()];
+  if (!game) {
+    return { ok: false, error: `Unknown game: ${gameSlug}` };
+  }
+
+  const pkg = game.packages[String(packageId || "").trim()];
+  if (!pkg) {
+    return { ok: false, error: `Unknown package '${packageId}' for game '${gameSlug}'` };
+  }
+
+  const subtotalUsd = Number(pkg.priceUsd.toFixed(2));
+  let discountUsd = 0;
+  let appliedPromoCode;
+
+  const normalizedPromo = String(promoCode || "").trim().toUpperCase();
+  if (normalizedPromo) {
+    const promo = SERVER_PROMO_CODES[normalizedPromo];
+    if (
+      promo &&
+      (!promo.gameSlug || promo.gameSlug === gameSlug) &&
+      subtotalUsd >= promo.minSpendUsd
+    ) {
+      const rawDiscount =
+        promo.type === "percent" ? (subtotalUsd * promo.value) / 100 : promo.value;
+      discountUsd = Number(Math.min(rawDiscount, Math.max(0, subtotalUsd - 0.1)).toFixed(2));
+      appliedPromoCode = promo.code;
+    }
+  }
+
+  const finalUsd = Number(Math.max(0.1, subtotalUsd - discountUsd).toFixed(2));
+
+  return {
+    ok: true,
+    gameName: game.name,
+    packageNameEn: pkg.nameEn,
+    packageNameKm: pkg.nameKm,
+    subtotalUsd,
+    discountUsd,
+    finalUsd,
+    promoCode: appliedPromoCode,
+  };
+}

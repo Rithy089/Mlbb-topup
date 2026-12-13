@@ -102,7 +102,20 @@ export async function syncOrdersWithBackend(query = ""): Promise<TopupOrder[]> {
     return local;
   }
   try {
-    const res = await fetch(`/api/orders?q=${encodeURIComponent(query)}`);
+    const trimmed = query.trim();
+    let url: string;
+    if (trimmed.length >= 4) {
+      url = `/api/orders?q=${encodeURIComponent(trimmed)}`;
+    } else {
+      const localIds = local
+        .map((o) => o.orderId)
+        .filter(Boolean)
+        .slice(0, 25);
+      if (localIds.length === 0) return local;
+      url = `/api/orders?ids=${encodeURIComponent(localIds.join(","))}`;
+    }
+
+    const res = await fetch(url);
     if (!res.ok) return local;
     const data = (await res.json()) as { orders?: TopupOrder[] };
     const remote = Array.isArray(data.orders) ? data.orders : [];
@@ -117,7 +130,7 @@ export async function syncOrdersWithBackend(query = ""): Promise<TopupOrder[]> {
       (a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
     );
 
-    if (!query.trim()) {
+    if (!trimmed) {
       writeRawOrders(merged);
     }
     return merged;

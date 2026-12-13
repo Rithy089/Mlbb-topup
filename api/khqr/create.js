@@ -1,4 +1,5 @@
 import { createDynamicKhqr, generateServerOrderId } from "../../server/lib/bakongKhqr.js";
+import { resolveAuthoritativePrice } from "../../server/lib/catalogPricing.js";
 import { upsertOrder } from "../../server/lib/orderStore.js";
 
 export default async function handler(req, res) {
@@ -9,29 +10,30 @@ export default async function handler(req, res) {
   try {
     const {
       gameSlug,
-      gameName,
       packageId,
-      packageNameEn,
-      packageNameKm,
       accountDisplay,
       playerIdRaw,
       zoneId = "",
       verifiedNickname,
       paymentMethod = "khqr",
       promoCode,
-      discountUsd = 0,
-      amountUsd,
       currency,
     } = req.body || {};
 
-    if (!gameSlug || !packageId || !amountUsd || Number(amountUsd) <= 0) {
-      return res.status(400).json({ error: "Missing required payment fields" });
+    if (!gameSlug || !packageId) {
+      return res.status(400).json({ error: "Missing required gameSlug or packageId" });
+    }
+
+    // Security: Always compute real USD price & promo discount strictly on the server
+    const pricing = resolveAuthoritativePrice({ gameSlug, packageId, promoCode });
+    if (!pricing.ok) {
+      return res.status(400).json({ error: pricing.error });
     }
 
     const orderId = generateServerOrderId();
     const khqr = createDynamicKhqr({
       orderId,
-      amountUsd: Number(amountUsd),
+      amountUsd: pricing.finalUsd,
       currency,
       ttlSeconds: 300,
     });
@@ -39,17 +41,17 @@ export default async function handler(req, res) {
     const order = {
       orderId,
       gameSlug,
-      gameName: gameName || gameSlug,
+      gameName: pricing.gameName,
       packageId,
-      packageNameEn: packageNameEn || packageId,
-      packageNameKm: packageNameKm || packageNameEn || packageId,
+      packageNameEn: pricing.packageNameEn,
+      packageNameKm: pricing.packageNameKm,
       accountDisplay: accountDisplay || playerIdRaw || "",
       playerIdRaw: playerIdRaw || "",
       zoneId,
       verifiedNickname: verifiedNickname || undefined,
       paymentMethod,
-      promoCode: promoCode || undefined,
-      discountUsd: Number(discountUsd || 0),
+      promoCode: pricing.promoCode,
+      discountUsd: pricing.discountUsd,
       amountUsd: khqr.amountUsd,
       amountKhr: khqr.amountKhr,
       khqrMd5: khqr.md5,
