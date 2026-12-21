@@ -1,8 +1,8 @@
 import fs from "node:fs";
 import path from "node:path";
 import QRCode from "qrcode";
-import { beforeEach, describe, expect, it } from "vitest";
-import { GAMES_CATALOG, getGameBySlug, PAYMENT_METHODS } from "../data/games";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { GAMES_CATALOG, getGameBySlug, PAYMENT_METHODS, paymentMethodNames } from "../data/games";
 import { formatKhr, formatUsd, STORE_CONFIG, usdToKhr } from "../config/store";
 import { en } from "../i18n/en";
 import { km } from "../i18n/km";
@@ -15,11 +15,13 @@ import { applyPromoCode } from "../services/promoService";
 import {
   confirmDemoPayment,
   createKhqrPaymentSession,
+  verifyKhqrPaymentOnDemand,
 } from "../services/paymentService";
 import {
   getOrders,
   saveOrder,
   searchOrders,
+  syncOrdersWithBackend,
   updateOrderStatus,
 } from "../services/orderService";
 import {
@@ -108,11 +110,13 @@ describe("Cambodia Games Catalog, Pricing & Cover Assets", () => {
     expect(formatKhr(1.65)).toBe("6,765 ៛");
   });
 
-  it("provides all 4 Cambodia local payment methods with 0% fee", () => {
-    expect(PAYMENT_METHODS.map((m) => m.id)).toEqual(["khqr", "aba", "acleda", "wing"]);
-    for (const pm of PAYMENT_METHODS) {
-      expect(pm.feeLabelEn).toContain("0%");
-    }
+  it("offers only Bakong KHQR at checkout while preserving older receipt labels", () => {
+    expect(PAYMENT_METHODS).toEqual([
+      expect.objectContaining({ id: "khqr", name: "Bakong KHQR", feeLabelEn: "0% Fee" }),
+    ]);
+    expect(paymentMethodNames.aba).toBe("ABA Pay");
+    expect(paymentMethodNames.acleda).toBe("ACLEDA Mobile");
+    expect(paymentMethodNames.wing).toBe("Wing Bank");
   });
 
   it("has real WebP game logos, payment logos, and package icons on disk", () => {
@@ -203,9 +207,14 @@ describe("Bilingual EN / Khmer Localization (i18n)", () => {
   });
 });
 
-describe("Account Validation & Mock Verification Service", () => {
+describe("Account validation and verification", () => {
   beforeEach(() => {
     installMockWindow();
+    vi.stubEnv("VITE_DEMO_ONLY", "false");
+  });
+  afterEach(() => {
+    vi.unstubAllEnvs();
+    vi.unstubAllGlobals();
   });
 
   it("validates MLBB User ID and Zone ID formats strictly", () => {
@@ -253,7 +262,24 @@ describe("Account Validation & Mock Verification Service", () => {
     }
   });
 
-  it("returns verified player nickname and formatted account display", async () => {
+  it("shows live nicknames and distinguishes incorrect zones from service errors", async () => {
+    const lookup = vi.fn()
+      .mockResolvedValueOnce(Response.json({ valid: true, verified: true, nickname: "Dara", source: "g2bulk" }))
+      .mockResolvedValueOnce(Response.json({ valid: false, verified: false, errorKey: "playerNotFound" }))
+      .mockResolvedValueOnce(Response.json({ valid: true, verified: true, nickname: "Fake", source: "demo-fallback" }))
+      .mockResolvedValueOnce(new Response(null, { status: 503 }))
+      .mockResolvedValueOnce(new Response(null, { status: 429 }));
+    vi.stubGlobal("fetch", lookup);
+    const check = () => verifyGameAccount("mlbb", DEMO_ACCOUNT_PRESETS.mlbb);
+    expect(await check()).toMatchObject({ verified: true, nickname: "Dara" });
+    expect(lookup).toHaveBeenCalledWith("/api/verify-player", expect.objectContaining({ method: "POST" }));
+    for (const errorKey of ["mlbbPlayerNotFound", "lookupUnavailable", "lookupUnavailable", "tooManyRequests"]) {
+      expect(await check()).toMatchObject({ verified: false, errorKey });
+    }
+  });
+
+  it("keeps simulated nicknames in the explicit demo build", async () => {
+    vi.stubEnv("VITE_DEMO_ONLY", "true");
     const mlbbValues = DEMO_ACCOUNT_PRESETS.mlbb;
     expect(formatAccountDisplay("mlbb", mlbbValues)).toBe("184920341 (2514)");
 
@@ -285,8 +311,65 @@ describe("KHQR Payment Session, Scannable QR & Order Tracking", () => {
     installMockWindow();
   });
 
+  it("requires agreement before generating a demo QR or calling the payment API", async () => {
+    const request = vi.fn();
+    vi.stubGlobal("fetch", request);
+    try {
+      for (const origin of ["", "https://test.invalid"]) {
+        Object.defineProperty(window, "location", { value: { origin }, configurable: true });
+        await expect(createKhqrPaymentSession({
+          termsAccepted: false, gameSlug: "mlbb", packageId: "mlbb-55",
+          accountDisplay: "123456 (1234)", amountUsd: 0.93, paymentMethod: "khqr",
+        })).rejects.toThrow(/terms/i);
+      }
+      expect(request).not.toHaveBeenCalled();
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+
+  it("never substitutes a demo QR or receipt when the live backend rejects a request", async () => {
+    Object.defineProperty(window, "location", { value: { origin: "https://test.invalid" } });
+    vi.stubEnv("VITE_DEMO_ONLY", "false");
+    vi.stubGlobal("fetch", vi.fn(async () => new Response(null, { status: 502 })));
+    try {
+      await expect(createKhqrPaymentSession({
+        termsAccepted: true,
+        gameSlug: "mlbb", packageId: "mlbb-55", accountDisplay: "123456 (1234)",
+        amountUsd: 0.93, paymentMethod: "khqr",
+      })).rejects.toThrow("Payment unavailable");
+      expect((await confirmDemoPayment("KH-TEST")).paid).toBe(false);
+      expect((await verifyKhqrPaymentOnDemand("KH-TEST", "test-token")).paid).toBe(false);
+    } finally {
+      vi.unstubAllGlobals();
+      vi.unstubAllEnvs();
+    }
+  });
+
+  it("keeps account searches on-device while updating local receipts from public statuses", async () => {
+    Object.defineProperty(window, "location", { value: { origin: "https://test.invalid" } });
+    const orderId = "KH-2026-ABCD1234";
+    const order = { ...getOrders()[0], orderId, status: "processing" as const, paymentConfirmed: true };
+    saveOrder(order);
+    const fetchMock = vi.fn(async () => Response.json({ orders: [{ orderId, status: "completed" }] }));
+    vi.stubGlobal("fetch", fetchMock);
+    try {
+      const results = await syncOrdersWithBackend(order.playerIdRaw);
+      expect(fetchMock).toHaveBeenCalledWith("/api/orders?ids=" + orderId, expect.anything());
+      expect(results.find(o => o.orderId === orderId)).toMatchObject({
+        accountDisplay: order.accountDisplay, status: "completed",
+      });
+      expect(searchOrders(orderId)[0].status).toBe("completed");
+      await syncOrdersWithBackend("99999999");
+      expect(fetchMock).toHaveBeenCalledTimes(1);
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+
   it("creates a valid KHQR session with scannable PNG QR data URL", async () => {
     const session = await createKhqrPaymentSession({
+      termsAccepted: true,
       gameSlug: "mlbb",
       packageId: "mlbb-weekly-pass",
       accountDisplay: "184920341 (2514)",

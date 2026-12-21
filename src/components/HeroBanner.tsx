@@ -183,7 +183,7 @@ export function HeroBanner() {
                 <BrandMascotLogo size="lg" />
                 <span className="mt-3 inline-flex items-center gap-1 rounded-full bg-amber-400/15 border border-amber-400/35 px-2.5 py-0.5 text-xs font-extrabold text-amber-300">
                   <Zap className="h-3.5 w-3.5" />
-                  10–30s Auto
+                  {t("trackOrder")}
                 </span>
                 <span className="mt-1 text-[11px] font-medium text-slate-300">
                   Cambodia 24/7 Top-Up

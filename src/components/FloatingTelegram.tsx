@@ -12,7 +12,7 @@ export function FloatingTelegram({ hasStickyBar = false }: FloatingTelegramProps
   return (
     <div
       className={`fixed right-4 z-30 flex items-center gap-2 group ${
-        hasStickyBar ? "bottom-24 lg:bottom-6" : "bottom-5"
+        hasStickyBar ? "bottom-[calc(9rem+env(safe-area-inset-bottom))] lg:bottom-6" : "bottom-5"
       }`}
     >
       <span className="pointer-events-none hidden sm:inline-flex items-center rounded-xl border border-sky-400/30 bg-[#0F172A]/95 px-3 py-1.5 text-xs font-semibold text-sky-100 shadow-lg opacity-0 translate-x-2 transition-all duration-200 group-hover:opacity-100 group-hover:translate-x-0">

@@ -1,6 +1,7 @@
+import { protectApi } from "../server/lib/apiGuard.js";
 import { isAdminRequest } from "../server/lib/auth.js";
 import {
-  getOrderById,
+  getOrderStatuses,
   listOrders,
   patchOrderStatus,
   upsertOrder,
@@ -8,7 +9,7 @@ import {
 
 const ALLOWED_STATUSES = new Set(["processing", "completed", "expired"]);
 
-export default async function handler(req, res) {
+async function handler(req, res) {
   try {
     const isAdmin = isAdminRequest(req);
 
@@ -21,27 +22,12 @@ export default async function handler(req, res) {
         return res.status(200).json({ orders });
       }
 
-      // Public lookup: either specific saved order IDs (from customer's localStorage)
-      // or a specific search query (Order ID / Player ID, min 4 chars) to prevent scraping.
-      if (idsParam) {
-        const ids = idsParam
-          .split(",")
-          .map((s) => s.trim())
-          .filter(Boolean)
-          .slice(0, 25);
-        const found = [];
-        for (const id of ids) {
-          const order = await getOrderById(id);
-          if (order) found.push(order);
-        }
-        return res.status(200).json({ orders: found });
-      }
-
-      if (q.length < 4) {
+      // Only exact order IDs can retrieve status. Keep customer details local.
+      const ids = (idsParam ? idsParam.split(",") : [q]).map(id => id.trim().toUpperCase());
+      if (ids.length > 25 || !ids.every(id => /^KH-\d{4}-[A-Z0-9]{4,16}$/.test(id))) {
         return res.status(200).json({ orders: [] });
       }
-
-      const orders = await listOrders(q);
+      const orders = await getOrderStatuses([...new Set(ids)]);
       return res.status(200).json({ orders });
     }
 
@@ -72,6 +58,8 @@ export default async function handler(req, res) {
 
     return res.status(405).json({ error: "Method not allowed" });
   } catch (err) {
-    return res.status(500).json({ error: err?.message || "Orders endpoint failed" });
+    return res.status(500).json({ error: "Orders endpoint failed" });
   }
 }
+
+export default protectApi("orders", handler);

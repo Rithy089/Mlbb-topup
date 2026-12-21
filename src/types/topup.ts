@@ -90,21 +90,6 @@ export interface GameCatalogItem {
 
 export type PaymentMethodId = "khqr" | "aba" | "acleda" | "wing";
 
-export interface PaymentMethod {
-  id: PaymentMethodId;
-  name: string;
-  recommended?: boolean;
-  feeLabelEn: string;
-  feeLabelKm: string;
-  descEn: string;
-  descKm: string;
-  accentColor: string;
-  badgeBg: string;
-  badgeText: string;
-  shortCode: string;
-  logoUrl: string;
-}
-
 export interface AccountInputValues {
   userId: string;
   zoneId: string;
@@ -117,8 +102,11 @@ export interface PlayerVerificationResult {
   nickname?: string;
   region?: string;
   source?: string;
-  customError?: string;
   errorKey?:
+    | "tooManyRequests"
+    | "lookupUnavailable"
+    | "playerNotFound"
+    | "mlbbPlayerNotFound"
     | "errRequired"
     | "errMlbbUserId"
     | "errMlbbZoneId"
@@ -146,12 +134,17 @@ export interface TopupOrder {
   amountUsd: number;
   amountKhr: number;
   status: OrderStatus;
+  paymentConfirmed?: boolean;
+  paymentToken?: string;
+  allowDemoSimulate?: boolean;
   createdAt: string;
   completedAt?: string;
 }
 
 export interface KhqrPaymentSession {
   orderId: string;
+  order?: TopupOrder;
+  paymentToken?: string;
   qrPayload: string;
   md5?: string;
   merchantName: string;

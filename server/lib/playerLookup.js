@@ -3,23 +3,39 @@ import { loadLocalEnv } from "./env.js";
 
 const CACHE_TTL_MS = 5 * 60 * 1000; // 5 min cache to save API quota
 const lookupCache = new Map();
+const pendingLookups = new Map();
 
-const CAMBODIA_MOCK_NICKNAMES = {
-  mlbb: ["Rithy_KH", "Sovann.ML", "Dara_Mythic", "Vannak_PP", "Bopha_Carry", "Kosal_Tank"],
-  "free-fire": ["KH_BOOYAH", "Sokha_FF", "Mony_Headshot", "Ratha_PRO", "Nita_Sniper"],
-  "pubg-mobile": ["Angkor_Ace", "Visal_PUBG", "Channa_MVP", "Phearom_KH", "Sothea_99"],
-  "honor-of-kings": ["Vireak_HOK", "Sreyneang_KH", "Piseth_King", "Khemara_Mid"],
-  "genshin-impact": ["AetherKH", "LuminePP", "SovannTraveler", "DaraArchon"],
-  valorant: ["RithyRadiant", "VannakAce", "SotheaClutch", "BophaJett"],
-  roblox: ["DaraBuilderKH", "SokhaBlox", "NitaPlaysKH", "VisalRBX"],
+// Public nickname validation only. This does not place an order or use a wallet.
+const g2bulkGames = {
+  mlbb: "mlbb",
+  "free-fire": "freefire_sgmy",
+  "pubg-mobile": "pubgm",
+  "honor-of-kings": "hok",
+  valorant: "valorant_kh",
 };
 
-function hashSeed(input) {
-  let hash = 0;
-  for (let i = 0; i < input.length; i++) {
-    hash = (hash * 31 + input.charCodeAt(i)) >>> 0;
+async function lookupG2Bulk(gameSlug, userId, zoneId) {
+  const game = g2bulkGames[gameSlug];
+  if (!game) return null;
+  const res = await fetch("https://api.g2bulk.com/v1/games/checkPlayerId", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      game,
+      user_id: userId,
+      ...(gameSlug === "mlbb" ? { server_id: zoneId } : {}),
+    }),
+    signal: AbortSignal.timeout(9000),
+  });
+  if (res.status === 429) return { errorKey: "tooManyRequests" };
+  if (!res.ok && res.status !== 400) return null;
+  const data = await res.json();
+  // The live endpoint also returns HTTP 400 for a mismatched MLBB zone.
+  if (data?.valid === "invalid") return { found: false, source: "g2bulk" };
+  if (res.ok && data?.valid === "valid" && typeof data.name === "string") {
+    return { found: true, nickname: data.name.trim(), source: "g2bulk" };
   }
-  return hash;
+  return null;
 }
 
 /**
@@ -80,18 +96,19 @@ async function lookupGenshinEnka(uid, server) {
 /**
  * 3) MooGold Reseller API product validation (included with MooGold partner account).
  */
+const mooGoldProducts = {
+  mlbb: "15145",
+  "free-fire": "428075",
+  "pubg-mobile": "6963",
+  "genshin-impact": "428075",
+};
+
 async function lookupMooGold(gameSlug, userId, zoneId, server) {
   const partnerId = process.env.MOOGOLD_PARTNER_ID;
   const secretKey = process.env.MOOGOLD_SECRET;
   if (!partnerId || !secretKey) return null;
 
-  const productMap = {
-    mlbb: "15145",
-    "free-fire": "428075",
-    "pubg-mobile": "6963",
-    "genshin-impact": "428075",
-  };
-  const productId = productMap[gameSlug];
+  const productId = mooGoldProducts[gameSlug];
   if (!productId) return null;
 
   const pathStr = "product/validate";
@@ -214,13 +231,27 @@ export async function resolvePlayerNickname({ gameSlug, userId, zoneId = "", ser
   loadLocalEnv();
   const cleanId = String(userId || "").trim();
   const cleanZone = String(zoneId || "").trim();
-  const cacheKey = `${gameSlug}:${cleanId}:${cleanZone}:${server}`;
+  const cacheKey = JSON.stringify([gameSlug, cleanId, cleanZone, server]);
 
   const cached = lookupCache.get(cacheKey);
   if (cached && cached.expiresAt > Date.now()) {
     return { ...cached.result, cached: true };
   }
 
+  if (!pendingLookups.has(cacheKey)) {
+    const lookup = performLookup(gameSlug, cleanId, cleanZone, server).then(result => {
+      if (result.verified) {
+        if (lookupCache.size >= 1000) lookupCache.delete(lookupCache.keys().next().value);
+        lookupCache.set(cacheKey, { result, expiresAt: Date.now() + CACHE_TTL_MS });
+      }
+      return result;
+    }).finally(() => pendingLookups.delete(cacheKey));
+    pendingLookups.set(cacheKey, lookup);
+  }
+  return pendingLookups.get(cacheKey);
+}
+
+async function performLookup(gameSlug, cleanId, cleanZone, server) {
   let liveResult = null;
   try {
     if (gameSlug === "roblox") {
@@ -229,58 +260,36 @@ export async function resolvePlayerNickname({ gameSlug, userId, zoneId = "", ser
       liveResult = await lookupGenshinEnka(cleanId, server);
     }
 
-    if (!liveResult) {
+    const hasOverride = process.env.CUSTOM_ID_CHECKER_URL || process.env.RAPIDAPI_KEY ||
+      (mooGoldProducts[gameSlug] && process.env.MOOGOLD_PARTNER_ID && process.env.MOOGOLD_SECRET);
+    if (!liveResult && hasOverride) {
       liveResult =
         (await lookupCustomEndpoint(gameSlug, cleanId, cleanZone, server)) ||
         (await lookupMooGold(gameSlug, cleanId, cleanZone, server)) ||
         (await lookupRapidApi(gameSlug, cleanId, cleanZone));
+    } else if (!liveResult) {
+      liveResult = await lookupG2Bulk(gameSlug, cleanId, cleanZone);
     }
   } catch {
     liveResult = null;
   }
 
-  let result;
-  if (liveResult && liveResult.found) {
-    result = {
+  if (liveResult?.found && typeof liveResult.nickname === "string" && liveResult.nickname.trim()) {
+    return {
       valid: true,
       verified: true,
       nickname: liveResult.nickname,
       region: liveResult.region,
       source: liveResult.source,
     };
-  } else if (liveResult && liveResult.found === false) {
-    result = {
+  }
+  if (liveResult?.found === false) {
+    return {
       valid: false,
       verified: false,
-      error: liveResult.error,
+      errorKey: "playerNotFound",
       source: liveResult.source,
     };
-  } else {
-    // Graceful demo fallback when no paid/reseller key is configured yet
-    const nickname =
-      gameSlug === "valorant"
-        ? cleanId.split("#")[0]
-        : gameSlug === "roblox"
-          ? `@${cleanId}`
-          : (CAMBODIA_MOCK_NICKNAMES[gameSlug] || ["KH_Player"])[
-              hashSeed(`${gameSlug}:${cleanId}:${cleanZone}`) %
-                (CAMBODIA_MOCK_NICKNAMES[gameSlug]?.length || 1)
-            ];
-
-    result = {
-      valid: true,
-      verified: true,
-      nickname,
-      region:
-        gameSlug === "genshin-impact"
-          ? server || "Asia"
-          : gameSlug === "valorant"
-            ? "AP / SEA"
-            : "Cambodia / SEA",
-      source: "demo-fallback",
-    };
   }
-
-  lookupCache.set(cacheKey, { result, expiresAt: Date.now() + CACHE_TTL_MS });
-  return result;
+  return { valid: false, verified: false, errorKey: liveResult?.errorKey ?? "lookupUnavailable" };
 }

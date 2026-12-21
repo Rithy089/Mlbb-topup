@@ -5,7 +5,11 @@ import { loadLocalEnv } from "./env.js";
 const DATA_FILE = path.join(process.cwd(), "data", "orders.json");
 const memoryOrders = new Map();
 
-function hasSupabase() {
+function fetchOrders(url, options) {
+  return fetch(url, { ...options, signal: AbortSignal.timeout(5000), redirect: "error" });
+}
+
+export function hasSupabase() {
   loadLocalEnv();
   return Boolean(process.env.SUPABASE_URL && process.env.SUPABASE_SERVICE_ROLE_KEY);
 }
@@ -29,26 +33,30 @@ function readLocalFile() {
   }
 }
 
-function writeLocalFile(orders) {
+function writeLocalFile(orders, requireDisk = false) {
   try {
     fs.mkdirSync(path.dirname(DATA_FILE), { recursive: true });
-    fs.writeFileSync(DATA_FILE, JSON.stringify(orders.slice(0, 200), null, 2));
-  } catch {
+    const retained = orders.filter((order, i) => i < 200 || order.paymentConfirmed);
+    fs.writeFileSync(DATA_FILE + ".tmp", JSON.stringify(retained, null, 2));
+    fs.renameSync(DATA_FILE + ".tmp", DATA_FILE);
+  } catch (err) {
+    if (requireDisk) throw err;
     // On read-only serverless filesystems (e.g. Vercel without Supabase), fall back to memory map.
   }
 }
 
 export async function upsertOrder(order) {
   loadLocalEnv();
-  memoryOrders.set(order.orderId, order);
 
   if (hasSupabase()) {
     const base = process.env.SUPABASE_URL.replace(/\/$/, "");
-    const res = await fetch(`${base}/rest/v1/topup_orders?on_conflict=order_id`, {
+    const res = await fetchOrders(`${base}/rest/v1/topup_orders?on_conflict=order_id`, {
       method: "POST",
       headers: {
         ...supabaseHeaders(),
-        Prefer: "resolution=merge-duplicates,return=representation",
+        Prefer: order.paymentConfirmed && order.status === "processing"
+          ? "resolution=ignore-duplicates,return=representation"
+          : "resolution=merge-duplicates,return=representation",
       },
       body: JSON.stringify({
         order_id: order.orderId,
@@ -67,6 +75,7 @@ export async function upsertOrder(order) {
         amount_khr: order.amountKhr,
         khqr_md5: order.khqrMd5 || null,
         payment_ref: order.paymentRef || null,
+        ...(order.paymentConfirmed ? { payment_confirmed: true } : {}),
         supplier_ref: order.supplierRef || null,
         status: order.status,
         created_at: order.createdAt,
@@ -74,19 +83,44 @@ export async function upsertOrder(order) {
       }),
     });
     if (res.ok) return order;
+    if (order.paymentConfirmed) throw new Error("Could not save paid order");
   }
 
   const list = readLocalFile().filter((o) => o.orderId !== order.orderId);
   list.unshift(order);
-  writeLocalFile(list);
+  writeLocalFile(list, order.paymentConfirmed);
+  memoryOrders.set(order.orderId, order);
+  if (memoryOrders.size > 500) memoryOrders.delete(memoryOrders.keys().next().value);
   return order;
+}
+
+// A repeated Telegram callback must preserve the original completion time.
+export async function markDelivered(orderId) {
+  if (hasSupabase()) {
+    const base = process.env.SUPABASE_URL.replace(/\/$/, "");
+    const res = await fetchOrders(
+      `${base}/rest/v1/topup_orders?order_id=eq.${encodeURIComponent(orderId)}&payment_confirmed=eq.true&status=eq.processing`,
+      {
+        method: "PATCH",
+        headers: supabaseHeaders(),
+        body: JSON.stringify({ status: "completed", completed_at: new Date().toISOString() }),
+      }
+    );
+    if (!res.ok) throw new Error("Unable to save delivery");
+    const [updated] = await res.json();
+    return updated ? mapSupabaseRow(updated) : null;
+  }
+  // Local development uses one API process. Read and replace synchronously.
+  const order = readLocalFile().find(o => o.orderId === orderId);
+  if (!order?.paymentConfirmed || order.status !== "processing") return null;
+  return upsertOrder({ ...order, status: "completed", completedAt: new Date().toISOString() });
 }
 
 export async function getOrderById(orderId) {
   loadLocalEnv();
   if (hasSupabase()) {
     const base = process.env.SUPABASE_URL.replace(/\/$/, "");
-    const res = await fetch(
+    const res = await fetchOrders(
       `${base}/rest/v1/topup_orders?order_id=eq.${encodeURIComponent(orderId)}&limit=1`,
       { headers: supabaseHeaders() }
     );
@@ -100,6 +134,25 @@ export async function getOrderById(orderId) {
   return local || memoryOrders.get(orderId) || null;
 }
 
+export async function getOrderStatuses(ids) {
+  let orders;
+  if (hasSupabase()) {
+    const base = process.env.SUPABASE_URL.replace(/\/$/, "");
+    const params = new URLSearchParams({
+      select: "order_id,status,completed_at,payment_confirmed",
+      order_id: `in.(${ids.join(",")})`,
+    });
+    const res = await fetchOrders(`${base}/rest/v1/topup_orders?${params}`, { headers: supabaseHeaders() });
+    if (!res.ok) throw new Error("Order status unavailable");
+    orders = (await res.json()).map(mapSupabaseRow);
+  } else {
+    const disk = new Map(readLocalFile().map(order => [order.orderId, order]));
+    orders = ids.map(id => disk.get(id) || memoryOrders.get(id)).filter(Boolean);
+  }
+  return orders.map(({ orderId, status, completedAt, paymentConfirmed }) =>
+    ({ orderId, status, completedAt, paymentConfirmed }));
+}
+
 export async function listOrders(query = "") {
   loadLocalEnv();
   const q = String(query || "").trim().toLowerCase();
@@ -107,7 +160,7 @@ export async function listOrders(query = "") {
   let orders = [];
   if (hasSupabase()) {
     const base = process.env.SUPABASE_URL.replace(/\/$/, "");
-    const res = await fetch(
+    const res = await fetchOrders(
       `${base}/rest/v1/topup_orders?order=created_at.desc&limit=50`,
       { headers: supabaseHeaders() }
     );
@@ -170,6 +223,7 @@ function mapSupabaseRow(r) {
     amountKhr: Number(r.amount_khr),
     khqrMd5: r.khqr_md5 || undefined,
     paymentRef: r.payment_ref || undefined,
+    paymentConfirmed: r.payment_confirmed === true,
     supplierRef: r.supplier_ref || undefined,
     status: r.status,
     createdAt: r.created_at,

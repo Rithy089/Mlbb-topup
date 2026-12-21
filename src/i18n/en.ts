@@ -1,6 +1,6 @@
 export const en = {
   // Brand & Navbar
-  brandTagline: "Cambodia Instant Game Top-Up",
+  brandTagline: "Game Top-Ups in Cambodia",
   searchPlaceholder: "Search games (MLBB, Free Fire, PUBG...)",
   trackOrder: "Track Order",
   home: "Home",
@@ -14,7 +14,7 @@ export const en = {
   heroSlide1Badge: "FEATURED CAMBODIA DEAL",
   heroSlide1Title: "MLBB Weekly Diamond Pass",
   heroSlide1Subtitle:
-    "Get 220 Diamonds + Starlight Points at $1.67 (6,847 ៛). Instant auto-delivery in 10–30 seconds.",
+    "Get 220 Diamonds + Starlight Points at $1.67 (6,847 ៛). Pay with Bakong KHQR.",
   heroSlide1Cta: "Top Up MLBB Now",
 
   heroSlide2Badge: "BAKONG KHQR • 0% FEE",
@@ -24,14 +24,14 @@ export const en = {
   heroSlide2Cta: "Browse Popular Games",
 
   heroSlide3Badge: "FAST & OFFICIAL 24/7",
-  heroSlide3Title: "Instant Auto-Delivery in 10–30 Seconds",
+  heroSlide3Title: "Track Your Top-Up After Payment",
   heroSlide3Subtitle:
     "Direct UID top-up for MLBB, Free Fire, PUBG Mobile, Honor of Kings, Genshin Impact, Valorant & Roblox.",
   heroSlide3Cta: "Explore All Packages",
 
   // Trust Strip
-  trustInstantTitle: "Instant Delivery",
-  trustInstantDesc: "Auto-credited in 10–30s",
+  trustInstantTitle: "Order Tracking",
+  trustInstantDesc: "Check payment and delivery",
   trustKhqrTitle: "Bakong KHQR Accepted",
   trustKhqrDesc: "ABA, ACLEDA, Wing & more",
   trustSafeTitle: "Safe & Official",
@@ -41,7 +41,7 @@ export const en = {
 
   // Storefront Catalog
   popularGamesTitle: "Popular Games in Cambodia",
-  popularGamesSubtitle: "Select your game for instant UID top-up with KHQR",
+  popularGamesSubtitle: "Select a game to top up with KHQR",
   filterAll: "All Games",
   filterPopular: "Popular",
   filterMobile: "Mobile",
@@ -56,7 +56,7 @@ export const en = {
   // Tags
   tagBestSeller: "Best Seller",
   tagHot: "Hot",
-  tagInstant: "Instant",
+  tagInstant: "KHQR",
   tagDoubleBonus: "2x Bonus",
 
   // 4-Step Checkout
@@ -65,8 +65,8 @@ export const en = {
   step1Subtitle: "Enter your game ID carefully. No password is ever needed.",
   step2Title: "Select Top-Up Package",
   step2Subtitle: "Prices shown in USD & KHR (1 USD = 4,100 KHR)",
-  step3Title: "Choose Payment Method",
-  step3Subtitle: "Cambodia local banks with 0% transaction fee",
+  step3Title: "Payment Method",
+  step3Subtitle: "Accept the terms, then tap Buy Now to get your QR code.",
   step4Title: "Order Summary",
 
   // Account Fields
@@ -104,7 +104,6 @@ export const en = {
   pkgFilterAll: "All",
 
   // Payment
-  recommendedBadge: "Recommended",
   totalAmount: "Total Payment",
   feeLabel: "Fee",
   freeFee: "FREE (0%)",
@@ -113,7 +112,20 @@ export const en = {
   accountSummary: "Account",
   notEntered: "Not entered yet",
   buyNow: "Buy Now",
-  secureCheckoutNote: "Instant auto-delivery right after KHQR confirmation",
+  secureCheckoutNote: "Our team processes your top-up after payment confirmation.",
+
+  termsAgree: "I agree to the",
+  termsTitle: "Terms and Conditions",
+  termsClose: "Back to checkout",
+  termsIntro: "These terms apply to your Miku Topup order.",
+  termsAccountTitle: "Check the receiving account",
+  termsAccount: "Before paying, verify the player ID, nickname, zone or server, and package. We deliver to the account you enter. A completed top-up generally cannot be reversed.",
+  termsPaymentTitle: "Pay once with Bakong KHQR",
+  termsPayment: "Check the recipient and total in your banking app. Pay the exact amount before the QR code expires. If your bank has already deducted the money, do not pay again.",
+  termsDeliveryTitle: "Delivery and tracking",
+  termsDelivery: "Our team processes top-ups manually after confirming payment. Busy periods and maintenance can cause delays. Use Track Order to check your order status.",
+  termsSupportTitle: "Get help safely",
+  termsSupport: "If you entered the wrong details or your top-up is missing, contact support with your Order ID. Miku Topup will never ask for your password, PIN or one-time code.",
 
   // KHQR Modal
   khqrHeaderTag: "NATIONAL KHQR PAYMENT",
@@ -165,7 +177,7 @@ export const en = {
   faqTitle: "Frequently Asked Questions",
   faqSubtitle: "Everything you need to know about topping up with KHQR",
   faq1Q: "How fast will I receive my Diamonds / UC / Tokens?",
-  faq1A: "Orders are processed automatically right after your KHQR payment succeeds — typically within 10 to 30 seconds.",
+  faq1A: "Our team processes each top-up after confirming your KHQR payment. Delivery times vary. Use Track Order to check your order status.",
   faq2Q: "Which Cambodian banks can scan KHQR?",
   faq2A: "You can scan our Bakong KHQR using ABA Mobile, ACLEDA Mobile, Wing Bank, Canadia Bank, Chip Mong Bank, Sathapana, Prince Bank, and any Bakong-supported app with 0% fee.",
   faq3Q: "Do I need to share my game password?",
@@ -175,9 +187,9 @@ export const en = {
 
   // Footer & Support
   footerDesc:
-    "Cambodia's fast, reliable multi-game top-up storefront. Official direct UID delivery with Bakong KHQR, ABA, ACLEDA, and Wing Bank.",
+    "Top up your game account in Cambodia using your player ID and pay with Bakong KHQR.",
   footerGames: "Popular Games",
-  footerPayments: "Accepted Payments",
+  footerPayments: "Payment Method",
   footerSupport: "Customer Support",
   footerSupportText: "Need help with an order? Message our Khmer & English team anytime on Telegram.",
   footerTelegramCta: "Chat on Telegram",
@@ -223,7 +235,19 @@ export const en = {
   slipRefPlaceholder: "Transaction Ref / Last 4 digits (optional)",
   slipSubmitBtn: "Send to Admin",
   slipSubmittedToast: "Payment ref submitted! Admin will verify & deliver shortly.",
-  paymentNotYetFound: "Payment not detected yet. Wait 5s after paying or submit your ref below.",
+  paymentNotYetFound: "Payment not detected yet. If you paid, wait a few seconds and check again.",
+  paymentReceived: "Payment received",
+  manualDeliveryPending: "Your payment is confirmed. Your top-up is waiting for manual delivery.",
+  liveTestWarning: "Testing only. Paying this QR moves real money. No automatic delivery.",
+  paymentCreateError: "Couldn’t create a payment QR. Please try again later.",
+  paymentCheckError: "Couldn’t check payment. If you paid, don’t pay again. Check your order or contact support.",
+  paymentReview: "The amount received needs review. Don’t pay again. Send your order ID to support.",
+  checkPayment: "Check payment",
+  tooManyRequests: "Too many requests. Please wait before trying again.",
+  lookupUnavailable: "Couldn’t check the player ID. Please try again later.",
+  playerNotFound: "Account not found. Check your account details and try again.",
+  mlbbPlayerNotFound: "No player found with that User ID and Zone ID. Check both numbers and try again.",
+  liveExpiredDesc: "If you already paid, don’t pay again. Use Track Order to check your payment.",
   waitingForPaymentLive: "Waiting for bank payment confirmation — receipt opens automatically once confirmed.",
 } as const;
 

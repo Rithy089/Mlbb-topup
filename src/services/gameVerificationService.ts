@@ -92,11 +92,10 @@ export function formatAccountDisplay(
   return userId;
 }
 
-/**
- * Calls our real backend `POST /api/verify-player` (which uses official free Roblox &
- * Genshin APIs + MooGold / RapidAPI for MLBB, FF, PUBG, HOK), gracefully falling back
- * to local demo verification when running purely offline/static.
- */
+export function demoAccountMode() {
+  return import.meta.env.VITE_DEMO_ONLY === "true";
+}
+
 export async function verifyGameAccount(
   gameSlug: GameSlug,
   values: AccountInputValues
@@ -107,9 +106,10 @@ export async function verifyGameAccount(
   }
 
   // Attempt live backend lookup first (works in Vite dev with `npm run dev:api` and on Vercel)
-  if (typeof fetch === "function" && typeof window !== "undefined" && window.location?.origin) {
+  if (!demoAccountMode()) {
     try {
       const res = await fetch("/api/verify-player", {
+        signal: AbortSignal.timeout(12000),
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -119,6 +119,7 @@ export async function verifyGameAccount(
           server: values.server,
         }),
       });
+      if (res.status === 429) return { valid: false, verified: false, errorKey: "tooManyRequests" };
       if (res.ok) {
         const data = (await res.json()) as {
           valid?: boolean;
@@ -126,32 +127,35 @@ export async function verifyGameAccount(
           nickname?: string;
           region?: string;
           source?: string;
-          error?: string;
+          errorKey?: string;
         };
-        if (data.verified && data.nickname) {
+        if (data.valid === true && data.verified === true &&
+            typeof data.nickname === "string" && data.nickname.trim() &&
+            data.source !== "demo" && data.source !== "demo-fallback") {
           return {
             valid: true,
             verified: true,
-            nickname: data.nickname,
+            nickname: data.nickname.trim(),
             region: data.region,
             source: data.source,
           };
         }
-        if (data.valid === false && data.error) {
+        if (data.valid === false && data.errorKey === "playerNotFound") {
           return {
             valid: false,
             verified: false,
-            customError: data.error,
+            errorKey: gameSlug === "mlbb" ? "mlbbPlayerNotFound" : "playerNotFound",
             source: data.source,
           };
         }
       }
     } catch {
-      // Backend unreachable (e.g., static preview / unit tests) — fall through cleanly to demo mock
+      // A failed live request must not create a simulated verification.
     }
+    return { valid: false, verified: false, errorKey: "lookupUnavailable" };
   }
 
-  // Local demo fallback
+  // Standalone demo build only.
   await new Promise((resolve) => window.setTimeout(resolve, 450));
 
   if (gameSlug === "valorant") {

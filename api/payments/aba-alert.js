@@ -1,3 +1,4 @@
+import { protectApi } from "../../server/lib/apiGuard.js";
 import { safeSecretEqual } from "../../server/lib/auth.js";
 import { listOrders, patchOrderStatus } from "../../server/lib/orderStore.js";
 import { dispatchTopupToSupplier } from "../../server/lib/supplierAdapter.js";
@@ -52,7 +53,7 @@ export function parseAbaAlertText(rawText) {
  * Forward incoming ABA Merchant notifications (via MacroDroid / Tasker / Telegram Userbot)
  * with header `x-webhook-secret: <PAYMENT_WEBHOOK_SECRET>` and JSON `{ "text": "..." }`.
  */
-export default async function handler(req, res) {
+async function handler(req, res) {
   loadLocalEnv();
 
   if (req.method !== "POST") {
@@ -91,6 +92,7 @@ export default async function handler(req, res) {
 
     const pending = recentOrders.filter(
       (o) =>
+        !o.paymentConfirmed &&
         o.status === "processing" &&
         now - new Date(o.createdAt).getTime() <= MATCH_WINDOW_MS
     );
@@ -143,7 +145,9 @@ export default async function handler(req, res) {
   } catch (err) {
     return res.status(500).json({
       matched: false,
-      error: err?.message || "ABA alert webhook failed",
+      error: "ABA alert webhook failed",
     });
   }
 }
+
+export default protectApi("aba", handler);

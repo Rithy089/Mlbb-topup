@@ -37,9 +37,16 @@ export function loadLocalEnv() {
   }
 }
 
+export function paymentProvider() {
+  loadLocalEnv();
+  return process.env.PAYMENT_PROVIDER?.trim().toLowerCase() || "bakong";
+}
+
 export function getBackendCapabilities() {
   loadLocalEnv();
   return {
+    paymentProvider: paymentProvider(),
+    khqrPayConfigured: Boolean(process.env.KHQRPAY_API_KEY?.trim()),
     bakongQrConfigured: Boolean(process.env.BAKONG_ACCOUNT_ID),
     bakongVerifyConfigured: Boolean(process.env.BAKONG_TOKEN),
     telegramConfigured: Boolean(
@@ -50,6 +57,7 @@ export function getBackendCapabilities() {
     ),
     supplierMode: (process.env.SUPPLIER_MODE || "manual").toLowerCase(),
     idCheckerProviders: {
+      g2bulk: "public",
       roblox: "official-free",
       genshin: "enka-free",
       moogold: Boolean(process.env.MOOGOLD_PARTNER_ID && process.env.MOOGOLD_SECRET),

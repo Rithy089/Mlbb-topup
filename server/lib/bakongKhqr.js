@@ -125,6 +125,8 @@ export async function checkBakongTransactionByMd5(md5) {
   ).replace(/\/$/, "");
 
   const res = await fetch(`${baseUrl}/v1/check_transaction_by_md5`, {
+    signal: AbortSignal.timeout(8000),
+    redirect: "error",
     method: "POST",
     headers: {
       Authorization: `Bearer ${token}`,

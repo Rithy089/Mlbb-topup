@@ -92,49 +92,47 @@ export function searchOrders(query: string): TopupOrder[] {
   );
 }
 
-/**
- * Fetches live orders from `GET /api/orders` (Supabase / local server store) and merges
- * with localStorage orders so Telegram admin approvals appear immediately in Track Order.
- */
-export async function syncOrdersWithBackend(query = ""): Promise<TopupOrder[]> {
+type OrderUpdate = Pick<TopupOrder, "orderId" | "status" | "completedAt" | "paymentConfirmed">;
+export type TrackedOrder = TopupOrder | OrderUpdate;
+let retryAfter = 0;
+
+// Account searches stay on this browser. The server sees only complete order IDs.
+export async function syncOrdersWithBackend(query = ""): Promise<TrackedOrder[]> {
   const local = searchOrders(query);
-  if (typeof fetch !== "function" || typeof window === "undefined" || !window.location?.origin) {
+  if (Date.now() < retryAfter || typeof fetch !== "function" || typeof window === "undefined" || !window.location?.origin) {
     return local;
   }
   try {
-    const trimmed = query.trim();
-    let url: string;
-    if (trimmed.length >= 4) {
-      url = `/api/orders?q=${encodeURIComponent(trimmed)}`;
-    } else {
-      const localIds = local
-        .map((o) => o.orderId)
-        .filter(Boolean)
-        .slice(0, 25);
-      if (localIds.length === 0) return local;
-      url = `/api/orders?ids=${encodeURIComponent(localIds.join(","))}`;
+    const exact = query.trim().toUpperCase();
+    const ids = /^KH-\d{4}-[A-Z0-9]{4,16}$/.test(exact)
+      ? [exact]
+      : local.filter(order => order.status === "processing").slice(0, 25).map(order => order.orderId);
+    if (!ids.length) return local;
+    const url = `/api/orders?ids=${encodeURIComponent(ids.join(","))}`;
+    const res = await fetch(url, { cache: "no-store", signal: AbortSignal.timeout(8000) });
+    if (!res.ok) {
+      const seconds = Number(res.headers.get("Retry-After")) || 15;
+      retryAfter = Date.now() + Math.max(5, seconds) * 1000;
+      return local;
     }
-
-    const res = await fetch(url);
-    if (!res.ok) return local;
-    const data = (await res.json()) as { orders?: TopupOrder[] };
+    const data = (await res.json()) as { orders?: OrderUpdate[] };
     const remote = Array.isArray(data.orders) ? data.orders : [];
     if (remote.length === 0) return local;
-
-    const mergedMap = new Map<string, TopupOrder>();
-    for (const o of local) mergedMap.set(o.orderId, o);
-    // Remote server state takes priority (e.g. Admin approved via Telegram)
-    for (const o of remote) mergedMap.set(o.orderId, o);
-
-    const merged = [...mergedMap.values()].sort(
-      (a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
-    );
-
-    if (!trimmed) {
-      writeRawOrders(merged);
+    const history = readRawOrders();
+    const updates = new Map(remote.map(order => [order.orderId, order]));
+    const updated = history.map(order => {
+      const update = updates.get(order.orderId);
+      if (!update || order.status === "completed") return order;
+      return { ...order, ...update };
+    });
+    writeRawOrders(updated);
+    const merged: TrackedOrder[] = searchOrders(query);
+    if (updates.has(exact) && !history.some(order => order.orderId === exact)) {
+      merged.unshift(updates.get(exact)!);
     }
     return merged;
   } catch {
+    retryAfter = Date.now() + 15_000;
     return local;
   }
 }

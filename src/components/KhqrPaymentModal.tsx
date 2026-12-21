@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useEffectEvent, useRef, useState } from "react";
 import QRCode from "qrcode";
 import {
   Check,
@@ -14,7 +14,7 @@ import {
   X,
 } from "lucide-react";
 import { formatKhr, formatUsd } from "../config/store";
-import { PAYMENT_METHODS } from "../data/games";
+import { paymentMethodNames } from "../data/games";
 import { PaymentMethodLogo } from "./GameArtwork";
 import { useI18n } from "../i18n/useI18n";
 import {
@@ -79,6 +79,11 @@ export function KhqrPaymentModal({
   const [copied, setCopied] = useState(false);
   const [qrDataUrl, setQrDataUrl] = useState<string>("");
   const expiredNotifiedRef = useRef(false);
+  const verifyingRef = useRef(false);
+  const [needsReview, setNeedsReview] = useState(false);
+  const [checkError, setCheckError] = useState(false);
+  const stopped = !!completedOrder || needsReview || secondsLeft <= 0;
+  const awaitingDelivery = completedOrder?.paymentConfirmed && completedOrder.status === "processing";
 
   // Generate genuine ISO/IEC 18004 scannable QR code from session payload
   useEffect(() => {
@@ -101,9 +106,9 @@ export function KhqrPaymentModal({
     };
   }, [open, session]);
 
-  // Live 5:00 countdown timer
+  // Count down from the provider's deadline. Never expire a paid order.
   useEffect(() => {
-    if (!open || !session) return;
+    if (!open || !session || stopped) return;
 
     const timer = window.setInterval(() => {
       const rem = Math.max(0, Math.ceil((session.expiresAt - Date.now()) / 1000));
@@ -115,34 +120,84 @@ export function KhqrPaymentModal({
     }, 1000);
 
     return () => window.clearInterval(timer);
-  }, [open, session, onOrderExpired]);
+  }, [open, session, stopped, onOrderExpired]);
 
-  // Free live auto-polling of OUR OWN backend `/api/orders` (0 Bakong API calls!).
-  // The moment ABA alert webhook or Telegram Admin marks this order `completed`,
-  // the modal automatically switches to the Success Receipt screen with zero clicks!
+  const verifyPayment = async (automatic = false) => {
+    if (!session || stopped || verifyingRef.current) return;
+    verifyingRef.current = true;
+    if (!automatic) setCheckingBakong(true);
+    try {
+      const res = await verifyKhqrPaymentOnDemand(session.orderId, session.paymentToken);
+      setCheckError(!res.configured);
+      if (res.paid && res.order) {
+        setCompletedOrder(res.order);
+        onPaymentCompleted(res.order);
+        onNotify(t(res.order.status === "completed" ? "toastPaymentSuccess" : "paymentReceived"), "success");
+      } else if (res.status === "review") {
+        setNeedsReview(true);
+      } else if (res.status === "expired") {
+        setSecondsLeft(0);
+        onOrderExpired(session.orderId);
+      } else if (!automatic && res.configured) {
+        onNotify(t("paymentNotYetFound"), "info");
+      }
+    } finally {
+      verifyingRef.current = false;
+      if (!automatic) setCheckingBakong(false);
+    }
+  };
+
+  const autoCheck = useEffectEvent(() => verifyPayment(true));
+  // Each provider lookup uses quota. Pause in background tabs, check on
+  // return from a banking app, and stop automatic retries on API errors.
   useEffect(() => {
-    if (!open || !session || completedOrder || secondsLeft <= 0) return;
+    if (!open || !session?.paymentToken || stopped || checkError) return;
+    const check = () => {
+      if (!document.hidden) void autoCheck();
+    };
+    const timer = window.setInterval(check, 12_000);
+    document.addEventListener("visibilitychange", check);
+    return () => {
+      window.clearInterval(timer);
+      document.removeEventListener("visibilitychange", check);
+    };
+  }, [open, session, stopped, checkError]);
+
+  // A paid receipt can stay open while staff deliver. Poll the order store
+  // only, never the payment provider, once a payment has been confirmed.
+  useEffect(() => {
+    if (!open || !session || (!awaitingDelivery && (session.paymentToken || stopped))) return;
 
     let cancelled = false;
-    const poll = window.setInterval(async () => {
+    const until = Date.now() + 15 * 60_000;
+    let timer: number;
+    const poll = async () => {
+      if (cancelled || Date.now() > until) return;
+      if (document.hidden) {
+        timer = window.setTimeout(poll, 5000);
+        return;
+      }
       try {
         const list = await syncOrdersWithBackend(session.orderId);
         const match = list.find((o) => o.orderId === session.orderId);
-        if (!cancelled && match && match.status === "completed") {
+        if (!cancelled && match && "gameSlug" in match && match.status === "completed") {
           setCompletedOrder(match);
           onPaymentCompleted(match);
           onNotify(t("toastPaymentSuccess"), "success");
+          return;
         }
       } catch {
         // Ignore transient poll errors
       }
-    }, 2500);
+      if (!cancelled) timer = window.setTimeout(poll, 5000);
+    };
+    timer = window.setTimeout(poll, 5000);
 
     return () => {
       cancelled = true;
-      window.clearInterval(poll);
+      window.clearTimeout(timer);
     };
-  }, [open, session, completedOrder, secondsLeft, onPaymentCompleted, onNotify, t]);
+  }, [open, session, stopped, awaitingDelivery, onPaymentCompleted, onNotify, t]);
 
   // ESC key closes modal
   useEffect(() => {
@@ -159,7 +214,7 @@ export function KhqrPaymentModal({
   const isExpired = secondsLeft <= 0 && !completedOrder;
   const mins = String(Math.floor(secondsLeft / 60)).padStart(2, "0");
   const secs = String(secondsLeft % 60).padStart(2, "0");
-  const paymentMeta = PAYMENT_METHODS.find((p) => p.id === session.paymentMethod);
+  const paymentName = paymentMethodNames[session.paymentMethod];
 
   const handleCopyOrderId = async () => {
     try {
@@ -193,7 +248,7 @@ export function KhqrPaymentModal({
       `✅ ${order.gameName} — ${order.packageNameEn}`,
       `Order ID: ${order.orderId}`,
       `Account: ${order.accountDisplay}${order.verifiedNickname ? ` (${order.verifiedNickname})` : ""}`,
-      `Paid: ${formatUsd(order.amountUsd)} (${formatKhr(order.amountUsd)}) via ${paymentMeta?.name ?? "Bakong KHQR"}`,
+      `Paid: ${formatUsd(order.amountUsd)} (${formatKhr(order.amountUsd)}) via ${paymentName}`,
       `Status: ${order.status.toUpperCase()}`,
     ].join("\n");
     try {
@@ -230,26 +285,12 @@ export function KhqrPaymentModal({
     onNotify(t("toastPaymentSuccess"), "success");
   };
 
-  const handleVerifyBakongClick = async () => {
-    if (checkingBakong || isExpired) return;
-    setCheckingBakong(true);
-    try {
-      const res = await verifyKhqrPaymentOnDemand(session.orderId, session.md5);
-      if (res.paid) {
-        completeOrderUi();
-      } else {
-        onNotify(res.message || t("paymentNotYetFound"), "info");
-      }
-    } finally {
-      setCheckingBakong(false);
-    }
-  };
-
   const handleSubmitSlip = async () => {
     if (submittingSlip || isExpired) return;
     setSubmittingSlip(true);
     try {
-      await submitPaymentSlipRef(session.orderId, slipRef.trim() || "BANK-TRANSFER");
+      const result = await submitPaymentSlipRef(session.orderId, slipRef.trim() || "BANK-TRANSFER");
+      if (!result.submitted) return onNotify(t("paymentCheckError"), "error");
       onNotify(t("slipSubmittedToast"), "success");
       const id = session.orderId;
       onClose();
@@ -263,8 +304,9 @@ export function KhqrPaymentModal({
     if (simulating || isExpired) return;
     setSimulating(true);
     try {
-      await confirmDemoPayment(session.orderId);
-      completeOrderUi();
+      const result = await confirmDemoPayment(session.orderId);
+      if (result.paid) completeOrderUi();
+      else onNotify(t("paymentCheckError"), "error");
     } finally {
       setSimulating(false);
     }
@@ -297,10 +339,10 @@ export function KhqrPaymentModal({
                 <CheckCircle2 className="h-9 w-9" />
               </div>
               <h2 className="mt-4 font-display text-xl sm:text-2xl font-extrabold text-white">
-                {t("receiptSuccessTitle")}
+                {t(awaitingDelivery ? "paymentReceived" : "receiptSuccessTitle")}
               </h2>
               <p className="mt-1 text-xs sm:text-sm text-slate-300">
-                {t("receiptSuccessSubtitle")}
+                {t(awaitingDelivery ? "manualDeliveryPending" : "receiptSuccessSubtitle")}
               </p>
             </div>
 
@@ -357,7 +399,7 @@ export function KhqrPaymentModal({
 
               <div className="flex items-center justify-between gap-2">
                 <span className="text-slate-400">{t("receiptPayment")}</span>
-                <span className="font-semibold text-white">{paymentMeta?.name ?? "Bakong KHQR"}</span>
+                <span className="font-semibold text-white">{paymentName}</span>
               </div>
 
               <div className="flex items-center justify-between gap-2 pt-2 border-t border-white/[0.08]">
@@ -376,7 +418,7 @@ export function KhqrPaymentModal({
                 <span className="text-slate-400">{t("receiptStatus")}</span>
                 <span className="km-badge inline-flex items-center gap-1 rounded-full bg-emerald-500/20 border border-emerald-400/40 px-2.5 py-0.5 text-xs font-bold text-emerald-300">
                   <CheckCircle2 className="h-3 w-3" />
-                  {t("statusCompleted")}
+                  {t(completedOrder.status === "completed" ? "statusCompleted" : "statusProcessing")}
                 </span>
               </div>
             </div>
@@ -479,6 +521,9 @@ export function KhqrPaymentModal({
             </div>
 
             <div className="p-5 space-y-4">
+              {session.paymentToken && !isExpired && !needsReview && (
+                <p className="text-center text-xs font-semibold text-amber-300">{t("liveTestWarning")}</p>
+              )}
               {/* Order ID & Copy Row */}
               <div className="flex items-center justify-between gap-2 rounded-xl border border-white/10 bg-[#151E33] px-3.5 py-2.5 text-xs">
                 <div>
@@ -497,10 +542,12 @@ export function KhqrPaymentModal({
 
               {/* White KHQR Card + Real Scannable QR Code */}
               <div className="relative mx-auto flex max-w-[272px] flex-col items-center rounded-2xl bg-white p-4 text-slate-900 shadow-lg">
-                {isExpired ? (
+                {needsReview ? (
+                  <p className="text-sm font-semibold text-rose-700">{t("paymentReview")}</p>
+                ) : isExpired ? (
                   <div className="flex h-[220px] flex-col items-center justify-center text-center px-3">
                     <p className="text-base font-extrabold text-rose-600">{t("expiredTitle")}</p>
-                    <p className="mt-1.5 text-xs text-slate-600">{t("expiredDesc")}</p>
+                    <p className="mt-1.5 text-xs text-slate-600">{t(session.paymentToken ? "liveExpiredDesc" : "expiredDesc")}</p>
                     <button
                       type="button"
                       onClick={onRegenerate}
@@ -552,11 +599,12 @@ export function KhqrPaymentModal({
 
               {/* Action Buttons */}
               <div className="space-y-2.5 pt-1">
-                {session.canAutoVerify && (
+                {checkError && <p role="alert" className="text-sm text-amber-300">{t("paymentCheckError")}</p>}
+                {session.canAutoVerify && !needsReview && (
                   <button
                     type="button"
                     disabled={checkingBakong || isExpired}
-                    onClick={handleVerifyBakongClick}
+                    onClick={() => void verifyPayment()}
                     className="flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#E1232E] to-rose-500 py-3 text-sm font-extrabold text-white shadow-lg shadow-rose-500/25 transition hover:brightness-110 disabled:opacity-50"
                   >
                     {checkingBakong ? (
@@ -595,7 +643,7 @@ export function KhqrPaymentModal({
                 )}
 
                 {/* Manual Bank Ref / Slip Submission for $0 Telegram Admin Approval */}
-                {!isExpired && (
+                {!isExpired && !session.paymentToken && (
                   <div className="rounded-xl border border-white/10 bg-[#151E33] p-2.5">
                     <p className="text-[11px] font-semibold text-slate-300 mb-1.5">
                       {t("slipSubmitTitle")}
@@ -623,7 +671,7 @@ export function KhqrPaymentModal({
                 <div className="grid grid-cols-2 gap-2.5">
                   <button
                     type="button"
-                    disabled={isExpired || downloading}
+                    disabled={isExpired || needsReview || downloading}
                     onClick={handleDownloadQrPng}
                     className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-white/15 bg-white/[0.04] py-2.5 text-xs sm:text-sm font-bold text-slate-100 transition hover:bg-white/10 disabled:opacity-40"
                   >
@@ -644,11 +692,11 @@ export function KhqrPaymentModal({
                 </div>
               </div>
 
-              <p className="text-center text-[11px] text-slate-400">
+              {!needsReview && !checkError && !isExpired && <p className="text-center text-[11px] text-slate-400">
                 {(session.allowDemoSimulate ?? session.mode !== "live-khqr")
                   ? t("demoNotice")
                   : t("waitingForPaymentLive")}
-              </p>
+              </p>}
             </div>
           </div>
         )}

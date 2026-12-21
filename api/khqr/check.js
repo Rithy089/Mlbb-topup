@@ -1,4 +1,7 @@
+import { protectApi } from "../../server/lib/apiGuard.js";
 import { isDemoSimulateAllowed } from "../../server/lib/auth.js";
+import { paymentProvider } from "../../server/lib/env.js";
+import { checkKhqrPaySession } from "../../server/lib/khqrPay.js";
 import { checkBakongTransactionByMd5 } from "../../server/lib/bakongKhqr.js";
 import { getOrderById, patchOrderStatus } from "../../server/lib/orderStore.js";
 import { dispatchTopupToSupplier } from "../../server/lib/supplierAdapter.js";
@@ -10,22 +13,42 @@ import { sendTelegramOrderAlert } from "../../server/lib/telegramBot.js";
  * 2) `mode: "slip"` — Customer submits bank transfer ref/last 4 digits -> alerts Telegram Admin for $0 manual approval
  * 3) `mode: "demo"` — Explicit demo simulation when BAKONG_TOKEN is not configured
  */
-export default async function handler(req, res) {
+async function handler(req, res) {
   if (req.method !== "POST") {
     return res.status(405).json({ error: "Method not allowed" });
   }
 
   try {
-    const { orderId, md5, mode = "bakong", paymentRef = "" } = req.body || {};
-    if (!orderId) {
-      return res.status(400).json({ error: "orderId is required" });
+    const { orderId, paymentToken, mode = "bakong", paymentRef = "" } = req.body || {};
+    if (typeof orderId !== "string" || !/^KH-\d{4}-[A-Z0-9]{4,16}$/.test(orderId) ||
+        !["khqrpay", "bakong", "slip", "demo"].includes(mode) ||
+        typeof paymentRef !== "string" || paymentRef.length > 80 || /[\r\n`]/.test(paymentRef)) {
+      return res.status(400).json({ error: "Invalid payment check" });
     }
 
+    if (paymentProvider() === "khqrpay") {
+      if (mode !== "khqrpay") {
+        return res.status(403).json({ paid: false, error: "KHQR PAY verification required" });
+      }
+      try {
+        const result = await checkKhqrPaySession(orderId, paymentToken);
+        if (!result) return res.status(403).json({ paid: false, error: "Invalid payment session" });
+        return res.status(200).json({ configured: true, ...result });
+      } catch {
+        return res.status(502).json({ paid: false, error: "Unable to verify KHQR PAY payment" });
+      }
+    }
+    if (paymentProvider() !== "bakong" || mode === "khqrpay") {
+      return res.status(503).json({ paid: false, error: "Payment provider unavailable" });
+    }
     const order = await getOrderById(orderId);
     if (!order) {
       return res.status(404).json({ error: "Order not found" });
     }
 
+    if (order.paymentConfirmed) {
+      return res.status(403).json({ paid: false, error: "KHQR PAY verification required" });
+    }
     if (order.status === "completed") {
       return res.status(200).json({
         paid: true,
@@ -76,7 +99,7 @@ export default async function handler(req, res) {
     }
 
     // Mode C: Real 1-click Bakong Open API check_transaction_by_md5
-    const targetMd5 = md5 || order.khqrMd5;
+    const targetMd5 = order.khqrMd5;
     if (!targetMd5) {
       return res.status(400).json({ error: "Missing KHQR MD5 hash for verification" });
     }
@@ -118,7 +141,9 @@ export default async function handler(req, res) {
   } catch (err) {
     return res.status(500).json({
       paid: false,
-      error: err?.message || "Payment check failed",
+      error: "Payment check failed",
     });
   }
 }
+
+export default protectApi("check", handler);

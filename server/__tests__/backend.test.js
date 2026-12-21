@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { BakongKHQR } from "bakong-khqr";
 import { createDynamicKhqr } from "../lib/bakongKhqr.js";
 import { resolveAuthoritativePrice, SERVER_CATALOG_PRICING, SERVER_PROMO_CODES } from "../lib/catalogPricing.js";
@@ -11,6 +11,11 @@ import ordersHandler from "../../api/orders.js";
 import telegramWebhookHandler from "../../api/telegram/webhook.js";
 import { GAMES_CATALOG } from "../../src/data/games.ts";
 import { PROMO_CODES } from "../../src/services/promoService.ts";
+
+// These tests exercise the built-in SDK, even on a developer's live checkout.
+vi.stubEnv("PAYMENT_PROVIDER", "bakong");
+vi.stubEnv("SUPABASE_URL", "");
+vi.stubEnv("TELEGRAM_BOT_TOKEN", "");
 
 function createMockRes() {
   const res = {
@@ -51,7 +56,7 @@ describe("Real Backend Modules (Bakong KHQR & Player Lookup)", () => {
     const prevBank = process.env.BAKONG_ACQUIRING_BANK;
     const prevCur = process.env.KHQR_CURRENCY;
 
-    process.env.BAKONG_ACCOUNT_ID = "abaakhppxxx@abaa";
+    process.env.BAKONG_ACCOUNT_ID = "testmerchant@abaa";
     process.env.BAKONG_MERCHANT_ID = "123456789012345";
     process.env.BAKONG_ACQUIRING_BANK = "ABA Bank";
     process.env.KHQR_CURRENCY = "KHR";
@@ -69,7 +74,7 @@ describe("Real Backend Modules (Bakong KHQR & Player Lookup)", () => {
 
       const decoded = BakongKHQR.decode(khqr.qrPayload);
       expect(decoded.data.merchantType).toBe("30");
-      expect(decoded.data.bakongAccountID).toBe("abaakhppxxx@abaa");
+      expect(decoded.data.bakongAccountID).toBe("testmerchant@abaa");
       expect(decoded.data.merchantID).toBe("123456789012345");
       expect(decoded.data.acquiringBank).toBe("ABA Bank");
     } finally {
@@ -91,15 +96,16 @@ describe("Real Backend Modules (Bakong KHQR & Player Lookup)", () => {
     expect(typeof caps.supplierMode).toBe("string");
   });
 
-  it("resolves a real Roblox account or falls back gracefully if offline", async () => {
-    const res = await resolvePlayerNickname({
-      gameSlug: "roblox",
-      userId: "Roblox",
-    });
-    expect(res.valid).toBe(true);
-    expect(res.verified).toBe(true);
-    expect(res.nickname).toBeTruthy();
-    expect(["roblox-official", "demo-fallback"]).toContain(res.source);
+  it("keeps Roblox on its dedicated provider", async () => {
+    vi.stubGlobal("fetch", vi.fn(async () => Response.json({
+      data: [{ name: "Roblox", displayName: "Roblox", id: 1 }],
+    })));
+    try {
+      const res = await resolvePlayerNickname({ gameSlug: "roblox", userId: "Roblox" });
+      expect(res).toMatchObject({ verified: true, nickname: "Roblox (@Roblox)", source: "roblox-official" });
+    } finally {
+      vi.unstubAllGlobals();
+    }
   });
 
   it("parses real ABA Merchant USD and KHR notification alert text accurately", () => {
@@ -181,7 +187,9 @@ describe("Phase 1 Security Hardening & Authoritative Pricing", () => {
     await createKhqrHandler(
       {
         method: "POST",
+        headers: { "content-type": "application/json" },
         body: {
+          termsAccepted: true,
           gameSlug: "mlbb",
           packageId: "mlbb-3688",
           amountUsd: 0.01,
@@ -204,7 +212,8 @@ describe("Phase 1 Security Hardening & Authoritative Pricing", () => {
     await createKhqrHandler(
       {
         method: "POST",
-        body: { gameSlug: "mlbb", packageId: "fake-pkg-9999", amountUsd: 0.01 },
+        headers: { "content-type": "application/json" },
+        body: { termsAccepted: true, gameSlug: "mlbb", packageId: "fake-pkg-9999", amountUsd: 0.01 },
       },
       badRes
     );
@@ -214,7 +223,7 @@ describe("Phase 1 Security Hardening & Authoritative Pricing", () => {
   it("blocks mode:'demo' payment bypass when live BAKONG_ACCOUNT_ID is set and ALLOW_DEMO_SIMULATE=false", async () => {
     const prevAcc = process.env.BAKONG_ACCOUNT_ID;
     const prevDemo = process.env.ALLOW_DEMO_SIMULATE;
-    process.env.BAKONG_ACCOUNT_ID = "abaakhppxxx@abaa";
+    process.env.BAKONG_ACCOUNT_ID = "testmerchant@abaa";
     process.env.ALLOW_DEMO_SIMULATE = "false";
 
     try {
@@ -222,7 +231,8 @@ describe("Phase 1 Security Hardening & Authoritative Pricing", () => {
       await createKhqrHandler(
         {
           method: "POST",
-          body: { gameSlug: "mlbb", packageId: "mlbb-55", playerIdRaw: "123456789" },
+          headers: { "content-type": "application/json" },
+          body: { termsAccepted: true, gameSlug: "mlbb", packageId: "mlbb-55", playerIdRaw: "123456789" },
         },
         createRes
       );
@@ -232,6 +242,7 @@ describe("Phase 1 Security Hardening & Authoritative Pricing", () => {
       await checkKhqrHandler(
         {
           method: "POST",
+          headers: { "content-type": "application/json" },
           body: { orderId, mode: "demo" },
         },
         checkRes
@@ -257,7 +268,7 @@ describe("Phase 1 Security Hardening & Authoritative Pricing", () => {
       await ordersHandler(
         {
           method: "PATCH",
-          headers: {},
+          headers: { "content-type": "application/json" },
           body: { orderId: "KH-2026-ANY", status: "completed" },
         },
         patchUnauth
@@ -297,7 +308,7 @@ describe("Phase 1 Security Hardening & Authoritative Pricing", () => {
       await telegramWebhookHandler(
         {
           method: "POST",
-          headers: { "x-telegram-bot-api-secret-token": "wrong-secret" },
+          headers: { "content-type": "application/json", "x-telegram-bot-api-secret-token": "wrong-secret" },
           body: {},
         },
         badRes
@@ -308,7 +319,7 @@ describe("Phase 1 Security Hardening & Authoritative Pricing", () => {
       await telegramWebhookHandler(
         {
           method: "POST",
-          headers: { "x-telegram-bot-api-secret-token": "tg-secret-xyz" },
+          headers: { "content-type": "application/json", "x-telegram-bot-api-secret-token": "tg-secret-xyz" },
           body: {},
         },
         okRes

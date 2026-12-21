@@ -12,9 +12,10 @@ import {
   XCircle,
 } from "lucide-react";
 import { formatKhr, formatUsd } from "../config/store";
-import { PAYMENT_METHODS } from "../data/games";
+import { paymentMethodNames } from "../data/games";
 import { useI18n } from "../i18n/useI18n";
-import { searchOrders, syncOrdersWithBackend, updateOrderStatus } from "../services/orderService";
+import { saveOrder, searchOrders, syncOrdersWithBackend, updateOrderStatus, type TrackedOrder } from "../services/orderService";
+import { verifyKhqrPaymentOnDemand } from "../services/paymentService";
 import { downloadOrderReceiptPng } from "../lib/slipExporter";
 import { GameArtwork } from "./GameArtwork";
 import type { OrderStatus, TopupOrder } from "../types/topup";
@@ -37,24 +38,39 @@ export function TrackOrderModal({
   const { t, pick, locale } = useI18n();
   const [query, setQuery] = useState(initialQuery);
   const [statusFilter, setStatusFilter] = useState<StatusFilter>("all");
-  const [orders, setOrders] = useState<TopupOrder[]>(() => searchOrders(initialQuery));
+  const [orders, setOrders] = useState<TrackedOrder[]>(() => searchOrders(initialQuery));
   const [copiedId, setCopiedId] = useState<string | null>(null);
+  const [checking, setChecking] = useState(false);
 
   useEffect(() => {
-    if (!open) return;
+    if (!open || checking) return;
     let active = true;
-    syncOrdersWithBackend(query).then((merged) => {
-      if (active) setOrders(merged);
-    });
+    let timer: number | undefined;
+    const until = Date.now() + 15 * 60_000;
+    const refresh = async () => {
+      if (!active || Date.now() > until) return;
+      if (document.hidden) {
+        timer = window.setTimeout(refresh, 5000);
+        return;
+      }
+      const merged = await syncOrdersWithBackend(query);
+      if (!active) return;
+      setOrders(merged);
+      if (merged.some(order => order.paymentConfirmed && order.status === "processing")) {
+        timer = window.setTimeout(refresh, 5000);
+      }
+    };
+    timer = window.setTimeout(refresh, 300);
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === "Escape") onClose();
     };
     window.addEventListener("keydown", onKeyDown);
     return () => {
       active = false;
+      window.clearTimeout(timer);
       window.removeEventListener("keydown", onKeyDown);
     };
-  }, [open, query, onClose]);
+  }, [open, query, onClose, checking]);
 
   if (!open) return null;
 
@@ -72,6 +88,28 @@ export function TrackOrderModal({
     updateOrderStatus(orderId, "completed");
     setOrders(searchOrders(query));
     onNotify(t("toastOrderCompleted"), "success");
+  };
+
+  const handleCheckPayment = async (order: TopupOrder) => {
+    if (checking || !order.paymentToken) return;
+    setChecking(true);
+    try {
+      const result = await verifyKhqrPaymentOnDemand(order.orderId, order.paymentToken);
+      if (result.paid && result.order) {
+        saveOrder(result.order);
+        onNotify(t("paymentReceived"), "success");
+      } else if (result.status === "expired") {
+        updateOrderStatus(order.orderId, "expired");
+        onNotify(t("expiredTitle"), "info");
+      } else if (result.status === "review") {
+        onNotify(t("paymentReview"), "error");
+      } else {
+        onNotify(t(result.configured ? "paymentNotYetFound" : "paymentCheckError"), "info");
+      }
+      setOrders(searchOrders(query));
+    } finally {
+      setChecking(false);
+    }
   };
 
   const handleCopy = async (orderId: string) => {
@@ -238,7 +276,14 @@ export function TrackOrderModal({
             </div>
           ) : (
             visibleOrders.map((order) => {
-              const pm = PAYMENT_METHODS.find((m) => m.id === order.paymentMethod);
+              if (!("gameSlug" in order)) {
+                return (
+                  <div key={order.orderId} className="flex flex-wrap items-center justify-between gap-2 rounded-2xl bg-[#151E33] p-4">
+                    <span className="font-mono text-xs text-cyan-300">{order.orderId}</span>
+                    {renderStatusBadge(order.status)}
+                  </div>
+                );
+              }
               const isSample = order.orderId === "KH-2026-ML88";
               return (
                 <div
@@ -265,7 +310,9 @@ export function TrackOrderModal({
                         </span>
                       )}
                     </div>
-                    {renderStatusBadge(order.status)}
+                    {order.paymentConfirmed && order.status === "processing"
+                      ? <span className="text-xs font-bold text-amber-300">{t("paymentReceived")} · {t("statusProcessing")}</span>
+                      : renderStatusBadge(order.status)}
                   </div>
 
                   <div className="mt-3 flex items-start justify-between gap-3">
@@ -298,13 +345,23 @@ export function TrackOrderModal({
                   <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-white/[0.06] pt-2.5 text-[11px] text-slate-400">
                     <span>
                       {t("paymentVia")}:{" "}
-                      <strong className="text-slate-200">{pm?.name ?? "Bakong KHQR"}</strong>
+                      <strong className="text-slate-200">{paymentMethodNames[order.paymentMethod]}</strong>
                       {" • "}
                       {formatTimestamp(order.createdAt)}
                     </span>
 
                     <div className="flex items-center gap-1.5">
-                      {order.status === "processing" && (
+                      {order.paymentToken && !order.paymentConfirmed && (
+                        <button
+                          type="button"
+                          disabled={checking}
+                          onClick={() => void handleCheckPayment(order)}
+                          className="rounded-lg bg-cyan-400/15 px-2.5 py-1 font-bold text-cyan-200 disabled:opacity-50"
+                        >
+                          {checking ? "…" : t("checkPayment")}
+                        </button>
+                      )}
+                      {order.status === "processing" && order.allowDemoSimulate && !order.paymentToken && (
                         <button
                           type="button"
                           onClick={() => handleCompleteProcessingOrder(order.orderId)}

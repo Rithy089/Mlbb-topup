@@ -1,6 +1,7 @@
+import { protectApi } from "../server/lib/apiGuard.js";
 import { getBackendCapabilities } from "../server/lib/env.js";
 
-export default async function handler(req, res) {
+async function handler(req, res) {
   if (req.method !== "GET") {
     return res.status(405).json({ error: "Method not allowed" });
   }
@@ -11,3 +12,5 @@ export default async function handler(req, res) {
     timestamp: new Date().toISOString(),
   });
 }
+
+export default protectApi("health", handler);

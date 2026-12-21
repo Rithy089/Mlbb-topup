@@ -1,5 +1,5 @@
 import crypto from "node:crypto";
-import { loadLocalEnv } from "./env.js";
+import { loadLocalEnv, paymentProvider } from "./env.js";
 
 /**
  * Constant-time string comparison to avoid timing leaks on API secrets.
@@ -37,6 +37,7 @@ export function isAdminRequest(req) {
  */
 export function isDemoSimulateAllowed() {
   loadLocalEnv();
+  if (paymentProvider() !== "bakong") return false;
   const hasLiveAccount = Boolean((process.env.BAKONG_ACCOUNT_ID || "").trim());
   const explicitlyEnabled =
     String(process.env.ALLOW_DEMO_SIMULATE || "false").toLowerCase() === "true";

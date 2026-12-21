@@ -10,6 +10,8 @@ export default defineConfig({
     },
   },
   server: {
+    // Keep local order records out of the development server's static files.
+    fs: { deny: [".env", ".env.*", "*.{crt,pem}", "**/.git/**", "**/data/orders.json*"] },
     proxy: {
       "/api": {
         target: "http://localhost:3001",

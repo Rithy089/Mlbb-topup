@@ -1,17 +1,19 @@
+import { protectApi } from "../server/lib/apiGuard.js";
 import { resolvePlayerNickname } from "../server/lib/playerLookup.js";
+import { validPlayer } from "../server/lib/account.js";
 
-export default async function handler(req, res) {
+async function handler(req, res) {
   if (req.method !== "POST") {
     return res.status(405).json({ error: "Method not allowed" });
   }
 
   try {
     const { gameSlug, userId, zoneId = "", server = "" } = req.body || {};
-    if (!gameSlug || !userId) {
+    if (!validPlayer(gameSlug, userId, zoneId, server)) {
       return res.status(400).json({
         valid: false,
         verified: false,
-        error: "gameSlug and userId are required",
+        error: "Invalid game or account",
       });
     }
 
@@ -22,12 +24,16 @@ export default async function handler(req, res) {
       server,
     });
 
+    if (result.errorKey === "tooManyRequests") return res.status(429).json(result);
+    if (result.errorKey === "lookupUnavailable") return res.status(503).json(result);
     return res.status(200).json(result);
   } catch (err) {
     return res.status(500).json({
       valid: false,
       verified: false,
-      error: err?.message || "Verification failed",
+      error: "Verification failed",
     });
   }
 }
+
+export default protectApi("verify", handler);

@@ -69,6 +69,8 @@ async function dispatchMooGold(order) {
   const basicAuth = Buffer.from(`${partnerId}:${secretKey}`).toString("base64");
 
   const res = await fetch("https://moogold.com/wp-json/v1/api/order/create_order", {
+    signal: AbortSignal.timeout(12000),
+    redirect: "error",
     method: "POST",
     headers: {
       Authorization: `Basic ${basicAuth}`,
@@ -130,6 +132,8 @@ async function dispatchSmileOne(order) {
 
   const form = new URLSearchParams({ ...params, sign });
   const res = await fetch("https://www.smile.one/smilecoin/api/createorder", {
+    signal: AbortSignal.timeout(12000),
+    redirect: "error",
     method: "POST",
     headers: { "Content-Type": "application/x-www-form-urlencoded" },
     body: form.toString(),

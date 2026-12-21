@@ -2,7 +2,7 @@ import type { TranslationDictionary } from "./en";
 
 export const km: TranslationDictionary = {
   // Brand & Navbar
-  brandTagline: "សេវាកម្មបញ្ចូលហ្គេមភ្លាមៗនៅកម្ពុជា",
+  brandTagline: "សេវាកម្មបញ្ចូលហ្គេមនៅកម្ពុជា",
   searchPlaceholder: "ស្វែងរកហ្គេម (MLBB, Free Fire, PUBG...)",
   trackOrder: "តាមដានការបញ្ជាទិញ",
   home: "ទំព័រដើម",
@@ -16,7 +16,7 @@ export const km: TranslationDictionary = {
   heroSlide1Badge: "ប្រូម៉ូសិនពេញនិយមនៅកម្ពុជា",
   heroSlide1Title: "MLBB Weekly Diamond Pass",
   heroSlide1Subtitle:
-    "ទទួលបាន 220 ពេជ្រ + ពិន្ទុ Starlight ត្រឹមតែ $1.67 (6,847 ៛)។ បញ្ចូលអូតូភ្លាមៗក្នុង ១០–៣០ វិនាទី។",
+    "ទទួលបាន 220 ពេជ្រ + ពិន្ទុ Starlight ត្រឹមតែ $1.67 (6,847 ៛)។ ទូទាត់តាម Bakong KHQR។",
   heroSlide1Cta: "បញ្ចូល MLBB ឥឡូវនេះ",
 
   heroSlide2Badge: "បាគង KHQR • ឥតគិតថ្លៃសេវា 0%",
@@ -26,14 +26,14 @@ export const km: TranslationDictionary = {
   heroSlide2Cta: "មើលហ្គេមពេញនិយម",
 
   heroSlide3Badge: "រហ័ស & ផ្លូវការ ២៤/៧",
-  heroSlide3Title: "បញ្ចូលអូតូចូលគណនីក្នុង ១០–៣០ វិនាទី",
+  heroSlide3Title: "តាមដានការបញ្ចូលក្រោយពេលទូទាត់",
   heroSlide3Subtitle:
     "បញ្ចូលតាម UID ផ្ទាល់សម្រាប់ MLBB, Free Fire, PUBG Mobile, Honor of Kings, Genshin Impact, Valorant និង Roblox។",
   heroSlide3Cta: "មើលកញ្ចប់ទាំងអស់",
 
   // Trust Strip
-  trustInstantTitle: "បញ្ចូលភ្លាមៗ",
-  trustInstantDesc: "ចូលអូតូក្នុង ១០–៣០ វិនាទី",
+  trustInstantTitle: "តាមដានការបញ្ជាទិញ",
+  trustInstantDesc: "ពិនិត្យការទូទាត់ និងការបញ្ចូល",
   trustKhqrTitle: "ទទួល Bakong KHQR",
   trustKhqrDesc: "ABA, ACLEDA, Wing គ្រប់ធនាគារ",
   trustSafeTitle: "សុវត្ថិភាព & ផ្លូវការ",
@@ -43,7 +43,7 @@ export const km: TranslationDictionary = {
 
   // Storefront Catalog
   popularGamesTitle: "ហ្គេមពេញនិយមនៅកម្ពុជា",
-  popularGamesSubtitle: "ជ្រើសរើសហ្គេមរបស់អ្នកដើម្បីបញ្ចូលភ្លាមៗជាមួយ KHQR",
+  popularGamesSubtitle: "ជ្រើសរើសហ្គេមរបស់អ្នកដើម្បីបញ្ចូលតាម KHQR",
   filterAll: "ទាំងអស់",
   filterPopular: "ពេញនិយម",
   filterMobile: "ទូរស័ព្ទ",
@@ -58,7 +58,7 @@ export const km: TranslationDictionary = {
   // Tags
   tagBestSeller: "លក់ដាច់បំផុត",
   tagHot: "ពេញនិយម",
-  tagInstant: "ចូលភ្លាមៗ",
+  tagInstant: "KHQR",
   tagDoubleBonus: "ថែម 2x",
 
   // 4-Step Checkout
@@ -67,8 +67,8 @@ export const km: TranslationDictionary = {
   step1Subtitle: "សូមបញ្ចូលលេខ ID ឱ្យបានត្រឹមត្រូវ។ មិនត្រូវការលេខសម្ងាត់គណនីទេ។",
   step2Title: "ជ្រើសរើសកញ្ចប់បញ្ចូល",
   step2Subtitle: "តម្លៃបង្ហាញជាដុល្លារ ($) និងរៀល (1 USD = 4,100 ៛)",
-  step3Title: "ជ្រើសរើសវិធីទូទាត់ប្រាក់",
-  step3Subtitle: "ធនាគារក្នុងស្រុកកម្ពុជា ឥតគិតថ្លៃសេវា 0%",
+  step3Title: "វិធីទូទាត់ប្រាក់",
+  step3Subtitle: "យល់ព្រមតាមលក្ខខណ្ឌ រួចចុច «ទិញឥឡូវនេះ» ដើម្បីទទួលបានកូដ QR។",
   step4Title: "សង្ខេបការបញ្ជាទិញ",
 
   // Account Fields
@@ -106,7 +106,6 @@ export const km: TranslationDictionary = {
   pkgFilterAll: "ទាំងអស់",
 
   // Payment
-  recommendedBadge: "ណែនាំប្រើ",
   totalAmount: "ទឹកប្រាក់ត្រូវទូទាត់",
   feeLabel: "ថ្លៃសេវា",
   freeFee: "ឥតគិតថ្លៃ (0%)",
@@ -115,7 +114,20 @@ export const km: TranslationDictionary = {
   accountSummary: "គណនីហ្គេម",
   notEntered: "មិនទាន់បញ្ចូល",
   buyNow: "ទិញឥឡូវនេះ",
-  secureCheckoutNote: "បញ្ចូលចូលគណនីអូតូភ្លាមៗបន្ទាប់ពីស្កេន KHQR ជោគជ័យ",
+  secureCheckoutNote: "ក្រុមការងារនឹងបញ្ចូលជូន បន្ទាប់ពីផ្ទៀងផ្ទាត់ការទូទាត់រួច។",
+
+  termsAgree: "ខ្ញុំយល់ព្រមតាម",
+  termsTitle: "លក្ខខណ្ឌនៃការបញ្ជាទិញ",
+  termsClose: "ត្រឡប់ទៅទំព័រទូទាត់",
+  termsIntro: "លក្ខខណ្ឌទាំងនេះអនុវត្តចំពោះការបញ្ជាទិញរបស់អ្នកនៅ Miku Topup។",
+  termsAccountTitle: "ពិនិត្យគណនីដែលត្រូវបញ្ចូល",
+  termsAccount: "មុនពេលទូទាត់ សូមពិនិត្យ ID ឈ្មោះអ្នកលេង Zone ID ឬ Server និងកញ្ចប់ដែលបានជ្រើសរើស។ យើងបញ្ចូលជូនតាមគណនីដែលអ្នកបានផ្ដល់។ ជាទូទៅ បើបញ្ចូលជោគជ័យហើយ យើងមិនអាចដកយកមកវិញបានទេ។",
+  termsPaymentTitle: "ទូទាត់តែម្ដងតាម Bakong KHQR",
+  termsPayment: "សូមពិនិត្យឈ្មោះអ្នកទទួល និងចំនួនប្រាក់ក្នុងកម្មវិធីធនាគារ។ សូមទូទាត់តាមចំនួនដែលបានបង្ហាញ មុនពេលកូដ QR ផុតកំណត់។ បើធនាគារបានកាត់ប្រាក់រួច សូមកុំទូទាត់ម្ដងទៀត។",
+  termsDeliveryTitle: "ការបញ្ចូល និងការតាមដាន",
+  termsDelivery: "ក្រុមការងារនឹងបញ្ចូលជូនដោយផ្ទាល់ បន្ទាប់ពីផ្ទៀងផ្ទាត់ការទូទាត់រួច។ ការបញ្ចូលអាចយឺតពេលមានការបញ្ជាទិញច្រើន ឬពេលថែទាំប្រព័ន្ធ។ សូមចូលទៅ «តាមដានការបញ្ជាទិញ» ដើម្បីពិនិត្យស្ថានភាព។",
+  termsSupportTitle: "ស្នើសុំជំនួយដោយសុវត្ថិភាព",
+  termsSupport: "បើអ្នកបញ្ចូលព័ត៌មានខុស ឬមិនទាន់ទទួលបានកញ្ចប់ សូមទាក់ទងក្រុមការងារដោយផ្ដល់លេខ Order ID។ Miku Topup មិនដែលសុំពាក្យសម្ងាត់ លេខ PIN ឬកូដ OTP ពីអ្នកឡើយ។",
 
   // KHQR Modal
   khqrHeaderTag: "ទូទាត់តាមប្រព័ន្ធ KHQR ជាតិ",
@@ -167,7 +179,7 @@ export const km: TranslationDictionary = {
   faqTitle: "សំណួរដែលសួរញឹកញាប់",
   faqSubtitle: "ព័ត៌មានសំខាន់ៗអំពីការបញ្ចូលហ្គេមជាមួយ KHQR",
   faq1Q: "តើការបញ្ចូលពេជ្រ / UC / Tokens ចំណាយពេលប៉ុន្មាន?",
-  faq1A: "ប្រព័ន្ធនឹងបញ្ចូលអូតូភ្លាមៗបន្ទាប់ពីអ្នកស្កេនទូទាត់ KHQR ជោគជ័យ — ជាធម្មតាចំណាយពេលត្រឹម ១០ ទៅ ៣០ វិនាទីប៉ុណ្ណោះ។",
+  faq1A: "ក្រុមការងារនឹងបញ្ចូលជូន បន្ទាប់ពីផ្ទៀងផ្ទាត់ការទូទាត់តាម KHQR រួច។ រយៈពេលអាចខុសគ្នាតាមការបញ្ជាទិញ។ សូមចូលទៅ «តាមដានការបញ្ជាទិញ» ដើម្បីពិនិត្យស្ថានភាព។",
   faq2Q: "តើធនាគារណាខ្លះនៅកម្ពុជាអាចស្កេន KHQR បាន?",
   faq2A: "អ្នកអាចស្កេន Bakong KHQR បានជាមួយ ABA Mobile, ACLEDA Mobile, Wing Bank, Canadia, Chip Mong, Sathapana, Prince Bank និងធនាគារបាគងទាំងអស់ដោយឥតគិតថ្លៃសេវា 0%។",
   faq3Q: "តើខ្ញុំចាំបាច់ផ្ដល់លេខសម្ងាត់គណនីហ្គេមដែរឬទេ?",
@@ -177,9 +189,9 @@ export const km: TranslationDictionary = {
 
   // Footer & Support
   footerDesc:
-    "គេហទំព័របញ្ចូលហ្គេមអនឡាញរហ័ស និងទុកចិត្តបាននៅកម្ពុជា។ បញ្ចូលតាម UID ផ្ទាល់ និងគាំទ្រ Bakong KHQR, ABA, ACLEDA និង Wing Bank។",
+    "បញ្ចូលទឹកប្រាក់ក្នុងគណនីហ្គេមរបស់អ្នកតាម ID អ្នកលេង និងទូទាត់តាម Bakong KHQR។",
   footerGames: "ហ្គេមពេញនិយម",
-  footerPayments: "វិធីទូទាត់ដែលទទួល",
+  footerPayments: "វិធីទូទាត់ប្រាក់",
   footerSupport: "សេវាកម្មបម្រើអតិថិជន",
   footerSupportText: "មានបញ្ហាជាមួយការបញ្ជាទិញ? ទាក់ទងក្រុមការងារខ្មែរ-អង់គ្លេសរបស់យើងតាម Telegram បានគ្រប់ពេល។",
   footerTelegramCta: "ជជែកតាម Telegram",
@@ -225,6 +237,18 @@ export const km: TranslationDictionary = {
   slipRefPlaceholder: "លេខយោងផ្ទេរប្រាក់ / លេខ ៤ ខ្ទង់ចុងក្រោយ",
   slipSubmitBtn: "ផ្ញើទៅ Admin",
   slipSubmittedToast: "បានផ្ញើលេខយោងជោគជ័យ! Admin នឹងពិនិត្យ និងបញ្ចូលជូនភ្លាមៗ។",
-  paymentNotYetFound: "មិនទាន់ឃើញការបង់ប្រាក់ទេ។ សូមរង់ចាំ ៥ វិនាទី ឬផ្ញើលេខយោងខាងក្រោម។",
+  paymentNotYetFound: "មិនទាន់ឃើញការទូទាត់ទេ។ បើបានបង់រួច សូមរង់ចាំបន្តិច រួចពិនិត្យម្ដងទៀត។",
+  paymentReceived: "បានទទួលប្រាក់ហើយ",
+  manualDeliveryPending: "យើងបានទទួលប្រាក់ហើយ។ សូមរង់ចាំក្រុមការងារបញ្ចូលទំនិញទៅក្នុងគណនីហ្គេមរបស់អ្នក។",
+  liveTestWarning: "សម្រាប់សាកល្បងប៉ុណ្ណោះ។ ការទូទាត់តាម QR នេះនឹងកាត់ប្រាក់ពិត ហើយមិនមានការបញ្ចូលដោយស្វ័យប្រវត្តិទេ។",
+  paymentCreateError: "មិនអាចបង្កើតកូដ QR បានទេ។ សូមសាកល្បងម្ដងទៀតនៅពេលក្រោយ។",
+  paymentCheckError: "មិនអាចផ្ទៀងផ្ទាត់ការទូទាត់បានទេ។ បើបានបង់រួច សូមកុំបង់ម្ដងទៀត។ សូមពិនិត្យការបញ្ជាទិញ ឬទាក់ទងក្រុមការងារ។",
+  paymentReview: "ក្រុមការងារត្រូវពិនិត្យចំនួនប្រាក់ដែលបានទទួល។ សូមកុំបង់ម្ដងទៀត ហើយផ្ញើលេខបញ្ជាទិញទៅក្រុមការងារ។",
+  checkPayment: "ពិនិត្យការទូទាត់",
+  tooManyRequests: "មានសំណើច្រើនពេក។ សូមរង់ចាំបន្តិច រួចសាកល្បងម្ដងទៀត។",
+  lookupUnavailable: "មិនអាចពិនិត្យលេខសម្គាល់អ្នកលេងបានទេ។ សូមសាកល្បងម្ដងទៀតនៅពេលក្រោយ។",
+  playerNotFound: "រកមិនឃើញគណនីនេះទេ។ សូមពិនិត្យព័ត៌មានគណនី រួចសាកល្បងម្ដងទៀត។",
+  mlbbPlayerNotFound: "រកមិនឃើញគណនីដែលមាន User ID និង Zone ID នេះទេ។ សូមពិនិត្យលេខទាំងពីរ រួចសាកល្បងម្ដងទៀត។",
+  liveExpiredDesc: "បើបានបង់រួច សូមកុំបង់ម្ដងទៀត។ សូមចូលទៅ «តាមដានការបញ្ជាទិញ» ដើម្បីពិនិត្យការទូទាត់។",
   waitingForPaymentLive: "កំពុងរង់ចាំការផ្ទៀងផ្ទាត់ពីធនាគារ — វិក្កយបត្រនឹងបង្ហាញដោយស្វ័យប្រវត្តិពេលទូទាត់ជោគជ័យ។",
 };

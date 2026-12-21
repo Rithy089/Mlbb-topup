@@ -199,12 +199,12 @@ export const SERVER_PROMO_CODES = {};
  * Resolves the authoritative USD price & promo discount strictly on the server.
  */
 export function resolveAuthoritativePrice({ gameSlug, packageId, promoCode }) {
-  const game = SERVER_CATALOG_PRICING[String(gameSlug || "").trim()];
+  const game = Object.hasOwn(SERVER_CATALOG_PRICING, gameSlug) && SERVER_CATALOG_PRICING[gameSlug];
   if (!game) {
     return { ok: false, error: `Unknown game: ${gameSlug}` };
   }
 
-  const pkg = game.packages[String(packageId || "").trim()];
+  const pkg = Object.hasOwn(game.packages, packageId) && game.packages[packageId];
   if (!pkg) {
     return { ok: false, error: `Unknown package '${packageId}' for game '${gameSlug}'` };
   }

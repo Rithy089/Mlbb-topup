@@ -1,6 +1,6 @@
 import QRCode from "qrcode";
 import { formatKhr, formatUsd, STORE_CONFIG } from "../config/store";
-import { PAYMENT_METHODS } from "../data/games";
+import { paymentMethodNames } from "../data/games";
 import type { KhqrPaymentSession, TopupOrder } from "../types/topup";
 
 function triggerDownload(dataUrl: string, filename: string): void {
@@ -207,7 +207,7 @@ export function downloadOrderReceiptPng(order: TopupOrder): void {
   ctx.stroke();
   ctx.fillStyle = statusColor;
   ctx.font = "800 18px 'Plus Jakarta Sans', system-ui, sans-serif";
-  ctx.fillText(order.status.toUpperCase(), width / 2, 171);
+  ctx.fillText(order.paymentConfirmed && order.status === "processing" ? "PAID · PROCESSING" : order.status.toUpperCase(), width / 2, 171);
 
   // Amount highlight
   ctx.fillStyle = "#FFFFFF";
@@ -224,8 +224,7 @@ export function downloadOrderReceiptPng(order: TopupOrder): void {
   ctx.lineTo(width - 92, 332);
   ctx.stroke();
 
-  const pmName =
-    PAYMENT_METHODS.find((m) => m.id === order.paymentMethod)?.name ?? "Bakong KHQR";
+  const pmName = paymentMethodNames[order.paymentMethod];
 
   const rows: [string, string][] = [
     ["Order ID", order.orderId],

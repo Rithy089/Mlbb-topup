@@ -20,14 +20,16 @@ import { getGameBySlug, PAYMENT_METHODS } from "../data/games";
 import { useI18n } from "../i18n/useI18n";
 import { GameArtwork, PackageIcon, PaymentMethodLogo } from "../components/GameArtwork";
 import { PriceDisplay } from "../components/PriceDisplay";
+import { CheckoutTerms } from "../components/CheckoutTerms";
 import { HowToFindIdModal } from "../components/HowToFindIdModal";
 import { KhqrPaymentModal } from "../components/KhqrPaymentModal";
 import {
+  demoAccountMode,
   formatAccountDisplay,
   validateAccountInputs,
   verifyGameAccount,
 } from "../services/gameVerificationService";
-import { createKhqrPaymentSession } from "../services/paymentService";
+import { CheckoutRateLimitError, createKhqrPaymentSession } from "../services/paymentService";
 import { saveOrder, updateOrderStatus } from "../services/orderService";
 import {
   DEMO_ACCOUNT_PRESETS,
@@ -35,13 +37,11 @@ import {
   saveRecentAccount,
   type SavedAccountEntry,
 } from "../services/savedAccountService";
-import { usdToKhr } from "../config/store";
 import type {
   AccountInputValues,
   GameCatalogItem,
   KhqrPaymentSession,
   PackageTag,
-  PaymentMethodId,
   PlayerVerificationResult,
   TopupOrder,
   TopupPackage,
@@ -84,7 +84,7 @@ function GameTopupContent({
   const { t, pick } = useI18n();
 
   const defaultServer =
-    game.fields.find((f) => f.key === "server")?.defaultValue ?? "Asia";
+    game.fields.find((f) => f.key === "server")?.defaultValue ?? "";
 
   const [accountValues, setAccountValues] = useState<AccountInputValues>({
     userId: "",
@@ -96,6 +96,8 @@ function GameTopupContent({
   );
   const [verification, setVerification] = useState<PlayerVerificationResult | null>(null);
   const [verifying, setVerifying] = useState(false);
+  const [creating, setCreating] = useState(false);
+  const [termsAccepted, setTermsAccepted] = useState(false);
 
   const visiblePackages = useMemo(
     () => game.packages.filter((p) => !p.hidden),
@@ -116,7 +118,8 @@ function GameTopupContent({
   const [selectedPackage, setSelectedPackage] = useState<TopupPackage | null>(
     standardPackages[0] ?? visiblePackages[0] ?? null
   );
-  const [paymentMethod, setPaymentMethod] = useState<PaymentMethodId>("khqr");
+  const [bakong] = PAYMENT_METHODS;
+  const paymentMethod = bakong.id;
 
   const [helpOpen, setHelpOpen] = useState(false);
   const [khqrOpen, setKhqrOpen] = useState(false);
@@ -143,13 +146,23 @@ function GameTopupContent({
   }, [selectedPackage]);
 
   const accountDisplay = formatAccountDisplay(game.slug, accountValues);
-  const selectedPaymentMeta = PAYMENT_METHODS.find((m) => m.id === paymentMethod);
+  const checkoutDisabled = !termsAccepted || verifying || creating;
+  const terms = (
+    <CheckoutTerms accepted={termsAccepted} disabled={creating} onChange={setTermsAccepted} />
+  );
+
+  const selectPackage = (pkg: TopupPackage) => {
+    if (selectedPackage?.id !== pkg.id) setTermsAccepted(false);
+    setSelectedPackage(pkg);
+    setFormError(null);
+  };
 
   const handleFieldChange = (key: keyof AccountInputValues, raw: string) => {
     const fieldDef = game.fields.find((f) => f.key === key);
     const cleaned = fieldDef?.type === "numeric" ? raw.replace(/[^\d]/g, "") : raw;
 
     setAccountValues((prev) => ({ ...prev, [key]: cleaned }));
+    setTermsAccepted(false);
     setVerification(null);
     setFormError(null);
   };
@@ -157,6 +170,7 @@ function GameTopupContent({
   const handleFillDemoId = () => {
     const preset = DEMO_ACCOUNT_PRESETS[game.slug];
     setAccountValues({ ...preset });
+    setTermsAccepted(false);
     setVerification(null);
     setFormError(null);
     onNotify(t("toastDemoFilled"), "info");
@@ -164,15 +178,14 @@ function GameTopupContent({
 
   const handleSelectSavedAccount = (entry: SavedAccountEntry) => {
     setAccountValues({ ...entry.values });
-    setVerification(
-      entry.nickname
-        ? { valid: true, verified: true, nickname: entry.nickname }
-        : null
-    );
+    setTermsAccepted(false);
+    // Older saved entries may contain a demo nickname. Recheck before checkout.
+    setVerification(null);
     setFormError(null);
   };
 
   const handleVerifyAccount = async () => {
+    if (verifying || creating) return;
     setFormError(null);
     const quickCheck = validateAccountInputs(game.slug, accountValues);
     if (!quickCheck.valid) {
@@ -183,6 +196,7 @@ function GameTopupContent({
       return;
     }
 
+    setVerification(null);
     setVerifying(true);
     try {
       const result = await verifyGameAccount(game.slug, accountValues);
@@ -191,8 +205,8 @@ function GameTopupContent({
         const display = formatAccountDisplay(game.slug, accountValues);
         setSavedAccounts(saveRecentAccount(game.slug, accountValues, display, result.nickname));
         onNotify(`${t("toastVerified")}: ${result.nickname}`, "success");
-      } else if (result.customError) {
-        onNotify(result.customError, "error");
+      } else if (result.errorKey) {
+        onNotify(t(result.errorKey), "error");
       }
     } finally {
       setVerifying(false);
@@ -200,6 +214,21 @@ function GameTopupContent({
   };
 
   const startKhqrSession = async () => {
+    if (checkoutDisabled) return;
+    setCreating(true);
+    try {
+      await openCheckout();
+    } catch (err) {
+      const message = t(err instanceof CheckoutRateLimitError ? "tooManyRequests" : "paymentCreateError");
+      setFormError(message);
+      onNotify(message, "error");
+    } finally {
+      setVerifying(false);
+      setCreating(false);
+    }
+  };
+
+  const openCheckout = async () => {
     if (!selectedPackage) {
       setFormError(t("errSelectPackage"));
       onNotify(t("errSelectPackage"), "error");
@@ -225,6 +254,13 @@ function GameTopupContent({
       const verified = await verifyGameAccount(game.slug, accountValues);
       setVerification(verified);
       setVerifying(false);
+      if (!verified.verified || !verified.nickname) {
+        const message = t(verified.errorKey ?? "lookupUnavailable");
+        setFormError(message);
+        onNotify(message, "error");
+        document.getElementById("step-account")?.scrollIntoView({ behavior: "smooth", block: "center" });
+        return;
+      }
       resolvedNickname = verified.nickname;
     }
 
@@ -233,6 +269,7 @@ function GameTopupContent({
 
     const finalAmountUsd = pricing.finalUsd;
     const session = await createKhqrPaymentSession({
+      termsAccepted,
       gameSlug: game.slug,
       gameName: game.name,
       packageId: selectedPackage.id,
@@ -241,6 +278,7 @@ function GameTopupContent({
       accountDisplay: display,
       playerIdRaw: accountValues.userId.trim(),
       zoneId: accountValues.zoneId.trim(),
+      server: accountValues.server,
       verifiedNickname: resolvedNickname,
       promoCode: pricing.activeCode,
       discountUsd: pricing.discountUsd,
@@ -262,10 +300,13 @@ function GameTopupContent({
       paymentMethod,
       promoCode: pricing.activeCode,
       discountUsd: pricing.discountUsd,
-      amountUsd: finalAmountUsd,
-      amountKhr: usdToKhr(finalAmountUsd),
+      amountUsd: session.amountUsd,
+      amountKhr: session.amountKhr,
       status: "processing",
       createdAt: new Date().toISOString(),
+      ...session.order,
+      allowDemoSimulate: session.allowDemoSimulate,
+      paymentToken: session.paymentToken,
     };
     saveOrder(pendingOrder);
 
@@ -307,7 +348,7 @@ function GameTopupContent({
   };
 
   return (
-    <main className="mx-auto max-w-6xl px-3.5 sm:px-6 pt-4 pb-28 lg:pb-12">
+    <main className="mx-auto max-w-6xl px-3.5 sm:px-6 pt-4 pb-40 lg:pb-12">
       {/* Back Breadcrumb */}
       <div className="mb-4 flex items-center justify-between">
         <Link
@@ -353,7 +394,7 @@ function GameTopupContent({
           {[
             { num: 1, label: t("step1Title"), done: Boolean(verification?.verified) },
             { num: 2, label: t("step2Title"), done: Boolean(selectedPackage) },
-            { num: 3, label: t("step3Title"), done: Boolean(paymentMethod) },
+            { num: 3, label: t("step3Title"), done: termsAccepted },
             { num: 4, label: t("buyNow"), done: khqrOpen },
           ].map((st) => (
             <div
@@ -386,7 +427,14 @@ function GameTopupContent({
       <div className="mt-6 grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
         <div className="lg:col-span-8 space-y-6">
           {/* ================= STEP 1: ACCOUNT INFO ================= */}
-          <section id="step-account" className="glass-card rounded-2xl sm:rounded-3xl p-4 sm:p-6">
+          <form
+            id="step-account"
+            className="glass-card rounded-2xl sm:rounded-3xl p-4 sm:p-6"
+            onSubmit={(event) => {
+              event.preventDefault();
+              void handleVerifyAccount();
+            }}
+          >
             <div className="flex flex-wrap items-start justify-between gap-2.5">
               <div className="flex items-center gap-3">
                 <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-cyan-400 to-blue-500 font-display text-sm font-black text-slate-950">
@@ -401,14 +449,17 @@ function GameTopupContent({
               </div>
 
               <div className="flex flex-wrap items-center gap-1.5">
-                <button
-                  type="button"
-                  onClick={handleFillDemoId}
-                  className="inline-flex items-center gap-1.5 rounded-xl border border-amber-400/35 bg-amber-400/10 px-3 py-1.5 text-xs font-bold text-amber-200 transition hover:bg-amber-400/20"
-                >
-                  <Wand2 className="h-3.5 w-3.5 shrink-0" />
-                  <span>{t("fillDemoId")}</span>
-                </button>
+                {demoAccountMode() && (
+                  <button
+                    type="button"
+                    onClick={handleFillDemoId}
+                    disabled={verifying || creating}
+                    className="inline-flex items-center gap-1.5 rounded-xl border border-amber-400/35 bg-amber-400/10 px-3 py-1.5 text-xs font-bold text-amber-200 transition hover:bg-amber-400/20"
+                  >
+                    <Wand2 className="h-3.5 w-3.5 shrink-0" />
+                    <span>{t("fillDemoId")}</span>
+                  </button>
+                )}
                 <button
                   type="button"
                   onClick={() => setHelpOpen(true)}
@@ -432,12 +483,10 @@ function GameTopupContent({
                     key={entry.display}
                     type="button"
                     onClick={() => handleSelectSavedAccount(entry)}
+                    disabled={verifying || creating}
                     className="inline-flex items-center gap-1.5 rounded-lg border border-white/10 bg-[#0D1424] px-2.5 py-1 text-[11px] font-semibold text-slate-200 transition hover:border-cyan-400/50 hover:text-cyan-200"
                   >
                     <span className="font-mono">{entry.display}</span>
-                    {entry.nickname && (
-                      <span className="text-emerald-300">({entry.nickname})</span>
-                    )}
                   </button>
                 ))}
               </div>
@@ -467,6 +516,7 @@ function GameTopupContent({
                     {field.type === "select" ? (
                       <select
                         id={`field-${field.key}`}
+                        disabled={verifying || creating}
                         value={accountValues[field.key]}
                         onChange={(e) => handleFieldChange(field.key, e.target.value)}
                         className="w-full rounded-xl border border-white/15 bg-[#0B1120] px-3.5 py-3 text-sm font-semibold text-white outline-none transition focus:border-cyan-400 focus:ring-2 focus:ring-cyan-400/20"
@@ -486,6 +536,7 @@ function GameTopupContent({
                         )}
                         <input
                           id={`field-${field.key}`}
+                          readOnly={verifying || creating}
                           type="text"
                           inputMode={field.type === "numeric" ? "numeric" : "text"}
                           value={accountValues[field.key]}
@@ -510,9 +561,8 @@ function GameTopupContent({
             {/* Verify Button & Status Feedback */}
             <div className="mt-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <button
-                type="button"
-                onClick={handleVerifyAccount}
-                disabled={verifying}
+                type="submit"
+                disabled={verifying || creating}
                 className="inline-flex items-center justify-center gap-2 rounded-xl border border-cyan-400/45 bg-cyan-400/15 px-4 py-2.5 text-xs sm:text-sm font-bold text-cyan-200 transition hover:bg-cyan-400/25 disabled:opacity-60"
               >
                 {verifying ? (
@@ -529,27 +579,24 @@ function GameTopupContent({
               </button>
 
               {verification?.verified && verification.nickname ? (
-                <div className="inline-flex items-center gap-2 rounded-xl border border-emerald-400/40 bg-emerald-500/15 px-3.5 py-2 text-xs sm:text-sm font-bold text-emerald-300 animate-fade-in">
+                <div role="status" className="inline-flex min-w-0 items-center gap-2 rounded-xl border border-emerald-400/40 bg-emerald-500/15 px-3.5 py-2 text-xs sm:text-sm font-bold text-emerald-300 animate-fade-in">
                   <CheckCircle2 className="h-4 w-4 shrink-0" />
                   <span>
                     {t("verifiedLabel")}:{" "}
-                    <strong className="text-white">{verification.nickname}</strong>
+                    <strong className="break-words text-white">{verification.nickname}</strong>
                     {verification.region ? ` (${verification.region})` : ""}
                   </span>
                 </div>
-              ) : verification?.errorKey || verification?.customError ? (
-                <div className="inline-flex items-center gap-2 rounded-xl border border-rose-400/40 bg-rose-500/15 px-3.5 py-2 text-xs font-semibold text-rose-200 animate-fade-in">
+              ) : verification?.errorKey ? (
+                <div role="alert" className="inline-flex items-center gap-2 rounded-xl border border-rose-400/40 bg-rose-500/15 px-3.5 py-2 text-xs font-semibold text-rose-200 animate-fade-in">
                   <AlertCircle className="h-4 w-4 shrink-0" />
-                  <span>
-                    {verification.customError ??
-                      (verification.errorKey ? t(verification.errorKey) : "")}
-                  </span>
+                  <span>{t(verification.errorKey)}</span>
                 </div>
               ) : (
                 <p className="text-xs text-slate-400">{t("verifyHint")}</p>
               )}
             </div>
-          </section>
+          </form>
 
           {/* ================= STEP 2: SELECT PACKAGE ================= */}
           <section className="glass-card rounded-2xl sm:rounded-3xl p-4 sm:p-6">
@@ -605,10 +652,8 @@ function GameTopupContent({
                       <button
                         key={pkg.id}
                         type="button"
-                        onClick={() => {
-                          setSelectedPackage(pkg);
-                          setFormError(null);
-                        }}
+                        disabled={creating}
+                        onClick={() => selectPackage(pkg)}
                         className={`group relative flex flex-col justify-between rounded-2xl border p-3.5 text-left transition-all duration-200 ${
                           isSelected
                             ? "border-amber-300 bg-gradient-to-b from-amber-400/[0.22] via-cyan-400/[0.12] to-[#081A2A] shadow-[0_0_24px_-4px_rgba(251,191,36,0.5)] -translate-y-0.5"
@@ -714,10 +759,8 @@ function GameTopupContent({
                   <button
                     key={pkg.id}
                     type="button"
-                    onClick={() => {
-                      setSelectedPackage(pkg);
-                      setFormError(null);
-                    }}
+                    disabled={creating}
+                    onClick={() => selectPackage(pkg)}
                     className={`group relative flex flex-col justify-between rounded-2xl border p-3.5 text-left transition-all duration-200 ${
                       isSelected
                         ? "border-cyan-300 bg-gradient-to-b from-cyan-400/[0.22] to-sky-500/[0.08] kh-glow-cyan -translate-y-0.5"
@@ -786,7 +829,7 @@ function GameTopupContent({
             </div>
           </section>
 
-          {/* ================= STEP 3: PAYMENT METHOD + PROMO CODE ================= */}
+          {/* ================= STEP 3: BAKONG KHQR ================= */}
           <section className="glass-card rounded-2xl sm:rounded-3xl p-4 sm:p-6">
             <div className="flex items-center gap-3">
               <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-cyan-400 to-blue-500 font-display text-sm font-black text-slate-950">
@@ -800,59 +843,26 @@ function GameTopupContent({
               </div>
             </div>
 
-            <div className="mt-4 space-y-2.5">
-              {PAYMENT_METHODS.map((pm) => {
-                const isSelected = paymentMethod === pm.id;
-                return (
-                  <button
-                    key={pm.id}
-                    type="button"
-                    onClick={() => setPaymentMethod(pm.id)}
-                    className={`flex w-full items-center justify-between gap-3 rounded-2xl border p-3.5 sm:p-4 text-left transition ${
-                      isSelected
-                        ? "border-cyan-400 bg-cyan-400/[0.1] shadow-[0_0_24px_-8px_rgba(34,211,238,0.4)]"
-                        : "border-white/10 bg-[#0E1525] hover:border-white/25 hover:bg-[#131B2E]"
-                    }`}
-                  >
-                    <div className="flex items-center gap-3.5 min-w-0">
-                      <span
-                        className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full border-2 transition ${
-                          isSelected ? "border-cyan-400 bg-cyan-400" : "border-slate-500"
-                        }`}
-                      >
-                        {isSelected && <span className="h-2 w-2 rounded-full bg-slate-950" />}
-                      </span>
-
-                      <PaymentMethodLogo methodId={pm.id} size="md" />
-
-                      <div className="min-w-0">
-                        <div className="flex flex-wrap items-center gap-1.5">
-                          <span className="text-sm sm:text-base font-extrabold text-white">
-                            {pm.name}
-                          </span>
-                          {pm.recommended && (
-                            <span className="km-badge rounded-full bg-[#E1232E] px-2 py-0.5 text-[10px] font-bold text-white">
-                              {t("recommendedBadge")}
-                            </span>
-                          )}
-                          <span className="km-badge rounded-full border border-emerald-400/35 bg-emerald-500/15 px-2 py-0.5 text-[10px] font-bold text-emerald-300">
-                            {pick(pm.feeLabelEn, pm.feeLabelKm)}
-                          </span>
-                        </div>
-                        <p className="mt-0.5 text-[11px] sm:text-xs text-slate-400">
-                          {pick(pm.descEn, pm.descKm)}
-                        </p>
-                      </div>
-                    </div>
-
-                    {selectedPackage && (
-                      <div className="hidden sm:block shrink-0">
-                        <PriceDisplay usd={pricing.finalUsd} size="sm" align="right" />
-                      </div>
-                    )}
-                  </button>
-                );
-              })}
+            <div className="mt-4 flex items-center justify-between gap-3 rounded-2xl border border-cyan-400 bg-cyan-400/10 p-3.5 shadow-[0_0_24px_-8px_rgba(34,211,238,0.4)] sm:p-4">
+              <PaymentMethodLogo methodId={paymentMethod} size="md" />
+              <div className="min-w-0 flex-1">
+                <div className="flex flex-wrap items-center gap-1.5">
+                  <span className="text-sm font-extrabold text-white sm:text-base">
+                    {bakong.name}
+                  </span>
+                  <span className="km-badge rounded-full border border-emerald-400/35 bg-emerald-500/15 px-2 py-0.5 text-[10px] font-bold text-emerald-300">
+                    {pick(bakong.feeLabelEn, bakong.feeLabelKm)}
+                  </span>
+                </div>
+                <p className="mt-1 text-xs text-slate-300">
+                  {pick(bakong.descEn, bakong.descKm)}
+                </p>
+              </div>
+              {selectedPackage && (
+                <div className="hidden shrink-0 sm:block">
+                  <PriceDisplay usd={pricing.finalUsd} size="sm" align="right" />
+                </div>
+              )}
             </div>
           </section>
         </div>
@@ -900,7 +910,7 @@ function GameTopupContent({
 
               <div className="flex items-center justify-between gap-2">
                 <span className="text-slate-400">{t("receiptPayment")}</span>
-                <span className="font-bold text-white">{selectedPaymentMeta?.name}</span>
+                <span className="font-bold text-white">{bakong.name}</span>
               </div>
 
               <div className="flex items-center justify-between gap-2">
@@ -925,13 +935,14 @@ function GameTopupContent({
               </div>
             )}
 
+            {terms}
             <button
               type="button"
               onClick={startKhqrSession}
-              disabled={verifying}
+              disabled={checkoutDisabled}
               className="flex w-full items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-cyan-400 via-sky-400 to-blue-500 py-3.5 text-sm font-extrabold text-slate-950 shadow-lg shadow-cyan-500/25 transition hover:brightness-110 active:scale-[0.99] disabled:opacity-60"
             >
-              {verifying ? (
+              {verifying || creating ? (
                 <Loader2 className="h-5 w-5 animate-spin" />
               ) : (
                 <QrCode className="h-5 w-5" />
@@ -948,7 +959,8 @@ function GameTopupContent({
       </div>
 
       {/* ================= STEP 4: MOBILE STICKY BOTTOM CHECKOUT BAR ================= */}
-      <div className="fixed inset-x-0 bottom-0 z-30 border-t border-cyan-300/20 bg-[#05141F]/95 px-4 py-3 backdrop-blur-xl lg:hidden">
+      <div className="fixed inset-x-0 bottom-0 z-30 border-t border-cyan-300/20 bg-[#05141F]/95 px-4 pt-1 pb-[max(0.75rem,env(safe-area-inset-bottom))] backdrop-blur-xl lg:hidden">
+        <div className="mx-auto mb-1 max-w-2xl">{terms}</div>
         <div className="mx-auto flex max-w-2xl items-center justify-between gap-3">
           <div className="min-w-0">
             <p className="truncate text-[11px] font-semibold text-slate-400">
@@ -967,10 +979,10 @@ function GameTopupContent({
           <button
             type="button"
             onClick={startKhqrSession}
-            disabled={verifying}
+            disabled={checkoutDisabled}
             className="inline-flex shrink-0 items-center gap-2 rounded-2xl bg-gradient-to-r from-cyan-400 to-blue-500 px-5 py-3 text-sm font-extrabold text-slate-950 shadow-lg shadow-cyan-500/25 transition active:scale-95 disabled:opacity-60"
           >
-            {verifying ? (
+            {verifying || creating ? (
               <Loader2 className="h-4 w-4 animate-spin" />
             ) : (
               <QrCode className="h-4 w-4" />
@@ -989,13 +1001,16 @@ function GameTopupContent({
           open={khqrOpen}
           session={khqrSession}
           game={game}
-          selectedPackage={selectedPackage}
-          accountDisplay={accountDisplay}
+          selectedPackage={visiblePackages.find(pkg => pkg.id === khqrSession.order?.packageId) ?? selectedPackage}
+          accountDisplay={khqrSession.order?.accountDisplay ?? accountDisplay}
           playerIdRaw={accountValues.userId.trim()}
           verifiedNickname={verification?.nickname}
           promoCode={pricing.activeCode}
           discountUsd={pricing.discountUsd}
-          onClose={() => setKhqrOpen(false)}
+          onClose={() => {
+            setKhqrOpen(false);
+            setTermsAccepted(false);
+          }}
           onRegenerate={startKhqrSession}
           onPaymentCompleted={(order) => saveOrder(order)}
           onOrderExpired={(orderId) => updateOrderStatus(orderId, "expired")}
