@@ -62,6 +62,7 @@ interface GameArtworkProps {
   slug: GameSlug;
   className?: string;
   showStoreBadge?: boolean;
+  region?: { code: string; name: string };
 }
 
 /**
@@ -73,10 +74,18 @@ export function GameArtwork({
   slug,
   className = "w-full h-full",
   showStoreBadge = false,
+  region,
 }: GameArtworkProps) {
   const [imgFailed, setImgFailed] = useState(false);
 
-  const cornerBadge = showStoreBadge ? (
+  const cornerBadge = region ? (
+    <img
+      src={`/images/games/${region.code}.webp`}
+      alt={region.name}
+      title={region.name}
+      className="absolute left-[6%] top-[6%] z-10 w-[22%] min-w-5 max-w-11 rounded-[3px] shadow-md ring-1 ring-white/40"
+    />
+  ) : showStoreBadge ? (
     <div className="pointer-events-none absolute right-2 bottom-2 z-10 inline-flex items-center gap-1 rounded-full border border-cyan-300/55 bg-[#051826]/90 pl-0.5 pr-2 py-0.5 backdrop-blur-md shadow-lg shadow-cyan-500/20">
       <BrandMascotLogo size="xs" />
       <span className="font-display text-[9px] font-black tracking-wider text-cyan-100">

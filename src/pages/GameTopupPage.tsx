@@ -369,7 +369,12 @@ function GameTopupContent({
         />
         <div className="relative z-10 flex items-center gap-4 sm:gap-5">
           <div className="h-20 w-20 sm:h-24 sm:w-24 shrink-0 overflow-hidden rounded-2xl border border-amber-300/35 shadow-xl">
-            <GameArtwork slug={game.slug} showStoreBadge className="h-20 w-20 sm:h-24 sm:w-24" />
+            <GameArtwork
+              slug={game.slug}
+              region={game.region && { code: game.region.code, name: pick(game.region.nameEn, game.region.nameKm) }}
+              showStoreBadge
+              className="h-full w-full"
+            />
           </div>
           <div className="min-w-0 flex-1">
             <div className="flex flex-wrap items-center gap-2">

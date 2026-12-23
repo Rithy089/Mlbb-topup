@@ -124,6 +124,7 @@ describe("Cambodia Games Catalog, Pricing & Cover Assets", () => {
       "vercel.json",
       "public/images/brand/logo-miku-khmer.webp",
       "public/images/games/mlbb.webp",
+      "public/images/games/kh.webp",
       "public/images/games/free-fire.webp",
       "public/images/games/pubg-mobile.webp",
       "public/images/games/honor-of-kings.webp",

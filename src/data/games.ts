@@ -22,6 +22,7 @@ export const paymentMethodNames: Record<PaymentMethodId, string> = {
 export const GAMES_CATALOG: GameCatalogItem[] = [
   {
     slug: "mlbb",
+    region: { code: "kh", nameEn: "Cambodia", nameKm: "កម្ពុជា" },
     name: "Mobile Legends: Bang Bang",
     shortName: "MLBB",
     publisher: "Moonton",

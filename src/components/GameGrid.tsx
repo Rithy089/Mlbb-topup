@@ -106,21 +106,22 @@ export function GameGrid({ searchQuery, onClearSearch }: GameGridProps) {
                 <div className="relative aspect-square w-full overflow-hidden bg-[#0B0F19]">
                   <GameArtwork
                     slug={game.slug}
+                    region={game.region && { code: game.region.code, name: pick(game.region.nameEn, game.region.nameKm) }}
                     showStoreBadge
                     className="h-full w-full transition-transform duration-500 group-hover:scale-105"
                   />
 
                   {/* Featured / Delivery Pill */}
-                  <div className="absolute left-2.5 top-2.5 flex flex-wrap gap-1.5">
+                  <div className={`absolute top-2.5 flex flex-wrap gap-1.5 ${game.region ? "right-2.5" : "left-2.5"}`}>
                     {game.featured && (
-                      <span className="km-badge inline-flex items-center gap-1 rounded-full bg-amber-400 px-2.5 py-0.5 text-[10px] font-extrabold text-slate-950 shadow">
+                      <span title={t("featuredBadge")} className="km-badge inline-flex items-center gap-1 rounded-full bg-amber-400 p-1.5 sm:px-2.5 sm:py-0.5 text-[10px] font-extrabold text-slate-950 shadow">
                         <Sparkles className="h-3 w-3 shrink-0" />
-                        {t("featuredBadge")}
+                        <span className="sr-only sm:not-sr-only">{t("featuredBadge")}</span>
                       </span>
                     )}
                   </div>
 
-                  <div className="absolute inset-x-0 bottom-0 h-14 bg-gradient-to-t from-[#0C253B] via-[#0C253B]/60 to-transparent" />
+                  <div className={`absolute inset-x-0 bottom-0 bg-gradient-to-t from-[#0C253B] via-[#0C253B]/60 to-transparent ${game.region ? "h-[15%]" : "h-14"}`} />
                 </div>
 
                 {/* Details */}

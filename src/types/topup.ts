@@ -59,6 +59,7 @@ export interface TopupPackage {
 
 export interface GameCatalogItem {
   slug: GameSlug;
+  region?: { code: string; nameEn: string; nameKm: string };
   name: string;
   shortName: string;
   publisher: string;
