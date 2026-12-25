@@ -1,5 +1,5 @@
 export const weeklyPromo = {
-  code: "WEEKLY160",
+  code: "bobby160",
   gameSlug: "mlbb",
   passCounts: new Map([
     ["mlbb-weekly-pass", 1],
@@ -17,7 +17,7 @@ export function weeklyPricing(rawCode, subtotalUsd, gameSlug, packageId) {
   const subtotalCents = Math.round(subtotalUsd * 100);
   const promoCents = weeklyPassCount(gameSlug, packageId) * weeklyPromo.priceCents;
   const valid = typeof rawCode === "string" &&
-    rawCode.trim().toUpperCase() === weeklyPromo.code &&
+    rawCode.trim().toLowerCase() === weeklyPromo.code &&
     promoCents > 0 && subtotalCents > promoCents;
 
   return {

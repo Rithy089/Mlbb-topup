@@ -386,18 +386,18 @@ describe("Account validation and verification", () => {
 
 describe("Promo code discounts", () => {
   it("charges $1.60 per MLBB weekly pass and never increases a lower price", () => {
-    expect(applyPromoCode(" weekly160 ", 1.67, "mlbb", "mlbb-weekly-pass"))
-      .toMatchObject({ valid: true, finalUsd: 1.60, discountUsd: 0.07, activeCode: "WEEKLY160" });
-    expect(applyPromoCode("WEEKLY160", 3.33, "mlbb", "mlbb-weekly-x2"))
+    expect(applyPromoCode(" Bobby160 ", 1.67, "mlbb", "mlbb-weekly-pass"))
+      .toMatchObject({ valid: true, finalUsd: 1.60, discountUsd: 0.07, activeCode: "bobby160" });
+    expect(applyPromoCode("bobby160", 3.33, "mlbb", "mlbb-weekly-x2"))
       .toMatchObject({ valid: true, finalUsd: 3.20, discountUsd: 0.13 });
-    expect(applyPromoCode("WEEKLY160", 4.99, "mlbb", "mlbb-weekly-x3"))
+    expect(applyPromoCode("bobby160", 4.99, "mlbb", "mlbb-weekly-x3"))
       .toMatchObject({ valid: true, finalUsd: 4.80, discountUsd: 0.19 });
-    expect(applyPromoCode("WEEKLY160", 1.55, "mlbb", "mlbb-weekly-pass").finalUsd).toBe(1.55);
-    expect(applyPromoCode("WEEKLY160", 1.80, "mcgg", "mcgg-weekly").valid).toBe(false);
+    expect(applyPromoCode("bobby160", 1.55, "mlbb", "mlbb-weekly-pass").finalUsd).toBe(1.55);
+    expect(applyPromoCode("bobby160", 1.80, "mcgg", "mcgg-weekly").valid).toBe(false);
   });
 
   it("keeps old codes disabled", () => {
-    for (const code of ["MIKU5", "WELCOME", "MLBB10"]) {
+    for (const code of ["WEEKLY160", "MIKU5", "WELCOME", "MLBB10"]) {
       const res = applyPromoCode(code, 10, "mlbb", "mlbb-weekly-pass");
       expect(res.valid).toBe(false);
       expect(res.discountUsd).toBe(0);
