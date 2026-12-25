@@ -101,6 +101,7 @@ export const km: TranslationDictionary = {
 
   // Validation Errors
   errRequired: "សូមបំពេញលេខ ID គណនីហ្គេមរបស់អ្នកជាមុនសិន។",
+  errMcggUserId: "លេខ User ID របស់ Magic Chess ត្រូវមានពី ៥ ដល់ ១២ ខ្ទង់។",
   errMlbbUserId: "User ID ត្រូវមានលេខពី ៦ ដល់ ១២ ខ្ទង់ (ឧ. 123456789)។",
   errMlbbZoneId: "Zone ID ត្រូវមានលេខ ៤ ឬ ៥ ខ្ទង់ក្នុងវង់ក្រចក (ឧ. 2514)។",
   errNumericId: "លេខ ID ត្រូវតែជាលេខសុទ្ធពី ៦ ដល់ ១៥ ខ្ទង់។",

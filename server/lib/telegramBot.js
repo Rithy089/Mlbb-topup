@@ -1,3 +1,4 @@
+import { mcggId } from "../../shared/playerFormats.js";
 import { loadLocalEnv } from "./env.js";
 
 export async function telegramRequest(method, body, timeout = 5000) {
@@ -39,11 +40,12 @@ function html(value) {
 function gameAccount(order) {
   const display = String(order.accountDisplay || order.playerIdRaw || "").trim();
   // Older orders and Supabase rows can have the zone only in accountDisplay.
-  const pair = /^(\d{6,12})\s*\((\d{4,5})\)$/.exec(display);
+  const pair = /^(\d{5,12})\s*\((\d{4,5})\)$/.exec(display);
   if (order.gameSlug === "mlbb" || order.gameSlug === "mcgg" || (!order.gameSlug && pair)) {
     const player = String(order.playerIdRaw || pair?.[1] || display).trim();
     const zone = String(order.zoneId || pair?.[2] || "").trim();
-    if (/^\d{6,12}$/.test(player) && /^\d{4,5}$/.test(zone)) {
+    const playerFormat = order.gameSlug === "mcgg" ? mcggId : /^\d{6,12}$/;
+    if (playerFormat.test(player) && /^\d{4,5}$/.test(zone)) {
       return { display: `${player} (${zone})`, copy: `${player} ${zone}` };
     }
   }

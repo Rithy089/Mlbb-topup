@@ -1,4 +1,4 @@
-import { genshinServer, hokId, validRiotId } from "../../shared/playerFormats.js";
+import { genshinServer, hokId, mcggId, validRiotId } from "../../shared/playerFormats.js";
 import type {
   AccountInputValues,
   GameSlug,
@@ -27,8 +27,10 @@ function hashSeed(input: string): number {
 export function numericAccountInput(game: GameSlug, field: string, raw: string) {
   const text = raw.normalize("NFKC").replace(/[០-៩]/g, digit => String(digit.charCodeAt(0) - 0x17e0));
   if (field === "userId" && (game === "mlbb" || game === "mcgg")) {
-    const pair = /^\s*(\d{6,12})\s*\(\s*(\d{4,5})\s*\)\s*$/.exec(text);
-    if (pair) return { userId: pair[1], zoneId: pair[2] };
+    const pair = /^\s*(\d{5,12})\s*\(\s*(\d{4,5})\s*\)\s*$/.exec(text);
+    if (pair && (game === "mcgg" || pair[1].length >= 6)) {
+      return { userId: pair[1], zoneId: pair[2] };
+    }
   }
   return { [field]: text.replace(/\D/g, "") };
 }
@@ -47,8 +49,8 @@ export function validateAccountInputs(
   switch (gameSlug) {
     case "mcgg":
     case "mlbb": {
-      if (!/^\d{6,12}$/.test(userId)) {
-        return { valid: false, verified: false, errorKey: "errMlbbUserId" };
+      if (gameSlug === "mcgg" ? !mcggId.test(userId) : !/^\d{6,12}$/.test(userId)) {
+        return { valid: false, verified: false, errorKey: gameSlug === "mcgg" ? "errMcggUserId" : "errMlbbUserId" };
       }
       if (!/^\d{4,5}$/.test(zoneId)) {
         return { valid: false, verified: false, errorKey: "errMlbbZoneId" };

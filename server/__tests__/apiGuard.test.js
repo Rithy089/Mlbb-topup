@@ -152,7 +152,7 @@ describe("Storefront API protection", () => {
     });
 
     it.each([
-      ["mcgg", "12345678", "12345", "magic_chess_gogo"],
+      ["mcgg", "30794", "1001", "magic_chess_gogo"],
       ["honor-of-kings", "1234567890123456789", "", "hok"],
       ["valorant", "Miku KH#123", "", "valorant_kh"],
       ["free-fire", "2481903712", "", "freefire_sgmy"],

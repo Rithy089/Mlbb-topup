@@ -80,6 +80,10 @@ describe("Cambodia Games Catalog, Pricing & Cover Assets", () => {
     for (const pkg of game.packages) {
       expect(fs.existsSync(path.join("public", pkg.image!))).toBe(true);
     }
+    const shortId = { userId: "30794", zoneId: "1001", server: "" };
+    expect(validateAccountInputs("mcgg", shortId).valid).toBe(true);
+    expect(validateAccountInputs("mlbb", shortId).valid).toBe(false);
+    expect(numericAccountInput("mcgg", "userId", "30794 (1001)")).toEqual({ userId: "30794", zoneId: "1001" });
     const account = { userId: "12345678", zoneId: "12345", server: "" };
     expect(formatAccountDisplay("mcgg", account)).toBe("12345678 (12345)");
     expect(validateAccountInputs("mcgg", { ...account, zoneId: "" }).valid).toBe(false);

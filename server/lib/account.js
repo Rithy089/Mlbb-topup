@@ -1,7 +1,7 @@
-import { genshinServer, hokId, validRiotId } from "../../shared/playerFormats.js";
+import { genshinServer, hokId, mcggId, validRiotId } from "../../shared/playerFormats.js";
 
 const playerFormats = new Map([
-  ["mcgg", /^\d{6,12}$/],
+  ["mcgg", mcggId],
   ["mlbb", /^\d{6,12}$/],
   ["free-fire", /^\d{6,15}$/],
   ["pubg-mobile", /^\d{6,15}$/],

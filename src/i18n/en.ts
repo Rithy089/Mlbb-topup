@@ -99,6 +99,7 @@ export const en = {
 
   // Validation Errors
   errRequired: "Please fill in your required account ID.",
+  errMcggUserId: "Magic Chess User ID must contain 5–12 digits.",
   errMlbbUserId: "User ID must be 6–12 numeric digits (e.g. 123456789).",
   errMlbbZoneId: "Zone ID must be 4–5 digits inside parentheses (e.g. 2514).",
   errNumericId: "ID must contain 6–15 numeric digits only.",

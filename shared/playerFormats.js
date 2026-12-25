@@ -1,3 +1,4 @@
+export const mcggId = /^\d{5,12}$/;
 export const hokId = /^\d{6,20}$/;
 const riotId = /^[^\s#](?:[^\s#]| )*[^\s#]#[A-Za-z0-9]{2,6}$/u;
 

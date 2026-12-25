@@ -110,6 +110,7 @@ export interface PlayerVerificationResult {
     | "playerNotFound"
     | "mlbbPlayerNotFound"
     | "errRequired"
+    | "errMcggUserId"
     | "errMlbbUserId"
     | "errMlbbZoneId"
     | "errNumericId"
