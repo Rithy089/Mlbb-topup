@@ -96,6 +96,26 @@ describe("Real Backend Modules (Bakong KHQR & Player Lookup)", () => {
     expect(typeof caps.supplierMode).toBe("string");
   });
 
+  it("offers the current Robux amounts in order and rejects retired packages", () => {
+    const roblox = GAMES_CATALOG.find((game) => game.slug === "roblox");
+    const amounts = [
+      80, 100, 200, 300, 400, 500, 600, 700, 800, 900,
+      1000, 2000, 3000, 4000,
+    ];
+    expect(roblox.packages.map((pkg) => pkg.id)).toEqual(amounts.map((n) => `rbx-${n}`));
+    for (const pkg of roblox.packages) {
+      expect(resolveAuthoritativePrice({ gameSlug: "roblox", packageId: pkg.id })).toMatchObject({
+        ok: true,
+        packageNameEn: pkg.nameEn,
+        packageNameKm: pkg.nameKm,
+        finalUsd: pkg.priceUsd,
+      });
+    }
+    for (const packageId of ["rbx-1500", "rbx-1700", "rbx-2500", "rbx-3500", "rbx-4500", "rbx-10000"]) {
+      expect(resolveAuthoritativePrice({ gameSlug: "roblox", packageId }).ok).toBe(false);
+    }
+  });
+
   it("keeps Roblox on its dedicated provider", async () => {
     vi.stubGlobal("fetch", vi.fn(async () => Response.json({
       data: [{ name: "Roblox", displayName: "Roblox", id: 1 }],

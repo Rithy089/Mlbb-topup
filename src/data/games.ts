@@ -1,4 +1,4 @@
-import type { GameCatalogItem, PaymentMethodId } from "../types/topup";
+import type { GameCatalogItem, PaymentMethodId, TopupPackage } from "../types/topup";
 
 export const PAYMENT_METHODS = [
   {
@@ -998,8 +998,8 @@ export const GAMES_CATALOG: GameCatalogItem[] = [
     genreKm: "ហ្គេម Sandbox កម្សាន្ត",
     currencyNameEn: "Robux",
     currencyNameKm: "កាក់ Robux",
-    deliveryBadgeEn: "Fast Gift / Pin",
-    deliveryBadgeKm: "បញ្ចូលរហ័ស & សុវត្ថិភាព",
+    deliveryBadgeEn: "Roblox Username",
+    deliveryBadgeKm: "ឈ្មោះអ្នកប្រើ Roblox",
     accentFrom: "#10B981",
     accentTo: "#047857",
     glowColor: "rgba(16, 185, 129, 0.35)",
@@ -1027,62 +1027,31 @@ export const GAMES_CATALOG: GameCatalogItem[] = [
     ],
     exampleIdDisplay: "DaraGamerKH",
     packages: [
-      {
-        id: "rbx-400",
-        nameEn: "400 Robux",
-        nameKm: "400 Robux",
-        bonusEn: "Roblox Top-Up",
-        bonusKm: "បញ្ចូល Roblox",
-        priceUsd: 4.99,
+      [80, 0.79],
+      [100, 0.89],
+      [200, 1.79],
+      [300, 2.49],
+      [400, 3.49],
+      [500, 4.49],
+      [600, 5.49],
+      [700, 6.49],
+      [800, 7.49],
+      [900, 7.99],
+      [1000, 8.99],
+      [2000, 16.99],
+      [3000, 24.99],
+      [4000, 34.99],
+    ].map(([amount, priceUsd]): TopupPackage => {
+      const name = `${amount.toLocaleString("en-US")} Robux`;
+      return {
+        id: `rbx-${amount}`,
+        nameEn: name,
+        nameKm: name,
+        priceUsd,
         category: "currency",
-        tag: "instant",
         iconType: "robux",
-      },
-      {
-        id: "rbx-800",
-        nameEn: "800 Robux",
-        nameKm: "800 Robux",
-        bonusEn: "Most Popular Pack",
-        bonusKm: "កញ្ចប់លក់ដាច់បំផុត",
-        priceUsd: 9.95,
-        category: "currency",
-        tag: "bestSeller",
-        iconType: "robux",
-      },
-      {
-        id: "rbx-1700",
-        nameEn: "1,700 Robux",
-        nameKm: "1,700 Robux",
-        bonusEn: "+100 Bonus Robux",
-        bonusKm: "ថែម +100 Robux",
-        priceUsd: 19.8,
-        category: "currency",
-        tag: "hot",
-        iconType: "robux",
-      },
-      {
-        id: "rbx-4500",
-        nameEn: "4,500 Robux",
-        nameKm: "4,500 Robux",
-        bonusEn: "+500 Bonus Robux",
-        bonusKm: "ថែម +500 Robux",
-        priceUsd: 48.5,
-        category: "currency",
-        tag: "instant",
-        iconType: "robux",
-      },
-      {
-        id: "rbx-10000",
-        nameEn: "10,000 Robux",
-        nameKm: "10,000 Robux",
-        bonusEn: "Best Value Mega Pack",
-        bonusKm: "កញ្ចប់ធំចំណេញច្រើនបំផុត",
-        priceUsd: 96.0,
-        category: "currency",
-        tag: "doubleBonus",
-        iconType: "robux",
-      },
-    ],
+      };
+    }),
   },
 ];
 
