@@ -71,6 +71,22 @@ describe("Cambodia Games Catalog, Pricing & Cover Assets", () => {
     ]);
   });
 
+  it("keeps Free Fire Monthly at $8.50 and matches the other nine MoonMLBB offers", () => {
+    const packs = getGameBySlug("free-fire")!.packages;
+    expect(Object.fromEntries(packs.map(p => [p.id, p.priceUsd]))).toEqual({
+      "ff-weekly-lite": 0.35,
+      "ff-weekly": 1.59,
+      "ff-monthly": 8.50,
+      "ff-25": 0.26,
+      "ff-100": 0.95,
+      "ff-310": 2.85,
+      "ff-520": 4.69,
+      "ff-1060": 9.20,
+      "ff-2180": 18.29,
+      "ff-5600": 45.99,
+    });
+  });
+
   it("prices Genshin by delivered total without adding another crystal bonus", () => {
     const packs = getGameBySlug("genshin-impact")!.packages;
     expect(packs).toHaveLength(23);

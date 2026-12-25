@@ -1,3 +1,4 @@
+import { freeFireDiamonds } from "../../shared/freeFire.js";
 import { genesisCrystals, welkinPriceUsd } from "../../shared/genshin.js";
 /**
  * Authoritative Server-Side Catalog Pricing & Promo Engine
@@ -93,22 +94,18 @@ export const SERVER_CATALOG_PRICING = {
   "free-fire": {
     name: "Free Fire",
     packages: {
+      "ff-weekly-lite": { nameEn: "Weekly Lite Pass", nameKm: "?????? Weekly Lite", priceUsd: 0.35 },
       "ff-weekly": {
         nameEn: "Weekly Membership",
         nameKm: "កញ្ចប់ Weekly Membership",
-        priceUsd: 1.75,
+        priceUsd: 1.59,
       },
       "ff-monthly": {
         nameEn: "Monthly Membership",
         nameKm: "កញ្ចប់ Monthly Membership",
-        priceUsd: 8.5,
+        priceUsd: 8.50,
       },
-      "ff-100": { nameEn: "100 Diamonds", nameKm: "100 ពេជ្រ", priceUsd: 0.99 },
-      "ff-310": { nameEn: "310 Diamonds", nameKm: "310 ពេជ្រ", priceUsd: 2.95 },
-      "ff-520": { nameEn: "520 Diamonds", nameKm: "520 ពេជ្រ", priceUsd: 4.85 },
-      "ff-1060": { nameEn: "1,060 Diamonds", nameKm: "1,060 ពេជ្រ", priceUsd: 9.6 },
-      "ff-2180": { nameEn: "2,180 Diamonds", nameKm: "2,180 ពេជ្រ", priceUsd: 19.2 },
-      "ff-5600": { nameEn: "5,600 Diamonds", nameKm: "5,600 ពេជ្រ", priceUsd: 47.5 },
+      ...Object.fromEntries(freeFireDiamonds.map(({ id, ...pack }) => [id, pack])),
     },
   },
   "pubg-mobile": {
