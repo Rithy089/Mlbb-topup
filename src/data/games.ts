@@ -1,3 +1,4 @@
+import { christmasPrice } from "../../shared/christmas.js";
 import { isTopupOpen } from "../../shared/topupAvailability.js";
 import { freeFireDiamonds } from "../../shared/freeFire.js";
 import { genesisCrystals, welkinPriceUsd } from "../../shared/genshin.js";
@@ -1137,6 +1138,12 @@ export const GAMES_CATALOG: GameCatalogItem[] = [
     }),
   },
 ];
+
+for (const game of GAMES_CATALOG) {
+  for (const pkg of game.packages) {
+    Object.assign(pkg, christmasPrice(game.slug, pkg.id, pkg.priceUsd));
+  }
+}
 
 export const AVAILABLE_GAMES = GAMES_CATALOG.filter(game => isTopupOpen(game.slug));
 

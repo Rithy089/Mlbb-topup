@@ -734,6 +734,7 @@ function GameTopupContent({
                         </div>
 
                         <div className="mt-3 pt-2.5 border-t border-amber-300/15">
+                          {pkg.regularUsd && <s className="text-xs text-slate-400">{formatUsd(pkg.regularUsd)}</s>}
                           <PriceDisplay usd={pkg.priceUsd} size="sm" />
                         </div>
                       </button>
@@ -859,6 +860,7 @@ function GameTopupContent({
                     </div>
 
                     <div className="mt-3 pt-2.5 border-t border-white/[0.07]">
+                      {pkg.regularUsd && <s className="text-xs text-slate-400">{formatUsd(pkg.regularUsd)}</s>}
                       <PriceDisplay usd={pkg.priceUsd} size="sm" />
                     </div>
                   </button>
