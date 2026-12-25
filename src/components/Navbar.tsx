@@ -1,10 +1,12 @@
 import { Link, useLocation, useNavigate } from "react-router-dom";
-import { ReceiptText, Search, X, Coins } from "lucide-react";
+import { ReceiptText, Search, X, Coins, Snowflake } from "lucide-react";
 import { STORE_CONFIG } from "../config/store";
 import { useI18n } from "../i18n/useI18n";
 import { BrandMascotLogo } from "./GameArtwork";
 
 interface NavbarProps {
+  christmas: boolean;
+  onToggleChristmas: () => void;
   searchQuery: string;
   onSearchChange: (val: string) => void;
   onOpenTrackOrder: () => void;
@@ -12,6 +14,8 @@ interface NavbarProps {
 }
 
 export function Navbar({
+  christmas,
+  onToggleChristmas,
   searchQuery,
   onSearchChange,
   onOpenTrackOrder,
@@ -44,7 +48,7 @@ export function Navbar({
   return (
     <header className="sticky top-0 z-40 border-b border-cyan-300/15 bg-[#05141F]/88 backdrop-blur-xl">
       <div className="mx-auto max-w-6xl px-3.5 sm:px-6">
-        <div className="flex h-16 items-center justify-between gap-2.5 sm:gap-4">
+        <div className="store-nav flex h-16 items-center justify-between gap-2.5 sm:gap-4">
           {/* Store Logo (Miku Nakano Khmer Style Mascot) */}
           <Link
             to="/"
@@ -82,7 +86,7 @@ export function Navbar({
               <button
                 type="button"
                 onClick={() => onSearchChange("")}
-                aria-label="Clear search"
+                aria-label={t("clearSearch")}
                 className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded-md p-1 text-slate-400 hover:bg-white/10 hover:text-white"
               >
                 <X className="h-3.5 w-3.5" />
@@ -92,20 +96,30 @@ export function Navbar({
 
           {/* Right Controls */}
           <div className="flex items-center gap-1.5 sm:gap-2">
-            {/* Currency Display Toggle */}
+            <button
+              type="button"
+              className="theme-toggle"
+              title={t(christmas ? "hideChristmas" : "showChristmas")}
+              aria-label={t("christmasTheme")}
+              aria-pressed={christmas}
+              onClick={onToggleChristmas}
+            >
+              <Snowflake size={17} />
+            </button>
             <button
               type="button"
               onClick={cycleCurrencyMode}
               title={t("fxRateHint")}
               className="inline-flex items-center gap-1 rounded-xl border border-cyan-300/15 bg-[#0B2438]/85 px-2.5 py-2 text-xs font-semibold text-cyan-200 transition hover:border-cyan-300/50 hover:bg-[#0F2F47]"
             >
-              <Coins className="h-3.5 w-3.5 shrink-0" />
+              <Coins className="hidden sm:block h-3.5 w-3.5 shrink-0" />
               <span>{currencyLabel}</span>
             </button>
 
             {/* Track Order */}
             <button
               type="button"
+              aria-label={t("trackOrder")}
               onClick={onOpenTrackOrder}
               className="inline-flex items-center gap-1.5 rounded-xl border border-cyan-300/15 bg-[#0B2438]/85 px-2.5 sm:px-3.5 py-2 text-xs sm:text-sm font-semibold text-slate-100 transition hover:border-cyan-300/60 hover:bg-cyan-400/15 hover:text-cyan-100"
             >
@@ -160,7 +174,7 @@ export function Navbar({
               <button
                 type="button"
                 onClick={() => onSearchChange("")}
-                aria-label="Clear search"
+                aria-label={t("clearSearch")}
                 className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded-md p-1 text-slate-400 hover:text-white"
               >
                 <X className="h-4 w-4" />

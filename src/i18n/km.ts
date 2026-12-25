@@ -12,6 +12,13 @@ export const km: TranslationDictionary = {
   currencyKhrOnly: "រៀល (៛)",
   fxRateHint: "1 USD = 4,100 ៛",
 
+  christmasTheme: "រចនាប័ទ្មបុណ្យណូអែល",
+  showChristmas: "បើករចនាប័ទ្មបុណ្យណូអែល",
+  hideChristmas: "បិទរចនាប័ទ្មបុណ្យណូអែល",
+  merry: "រីករាយ",
+  christmas: "បុណ្យណូអែល!",
+  christmasWish: "សូមឱ្យអ្នកលេងហ្គេមយ៉ាងសប្បាយជាមួយមិត្តភក្តិ។",
+
   // Hero Slides
   heroSlide1Badge: "ប្រូម៉ូសិនពេញនិយមនៅកម្ពុជា",
   heroSlide1Title: "MLBB Weekly Diamond Pass",

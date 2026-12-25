@@ -11,6 +11,25 @@ import { en } from "./i18n/en";
 import { km } from "./i18n/km";
 
 export default function App() {
+  const [christmas, setChristmas] = useState(() => {
+    const december = new Date().getMonth() === 11;
+    try {
+      const saved = localStorage.getItem("miku.christmas");
+      return saved === null ? december : saved === "on";
+    } catch {
+      return december;
+    }
+  });
+
+  function changeChristmas(enabled: boolean) {
+    setChristmas(enabled);
+    try {
+      localStorage.setItem("miku.christmas", enabled ? "on" : "off");
+    } catch {
+      // Private browsers can still change the theme for this session.
+    }
+  }
+
   const location = useLocation();
   const [searchQuery, setSearchQuery] = useState("");
   const [trackOpen, setTrackOpen] = useState(false);
@@ -47,8 +66,10 @@ export default function App() {
   const isTopupPage = location.pathname.startsWith("/topup/");
 
   return (
-    <div className="flex min-h-screen flex-col bg-[#05141F] text-slate-100">
+    <div data-christmas={christmas} className="store-shell flex min-h-screen flex-col text-slate-100">
       <Navbar
+        christmas={christmas}
+        onToggleChristmas={() => changeChristmas(!christmas)}
         searchQuery={searchQuery}
         onSearchChange={setSearchQuery}
         onOpenTrackOrder={() => handleOpenTrackOrder("")}
@@ -61,6 +82,8 @@ export default function App() {
             path="/"
             element={
               <StorefrontPage
+                christmas={christmas}
+                onCloseChristmas={() => changeChristmas(false)}
                 searchQuery={searchQuery}
                 onClearSearch={() => setSearchQuery("")}
               />

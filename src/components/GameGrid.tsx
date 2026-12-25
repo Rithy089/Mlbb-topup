@@ -42,8 +42,8 @@ export function GameGrid({ searchQuery, onClearSearch }: GameGridProps) {
   }, [activeTab, searchQuery]);
 
   return (
-    <section id="popular-games" className="scroll-mt-24">
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+    <section id="popular-games" className="game-shelf scroll-mt-36 md:scroll-mt-24">
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <h2 className="font-display text-xl sm:text-2xl font-extrabold text-white">
             {t("popularGamesTitle")}
@@ -52,7 +52,7 @@ export function GameGrid({ searchQuery, onClearSearch }: GameGridProps) {
         </div>
 
         {/* Category Filter Pills */}
-        <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-1 sm:pb-0">
+        <div className="game-tabs flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-1 sm:pb-0">
           {tabs.map((tab) => {
             const Icon = tab.icon;
             const active = activeTab === tab.id;
@@ -60,6 +60,7 @@ export function GameGrid({ searchQuery, onClearSearch }: GameGridProps) {
               <button
                 key={tab.id}
                 type="button"
+                aria-pressed={active}
                 onClick={() => setActiveTab(tab.id)}
                 className={`inline-flex shrink-0 items-center gap-1.5 rounded-xl border px-3.5 py-2 text-xs sm:text-sm font-semibold transition ${
                   active
@@ -100,14 +101,13 @@ export function GameGrid({ searchQuery, onClearSearch }: GameGridProps) {
               <Link
                 key={game.slug}
                 to={`/topup/${game.slug}`}
-                className="group relative flex flex-col overflow-hidden rounded-2xl border border-cyan-300/15 bg-gradient-to-b from-[#0C253B] to-[#071929] transition-all duration-300 hover:-translate-y-1.5 hover:border-cyan-300/75 hover:shadow-[0_18px_42px_-10px_rgba(34,211,238,0.45)]"
+                className="game-tile group relative flex flex-col overflow-hidden rounded-2xl border border-cyan-300/15 bg-gradient-to-b from-[#0C253B] to-[#071929] transition-all duration-300 hover:-translate-y-1.5 hover:border-cyan-300/75 hover:shadow-[0_18px_42px_-10px_rgba(34,211,238,0.45)]"
               >
                 {/* Artwork */}
                 <div className="relative aspect-square w-full overflow-hidden bg-[#0B0F19]">
                   <GameArtwork
                     slug={game.slug}
                     region={game.region && { code: game.region.code, name: pick(game.region.nameEn, game.region.nameKm) }}
-                    showStoreBadge
                     className="h-full w-full transition-transform duration-500 group-hover:scale-105"
                   />
 
@@ -130,7 +130,7 @@ export function GameGrid({ searchQuery, onClearSearch }: GameGridProps) {
                     <p className="text-[11px] font-semibold text-cyan-300/90">
                       {pick(game.deliveryBadgeEn, game.deliveryBadgeKm)}
                     </p>
-                    <h3 className="mt-0.5 line-clamp-1 font-display text-sm sm:text-base font-bold text-white group-hover:text-cyan-200 transition">
+                    <h3 className="mt-0.5 line-clamp-2 font-display text-sm sm:text-base font-bold text-white group-hover:text-cyan-200 transition">
                       {game.name}
                     </h3>
                     <p className="mt-0.5 text-[11px] sm:text-xs text-slate-400">
@@ -138,8 +138,8 @@ export function GameGrid({ searchQuery, onClearSearch }: GameGridProps) {
                     </p>
                   </div>
 
-                  <div className="mt-3 flex items-center justify-between border-t border-white/[0.06] pt-2.5">
-                    <span className="text-xs font-bold text-amber-300">
+                  <div className="tile-price mt-3 flex items-center justify-between border-t border-white/[0.06] pt-2.5">
+                    <span className="text-sm font-bold text-amber-300">
                       {formatUsd(minPrice)}+
                     </span>
                     <span className="inline-flex items-center gap-1 rounded-lg bg-cyan-400/15 px-2.5 py-1 text-[11px] sm:text-xs font-bold text-cyan-200 transition group-hover:bg-cyan-400 group-hover:text-slate-950">

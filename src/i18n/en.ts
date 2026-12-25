@@ -10,6 +10,13 @@ export const en = {
   currencyKhrOnly: "KHR (៛)",
   fxRateHint: "1 USD = 4,100 KHR",
 
+  christmasTheme: "Christmas theme",
+  showChristmas: "Turn on Christmas theme",
+  hideChristmas: "Close Christmas theme",
+  merry: "Merry",
+  christmas: "Christmas!",
+  christmasWish: "Wishing you great games and good times with friends.",
+
   // Hero Slides
   heroSlide1Badge: "FEATURED CAMBODIA DEAL",
   heroSlide1Title: "MLBB Weekly Diamond Pass",

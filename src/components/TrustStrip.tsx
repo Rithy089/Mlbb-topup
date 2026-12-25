@@ -32,7 +32,7 @@ export function TrustStrip() {
   ];
 
   return (
-    <section className="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-3.5">
+    <section className="trust-strip grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-3.5">
       {items.map((item) => {
         const Icon = item.icon;
         return (
@@ -47,7 +47,7 @@ export function TrustStrip() {
             </div>
             <div className="min-w-0">
               <p className="truncate text-xs sm:text-sm font-bold text-white">{item.title}</p>
-              <p className="truncate text-[11px] sm:text-xs text-slate-400">{item.desc}</p>
+              <p className="hidden sm:block truncate text-[11px] sm:text-xs text-slate-400">{item.desc}</p>
             </div>
           </div>
         );
