@@ -134,12 +134,28 @@ describe("Real Backend Modules (Bakong KHQR & Player Lookup)", () => {
   });
 
   it("keeps Roblox on its dedicated provider", async () => {
-    vi.stubGlobal("fetch", vi.fn(async () => Response.json({
-      data: [{ name: "Roblox", displayName: "Roblox", id: 1 }],
-    })));
+    const avatarUrl = "https://tr.rbxcdn.com/test.png";
+    const fetchMock = vi.fn()
+      .mockResolvedValueOnce(Response.json({ data: [{ name: "Roblox", displayName: "Roblox", id: 1 }] }))
+      .mockResolvedValueOnce(Response.json({ data: [{ targetId: 1, state: "Completed", imageUrl: avatarUrl }] }));
+    vi.stubGlobal("fetch", fetchMock);
     try {
       const res = await resolvePlayerNickname({ gameSlug: "roblox", userId: "Roblox" });
-      expect(res).toMatchObject({ verified: true, nickname: "Roblox (@Roblox)", source: "roblox-official" });
+      expect(res).toMatchObject({ verified: true, nickname: "Roblox (@Roblox)", source: "roblox-official", avatarUrl });
+      expect(fetchMock.mock.calls[1][0]).toContain("avatar-headshot?userIds=1&");
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+
+  it("still verifies Roblox when the thumbnail service fails", async () => {
+    vi.stubGlobal("fetch", vi.fn()
+      .mockResolvedValueOnce(Response.json({ data: [{ name: "Builder", id: 22 }] }))
+      .mockRejectedValueOnce(new Error("timeout")));
+    try {
+      const res = await resolvePlayerNickname({ gameSlug: "roblox", userId: "Builder" });
+      expect(res).toMatchObject({ verified: true, nickname: "Builder (@Builder)" });
+      expect(res.avatarUrl).toBeUndefined();
     } finally {
       vi.unstubAllGlobals();
     }

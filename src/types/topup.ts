@@ -102,6 +102,7 @@ export interface PlayerVerificationResult {
   valid: boolean;
   verified: boolean;
   nickname?: string;
+  avatarUrl?: string;
   region?: string;
   source?: string;
   errorKey?:

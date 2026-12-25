@@ -149,6 +149,7 @@ export async function verifyGameAccount(
           valid?: boolean;
           verified?: boolean;
           nickname?: string;
+          avatarUrl?: string;
           region?: string;
           source?: string;
           errorKey?: string;
@@ -161,6 +162,7 @@ export async function verifyGameAccount(
             verified: true,
             nickname: data.nickname.trim(),
             region: data.region,
+            avatarUrl: data.avatarUrl,
             source: data.source,
           };
         }

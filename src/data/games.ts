@@ -1072,8 +1072,8 @@ export const GAMES_CATALOG: GameCatalogItem[] = [
   },
   {
     slug: "roblox",
-    name: "Roblox",
-    shortName: "Roblox",
+    name: "Roblox Send",
+    shortName: "Roblox Send",
     publisher: "Roblox Corp",
     platforms: ["mobile", "pc"],
     popular: false,

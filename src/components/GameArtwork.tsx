@@ -57,7 +57,7 @@ const GAME_ALT_NAMES: Record<GameSlug, string> = {
   "honor-of-kings": "Honor of Kings",
   "genshin-impact": "Genshin Impact",
   valorant: "Valorant",
-  roblox: "Roblox",
+  roblox: "Roblox Send",
 };
 
 interface GameArtworkProps {

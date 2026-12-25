@@ -33,7 +33,7 @@ export const en = {
   heroSlide3Badge: "FAST & OFFICIAL 24/7",
   heroSlide3Title: "Track Your Top-Up After Payment",
   heroSlide3Subtitle:
-    "Direct UID top-up for MLBB, PUBG Mobile, Honor of Kings, Genshin Impact, Valorant & Roblox.",
+    "Direct UID top-up for MLBB, PUBG Mobile, Honor of Kings, Genshin Impact, Valorant & Roblox Send.",
   heroSlide3Cta: "Explore All Packages",
 
   // Trust Strip
@@ -56,7 +56,7 @@ export const en = {
   topUpNow: "Top Up",
   featuredBadge: "Top Pick",
   noGamesFoundTitle: "No matching games found",
-  noGamesFoundDesc: "Try searching for MLBB, PUBG, Honor of Kings, Genshin, Valorant, or Roblox.",
+  noGamesFoundDesc: "Try searching for MLBB, PUBG, Honor of Kings, Genshin, Valorant, or Roblox Send.",
   clearSearch: "Clear Search",
   packagesCount: "packages",
 

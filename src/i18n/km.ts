@@ -35,7 +35,7 @@ export const km: TranslationDictionary = {
   heroSlide3Badge: "រហ័ស & ផ្លូវការ ២៤/៧",
   heroSlide3Title: "តាមដានការបញ្ចូលក្រោយពេលទូទាត់",
   heroSlide3Subtitle:
-    "បញ្ចូលតាម UID ផ្ទាល់សម្រាប់ MLBB, PUBG Mobile, Honor of Kings, Genshin Impact, Valorant និង Roblox។",
+    "បញ្ចូលតាម UID ផ្ទាល់សម្រាប់ MLBB, PUBG Mobile, Honor of Kings, Genshin Impact, Valorant និង Roblox Send។",
   heroSlide3Cta: "មើលកញ្ចប់ទាំងអស់",
 
   // Trust Strip
@@ -58,7 +58,7 @@ export const km: TranslationDictionary = {
   topUpNow: "បញ្ចូលឥឡូវ",
   featuredBadge: "លក់ដាច់បំផុត",
   noGamesFoundTitle: "រកមិនឃើញហ្គេមដែលអ្នកស្វែងរកទេ",
-  noGamesFoundDesc: "សូមសាកល្បងស្វែងរក MLBB, PUBG, Honor of Kings, Genshin, Valorant ឬ Roblox។",
+  noGamesFoundDesc: "សូមសាកល្បងស្វែងរក MLBB, PUBG, Honor of Kings, Genshin, Valorant ឬ Roblox Send។",
   clearSearch: "សម្អាតការស្វែងរក",
   packagesCount: "កញ្ចប់",
 

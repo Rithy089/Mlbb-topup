@@ -180,7 +180,7 @@ export const SERVER_CATALOG_PRICING = {
     },
   },
   roblox: {
-    name: "Roblox",
+    name: "Roblox Send",
     packages: {
       "rbx-80": { nameEn: "80 Robux", nameKm: "80 Robux", priceUsd: 0.79 },
       "rbx-100": { nameEn: "100 Robux", nameKm: "100 Robux", priceUsd: 0.89 },

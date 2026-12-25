@@ -42,6 +42,23 @@ async function lookupG2Bulk(gameSlug, userId, zoneId, server, deadline) {
   return null;
 }
 
+async function robloxHeadshot(id) {
+  try {
+    const res = await fetch(
+      `https://thumbnails.roblox.com/v1/users/avatar-headshot?userIds=${id}&size=150x150&format=Png&isCircular=false`,
+      { signal: AbortSignal.timeout(1500) }
+    );
+    if (!res.ok) return;
+    const image = (await res.json()).data?.[0];
+    if (image?.targetId === id && image.state === "Completed" &&
+        typeof image.imageUrl === "string" && image.imageUrl.startsWith("https://tr.rbxcdn.com/")) {
+      return image.imageUrl;
+    }
+  } catch {
+    // A missing thumbnail must never invalidate a verified username.
+  }
+}
+
 /**
  * 1) Official FREE Roblox Users API — zero API key required.
  */
@@ -70,6 +87,7 @@ async function lookupRobloxOfficial(username) {
     found: true,
     nickname: `${user.displayName || user.name} (@${user.name})`,
     region: `ID #${user.id}`,
+    avatarUrl: await robloxHeadshot(user.id),
     source: "roblox-official",
   };
 }
@@ -307,6 +325,7 @@ async function performLookup(gameSlug, cleanId, cleanZone, server) {
       verified: true,
       nickname: liveResult.nickname.trim(),
       region: liveResult.region,
+      ...(liveResult.avatarUrl && { avatarUrl: liveResult.avatarUrl }),
       source: liveResult.source,
     };
   }

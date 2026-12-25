@@ -598,7 +598,18 @@ function GameTopupContent({
               {verification?.verified && verification.nickname ? (
                 <div role="status" className="inline-flex min-w-0 items-center gap-2 rounded-xl border border-emerald-400/40 bg-emerald-500/15 px-3.5 py-2 text-xs sm:text-sm font-bold text-emerald-300 animate-fade-in">
                   <CheckCircle2 className="h-4 w-4 shrink-0" />
-                  <span>
+                  {verification.avatarUrl && (
+                    <img
+                      src={verification.avatarUrl}
+                      alt=""
+                      width={48}
+                      height={48}
+                      referrerPolicy="no-referrer"
+                      className="size-12 shrink-0 rounded-full bg-slate-800 object-cover ring-2 ring-emerald-300/60"
+                      onError={(event) => { event.currentTarget.hidden = true; }}
+                    />
+                  )}
+                  <span className="min-w-0 [overflow-wrap:anywhere]">
                     {t("verifiedLabel")}:{" "}
                     <strong className="break-words text-white">{verification.nickname}</strong>
                     {verification.region ? ` (${verification.region})` : ""}

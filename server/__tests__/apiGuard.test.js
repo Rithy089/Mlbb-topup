@@ -122,7 +122,10 @@ describe("Storefront API protection", () => {
     expect((await call(verify, { ...request(), body: { gameSlug: "unknown", userId: "test" } })).code).toBe(400);
     const req = { ...request(), body: { gameSlug: "roblox", userId: "Demo" } };
     await Promise.all([call(verify, req), call(verify, req)]);
-    expect(fetchMock).toHaveBeenCalledTimes(1);
+    expect(fetchMock.mock.calls.map(([url]) => new URL(url).hostname)).toEqual([
+      "users.roblox.com",
+      "thumbnails.roblox.com",
+    ]);
   });
 
   describe("live player checks without reseller credentials", () => {
