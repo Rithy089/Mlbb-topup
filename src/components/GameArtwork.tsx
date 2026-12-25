@@ -78,6 +78,8 @@ export function GameArtwork({
 }: GameArtworkProps) {
   const [imgFailed, setImgFailed] = useState(false);
 
+  // These app icons have solid corners baked into the image.
+  const cropCorners = slug === "mlbb" || slug === "pubg-mobile" || slug === "free-fire";
   const cornerBadge = region ? (
     <img
       src={`/images/games/${region.code}.webp`}
@@ -122,7 +124,7 @@ export function GameArtwork({
           loading="lazy"
           decoding="async"
           onError={() => setImgFailed(true)}
-          className="h-full w-full object-cover"
+          className={`h-full w-full object-cover ${cropCorners ? "scale-[1.125]" : ""}`}
         />
         {cornerBadge}
       </div>

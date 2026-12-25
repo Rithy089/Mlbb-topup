@@ -72,6 +72,33 @@
   animation: flurry 12s linear infinite;
 }
 @keyframes flurry { to { transform: translateY(160px); } }
+.store-snow {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 15;
+  color: #dcf7ff;
+}
+.store-snow span {
+  position: absolute;
+  top: -24px;
+  animation: snowfall linear infinite;
+}
+.store-snow span:empty {
+  width: 4px;
+  height: 4px;
+  background: currentColor;
+  border-radius: 50%;
+  box-shadow: 0 0 5px #baf6ff;
+}
+.store-snow span:nth-child(even) { --drift: -1; }
+@keyframes snowfall {
+  0% { transform: translateY(0); }
+  30% { transform: translate(calc(27px * var(--drift, 1)), 32vh) rotate(70deg); }
+  70% { transform: translate(calc(-14px * var(--drift, 1)), 75vh) rotate(155deg); }
+  100% { transform: translate(calc(22px * var(--drift, 1)), calc(100vh + 48px)) rotate(240deg); }
+}
 .winter-copy { padding: 30px 0 30px 5%; width: 51%; }
 .winter-kicker {
   display: flex;
@@ -129,7 +156,6 @@ html[lang="km"] .winter-copy h1 { font-size: clamp(32px,4vw,48px); margin: 6px 0
   border-radius: 22px;
 }
 .game-tile > div:first-child { border-radius: 16px; }
-.game-tile > div:first-child > div:first-child { scale: 1.045; }
 .game-tile > div:last-child { padding-inline: 9px; padding-top: 12px; }
 .game-tile:hover { border-color: var(--accent); box-shadow: 0 15px 28px #0004; }
 .game-tile .tile-price > span:first-child { color: var(--accent); }
@@ -152,6 +178,7 @@ html[lang="km"] .winter-copy h1 { font-size: clamp(32px,4vw,48px); margin: 6px 0
   .winter-scene { left: 33%; }
 }
 @media (max-width: 639px) {
+  .store-snow span:nth-child(n+19) { display: none; }
   .store-nav, .store-nav > a { gap: 4px; }
   .store-nav > a > div:first-child { width: 35px; height: 38px; }
   .store-nav > a span { font-size: 13px; }
@@ -184,6 +211,7 @@ html[lang="km"] .winter-copy h1 { font-size: clamp(32px,4vw,48px); margin: 6px 0
   .tile-price svg { display: none; }
 }
 @media (prefers-reduced-motion: reduce) {
+  .store-snow { display: none; }
   .winter-snow { animation: none; }
   html { scroll-behavior: auto; }
   .game-tile, .game-tile * { transition: none; }
