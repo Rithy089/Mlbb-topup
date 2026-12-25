@@ -980,14 +980,14 @@ export const GAMES_CATALOG: GameCatalogItem[] = [
       },
     ],
     howToFindEn: [
-      "Log in to Genshin Impact and check the bottom-right corner of your screen for your 9-digit UID.",
+      "Log in to Genshin Impact and check the bottom-right corner of your screen for your UID.",
       "Or open the Paimon Menu (top-left) and copy the UID displayed below your avatar.",
-      "Select the matching Server (most players in Cambodia use Asia, starting with 8).",
+      "Select the matching Server (most players in Cambodia use Asia, starting with 8 or 18).",
     ],
     howToFindKm: [
-      "ចូលលេង Genshin Impact ហើយមើលជ្រុងខាងក្រោមស្ដាំនៃអេក្រង់ ដើម្បីឃើញលេខ UID ៩ ខ្ទង់។",
+      "ចូលលេង Genshin Impact ហើយមើលជ្រុងខាងក្រោមស្ដាំនៃអេក្រង់ ដើម្បីឃើញលេខ UID។",
       "ឬបើកម៉ឺនុយ Paimon (ខាងលើឆ្វេង) រួចចម្លង UID ក្រោមរូប Avatar។",
-      "ជ្រើសរើស Server ឱ្យត្រូវ (អ្នកលេងនៅកម្ពុជាភាគច្រើនប្រើ Asia ដែលផ្ដើមដោយលេខ 8)។",
+      "ជ្រើសរើស Server ឱ្យត្រូវ (អ្នកលេងនៅកម្ពុជាភាគច្រើនប្រើ Asia ដែលផ្ដើមដោយលេខ 8 ឬ 18)។",
     ],
     exampleIdDisplay: "812345678 (Asia)",
     packages: [

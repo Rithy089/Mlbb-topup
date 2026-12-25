@@ -13,28 +13,31 @@ const g2bulkGames = {
   "pubg-mobile": "pubgm",
   "honor-of-kings": "hok",
   valorant: "valorant_kh",
+  "genshin-impact": "genshin",
 };
 
-async function lookupG2Bulk(gameSlug, userId, zoneId) {
+async function lookupG2Bulk(gameSlug, userId, zoneId, server, deadline) {
   const game = g2bulkGames[gameSlug];
   if (!game) return null;
+  const serverId = gameSlug === "genshin-impact" ? server.replaceAll("/", "_") : zoneId;
   const res = await fetch("https://api.g2bulk.com/v1/games/checkPlayerId", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({
       game,
       user_id: userId,
-      ...(zoneId ? { server_id: zoneId } : {}),
+      ...(serverId ? { server_id: serverId } : {}),
     }),
-    signal: AbortSignal.timeout(9000),
+    signal: AbortSignal.any([deadline, AbortSignal.timeout(9000)]),
   });
   if (res.status === 429) return { errorKey: "tooManyRequests" };
   if (!res.ok && res.status !== 400) return null;
   const data = await res.json();
   // The live endpoint also returns HTTP 400 for a mismatched MLBB zone.
   if (data?.valid === "invalid") return { found: false, source: "g2bulk" };
-  if (res.ok && data?.valid === "valid" && typeof data.name === "string") {
-    return { found: true, nickname: data.name.trim(), source: "g2bulk" };
+  const name = [data?.name, data?.nickname, data?.username].find(value => typeof value === "string" && value.trim());
+  if (res.ok && data?.valid === "valid" && name) {
+    return { found: true, nickname: name.trim(), source: "g2bulk" };
   }
   return null;
 }
@@ -49,9 +52,11 @@ async function lookupRobloxOfficial(username) {
     body: JSON.stringify({ usernames: [username], excludeBannedUsers: false }),
     signal: AbortSignal.timeout(5000),
   });
+  if (res.status === 429) return { errorKey: "tooManyRequests" };
   if (!res.ok) return null;
   const data = await res.json();
-  const user = data?.data?.[0];
+  if (!Array.isArray(data?.data)) return null;
+  const user = data.data[0];
   if (!user) {
     return {
       found: false,
@@ -59,9 +64,11 @@ async function lookupRobloxOfficial(username) {
       error: "Roblox username not found.",
     };
   }
+  if (typeof user.name !== "string" || user.name.toLowerCase() !== username.toLowerCase() ||
+      !Number.isSafeInteger(user.id) || user.id <= 0) return null;
   return {
     found: true,
-    nickname: `${user.displayName} (@${user.name})`,
+    nickname: `${user.displayName || user.name} (@${user.name})`,
     region: `ID #${user.id}`,
     source: "roblox-official",
   };
@@ -82,6 +89,7 @@ async function lookupGenshinEnka(uid, server) {
       error: "Genshin Impact UID not found.",
     };
   }
+  if (res.status === 429) return { errorKey: "tooManyRequests" };
   if (!res.ok) return null;
   const data = await res.json();
   const info = data?.playerInfo;
@@ -101,10 +109,9 @@ const mooGoldProducts = {
   mlbb: "15145",
   "free-fire": "428075",
   "pubg-mobile": "6963",
-  "genshin-impact": "428075",
 };
 
-async function lookupMooGold(gameSlug, userId, zoneId, server) {
+async function lookupMooGold(gameSlug, userId, zoneId, server, deadline) {
   const partnerId = process.env.MOOGOLD_PARTNER_ID;
   const secretKey = process.env.MOOGOLD_SECRET;
   if (!partnerId || !secretKey) return null;
@@ -138,8 +145,9 @@ async function lookupMooGold(gameSlug, userId, zoneId, server) {
       "Content-Type": "application/json",
     },
     body: payload,
-    signal: AbortSignal.timeout(6000),
+    signal: AbortSignal.any([deadline, AbortSignal.timeout(3000)]),
   });
+  if (res.status === 429) return { errorKey: "tooManyRequests" };
   if (!res.ok) return null;
   const data = await res.json().catch(() => null);
   if (data?.status === "true" && data?.username) {
@@ -156,7 +164,7 @@ async function lookupMooGold(gameSlug, userId, zoneId, server) {
 /**
  * 4) Cheapest Managed Multi-Game ID Checker: RapidAPI Game ID Checker (free tier available).
  */
-async function lookupRapidApi(gameSlug, userId, zoneId) {
+async function lookupRapidApi(gameSlug, userId, zoneId, deadline) {
   const apiKey = process.env.RAPIDAPI_KEY;
   if (!apiKey) return null;
 
@@ -184,15 +192,20 @@ async function lookupRapidApi(gameSlug, userId, zoneId) {
       player_id: userId,
       ...(zoneId ? { zone_id: zoneId } : {}),
     }),
-    signal: AbortSignal.timeout(6000),
+    signal: AbortSignal.any([deadline, AbortSignal.timeout(3000)]),
   });
+  if (res.status === 429) return { errorKey: "tooManyRequests" };
   if (!res.ok) return null;
   const data = await res.json().catch(() => null);
+  if (data?.valid === false || data?.valid === "invalid" || data?.found === false) {
+    return { found: false, source: "rapidapi" };
+  }
+  if (data?.success === false || data?.verified === false) return null;
   const nickname = data?.nickname || data?.username || data?.data?.username || data?.name;
-  if (nickname) {
+  if (typeof nickname === "string" && nickname.trim()) {
     return {
       found: true,
-      nickname: String(nickname),
+      nickname,
       region: data?.region || "SEA",
       source: "rapidapi",
     };
@@ -203,7 +216,7 @@ async function lookupRapidApi(gameSlug, userId, zoneId) {
 /**
  * 5) Optional self-hosted open-source checker (e.g., `check-ign` microservice URL).
  */
-async function lookupCustomEndpoint(gameSlug, userId, zoneId, server) {
+async function lookupCustomEndpoint(gameSlug, userId, zoneId, server, deadline) {
   const customUrl = process.env.CUSTOM_ID_CHECKER_URL;
   if (!customUrl) return null;
   const url = new URL(customUrl);
@@ -212,14 +225,19 @@ async function lookupCustomEndpoint(gameSlug, userId, zoneId, server) {
   if (zoneId) url.searchParams.set("zone", zoneId);
   if (server) url.searchParams.set("server", server);
 
-  const res = await fetch(url.toString(), { signal: AbortSignal.timeout(5000) });
+  const res = await fetch(url.toString(), { signal: AbortSignal.any([deadline, AbortSignal.timeout(3000)]) });
+  if (res.status === 429) return { errorKey: "tooManyRequests" };
   if (!res.ok) return null;
   const data = await res.json().catch(() => null);
+  if (data?.valid === false || data?.valid === "invalid" || data?.found === false) {
+    return { found: false, source: "custom" };
+  }
+  if (data?.success === false || data?.verified === false) return null;
   const nickname = data?.nickname || data?.username || data?.name;
-  if (!nickname) return null;
+  if (typeof nickname !== "string" || !nickname.trim()) return null;
   return {
     found: true,
-    nickname: String(nickname),
+    nickname,
     region: data?.region || server || "SEA",
     source: "custom",
   };
@@ -253,35 +271,41 @@ export async function resolvePlayerNickname({ gameSlug, userId, zoneId = "", ser
 }
 
 async function performLookup(gameSlug, cleanId, cleanZone, server) {
-  let liveResult = null;
-  try {
-    if (gameSlug === "roblox") {
-      liveResult = await lookupRobloxOfficial(cleanId);
-    } else if (gameSlug === "genshin-impact") {
-      liveResult = await lookupGenshinEnka(cleanId, server);
-    }
+  // Keep sequential fallback attempts inside the storefront's 12-second timeout.
+  const deadline = AbortSignal.timeout(10500);
+  const providers = [];
+  if (gameSlug === "roblox") {
+    providers.push(() => lookupRobloxOfficial(cleanId));
+  } else if (gameSlug === "genshin-impact") {
+    providers.push(() => lookupGenshinEnka(cleanId, server));
+  }
+  providers.push(
+    () => lookupCustomEndpoint(gameSlug, cleanId, cleanZone, server, deadline),
+    () => lookupMooGold(gameSlug, cleanId, cleanZone, server, deadline),
+    () => lookupRapidApi(gameSlug, cleanId, cleanZone, deadline),
+    () => lookupG2Bulk(gameSlug, cleanId, cleanZone, server, deadline),
+  );
 
-    const hasOverride = process.env.CUSTOM_ID_CHECKER_URL || process.env.RAPIDAPI_KEY ||
-      (mooGoldProducts[gameSlug] && process.env.MOOGOLD_PARTNER_ID && process.env.MOOGOLD_SECRET);
-    if (gameSlug === "mcgg" && !process.env.CUSTOM_ID_CHECKER_URL) {
-      liveResult = await lookupG2Bulk(gameSlug, cleanId, cleanZone);
-    } else if (!liveResult && hasOverride) {
-      liveResult =
-        (await lookupCustomEndpoint(gameSlug, cleanId, cleanZone, server)) ||
-        (await lookupMooGold(gameSlug, cleanId, cleanZone, server)) ||
-        (await lookupRapidApi(gameSlug, cleanId, cleanZone));
-    } else if (!liveResult) {
-      liveResult = await lookupG2Bulk(gameSlug, cleanId, cleanZone);
+  let liveResult;
+  for (const lookup of providers) {
+    if (deadline.aborted) break;
+    try {
+      const result = await lookup();
+      if (result?.found === false || result?.errorKey ||
+          (result?.found && typeof result.nickname === "string" && result.nickname.trim())) {
+        liveResult = result;
+        break;
+      }
+    } catch {
+      // A network or parsing failure applies only to this provider.
     }
-  } catch {
-    liveResult = null;
   }
 
-  if (liveResult?.found && typeof liveResult.nickname === "string" && liveResult.nickname.trim()) {
+  if (liveResult?.found) {
     return {
       valid: true,
       verified: true,
-      nickname: liveResult.nickname,
+      nickname: liveResult.nickname.trim(),
       region: liveResult.region,
       source: liveResult.source,
     };

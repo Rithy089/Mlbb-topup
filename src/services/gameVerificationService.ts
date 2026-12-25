@@ -1,3 +1,4 @@
+import { genshinServer, hokId, validRiotId } from "../../shared/playerFormats.js";
 import type {
   AccountInputValues,
   GameSlug,
@@ -21,6 +22,15 @@ function hashSeed(input: string): number {
     hash = (hash * 31 + input.charCodeAt(i)) >>> 0;
   }
   return hash;
+}
+
+export function numericAccountInput(game: GameSlug, field: string, raw: string) {
+  const text = raw.normalize("NFKC").replace(/[០-៩]/g, digit => String(digit.charCodeAt(0) - 0x17e0));
+  if (field === "userId" && (game === "mlbb" || game === "mcgg")) {
+    const pair = /^\s*(\d{6,12})\s*\(\s*(\d{4,5})\s*\)\s*$/.exec(text);
+    if (pair) return { userId: pair[1], zoneId: pair[2] };
+  }
+  return { [field]: text.replace(/\D/g, "") };
 }
 
 export function validateAccountInputs(
@@ -47,14 +57,18 @@ export function validateAccountInputs(
     }
 
     case "genshin-impact": {
-      if (!/^\d{9}$/.test(userId)) {
+      const server = genshinServer(userId);
+      if (!server) {
         return { valid: false, verified: false, errorKey: "errGenshinUid" };
+      }
+      if (server !== values.server) {
+        return { valid: false, verified: false, errorKey: "errGenshinServer" };
       }
       return { valid: true, verified: false };
     }
 
     case "valorant": {
-      if (!/^[^#\s]{2,16}#[A-Za-z0-9]{2,6}$/.test(userId)) {
+      if (!validRiotId(userId)) {
         return { valid: false, verified: false, errorKey: "errRiotId" };
       }
       return { valid: true, verified: false };
@@ -67,9 +81,13 @@ export function validateAccountInputs(
       return { valid: true, verified: false };
     }
 
+    case "honor-of-kings":
+      return hokId.test(userId)
+        ? { valid: true, verified: false }
+        : { valid: false, verified: false, errorKey: "errHokId" };
+
     case "free-fire":
     case "pubg-mobile":
-    case "honor-of-kings":
     default: {
       if (!/^\d{6,15}$/.test(userId)) {
         return { valid: false, verified: false, errorKey: "errNumericId" };
@@ -109,9 +127,11 @@ export async function verifyGameAccount(
 
   // Attempt live backend lookup first (works in Vite dev with `npm run dev:api` and on Vercel)
   if (!demoAccountMode()) {
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 12000);
     try {
       const res = await fetch("/api/verify-player", {
-        signal: AbortSignal.timeout(12000),
+        signal: controller.signal,
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -153,6 +173,8 @@ export async function verifyGameAccount(
       }
     } catch {
       // A failed live request must not create a simulated verification.
+    } finally {
+      clearTimeout(timeout);
     }
     return { valid: false, verified: false, errorKey: "lookupUnavailable" };
   }

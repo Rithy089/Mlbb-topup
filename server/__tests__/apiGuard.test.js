@@ -151,6 +151,42 @@ describe("Storefront API protection", () => {
       expect(lookup).toHaveBeenCalledTimes(2);
     });
 
+    it.each([
+      ["mcgg", "12345678", "12345", "magic_chess_gogo"],
+      ["honor-of-kings", "1234567890123456789", "", "hok"],
+      ["valorant", "Miku KH#123", "", "valorant_kh"],
+      ["free-fire", "2481903712", "", "freefire_sgmy"],
+      ["pubg-mobile", "5129840123", "", "pubgm"],
+    ])("recovers from an offline override for %s", async (gameSlug, userId, zoneId, game) => {
+      vi.stubEnv("CUSTOM_ID_CHECKER_URL", "https://example.test/lookup");
+      const lookup = vi.fn().mockRejectedValueOnce(new Error("offline"))
+        .mockResolvedValueOnce(Response.json({ valid: "valid", nickname: "Miku" }));
+      vi.stubGlobal("fetch", lookup);
+      const result = await call(verify, { ...request("192.0.2.40"), body: { gameSlug, userId, zoneId } });
+      expect(result.data).toMatchObject({ verified: true, nickname: "Miku", source: "g2bulk" });
+      expect(JSON.parse(lookup.mock.calls[1][1].body)).toEqual({
+        game, user_id: userId, ...(zoneId ? { server_id: zoneId } : {}),
+      });
+    });
+
+    it("checks the Genshin server before using a fallback and respects explicit misses", async () => {
+      const lookup = vi.fn().mockResolvedValueOnce(new Response(null, { status: 503 }))
+        .mockResolvedValueOnce(Response.json({ valid: "valid", name: "Miku" }))
+        .mockResolvedValueOnce(new Response(null, { status: 404 }));
+      vi.stubGlobal("fetch", lookup);
+      const check = (userId, server) => call(verify, {
+        ...request("192.0.2.41"), body: { gameSlug: "genshin-impact", userId, server },
+      });
+      expect((await check("1801234567", "America")).code).toBe(400);
+      expect(lookup).not.toHaveBeenCalled();
+      expect((await check("912345678", "TW/HK/MO")).data.verified).toBe(true);
+      expect(JSON.parse(lookup.mock.calls[1][1].body)).toEqual({
+        game: "genshin", user_id: "912345678", server_id: "TW_HK_MO",
+      });
+      expect((await check("1801234567", "Asia")).data.errorKey).toBe("playerNotFound");
+      expect(lookup).toHaveBeenCalledTimes(3);
+    });
+
     it("never verifies on errors, never caches outages, and allows a retry", async () => {
       vi.stubGlobal("fetch", vi.fn()
         .mockRejectedValueOnce(new Error("timeout"))

@@ -114,6 +114,8 @@ export interface PlayerVerificationResult {
     | "errMlbbZoneId"
     | "errNumericId"
     | "errGenshinUid"
+    | "errGenshinServer"
+    | "errHokId"
     | "errRiotId"
     | "errRobloxUsername";
 }

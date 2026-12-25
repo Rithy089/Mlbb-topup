@@ -10,6 +10,7 @@ import {
   formatAccountDisplay,
   validateAccountInputs,
   verifyGameAccount,
+  numericAccountInput,
 } from "../services/gameVerificationService";
 import { applyPromoCode } from "../services/promoService";
 import {
@@ -269,6 +270,23 @@ describe("Account validation and verification", () => {
     expect(
       validateAccountInputs("roblox", { userId: "a", zoneId: "", server: "" }).errorKey
     ).toBe("errRobloxUsername");
+  });
+
+  it("handles Khmer and full-width pasted account pairs without joining the numbers", () => {
+    for (const game of ["mlbb", "mcgg"] as const) {
+      expect(numericAccountInput(game, "userId", "១២៣៤៥៦៧៨ （２５１４）"))
+        .toEqual({ userId: "12345678", zoneId: "2514" });
+    }
+  });
+
+  it("accepts long IDs and spaced Riot names and rejects mismatched servers", () => {
+    const values = { userId: "1234567890123456789", zoneId: "", server: "" };
+    expect(validateAccountInputs("honor-of-kings", values).valid).toBe(true);
+    expect(validateAccountInputs("valorant", { ...values, userId: "Miku KH#123" }).valid).toBe(true);
+    const asia = { ...values, userId: "1801234567", server: "Asia" };
+    expect(validateAccountInputs("genshin-impact", asia).valid).toBe(true);
+    expect(validateAccountInputs("genshin-impact", { ...asia, server: "Europe" }).errorKey)
+      .toBe("errGenshinServer");
   });
 
   it("validates every built-in Demo ID preset across all 7 games", () => {

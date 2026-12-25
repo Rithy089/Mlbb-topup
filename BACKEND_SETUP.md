@@ -102,12 +102,15 @@ and click **Check ID** or press Enter. Compare the returned nickname with your M
 Checking an ID creates no payment or delivery order.
 
 - The server sends the game code and player ID to [G2Bulk's public checkPlayerId endpoint](https://api.g2bulk.com/openapi.json)
-  for MLBB, Free Fire, PUBG Mobile, Honor of Kings and Valorant. MLBB also sends the Zone ID
+  for MLBB, Magic Chess, Free Fire, PUBG Mobile, Honor of Kings and Valorant. MLBB and Magic Chess send the Zone ID
   as `server_id`. No API key or wallet is required for this lookup. A matching nickname
   does not establish whether a supplier can deliver a particular package.
 - Roblox uses Roblox Users and Genshin Impact uses Enka Network. Optional overrides
   include `CUSTOM_ID_CHECKER_URL`, supported MooGold products with partner credentials,
   and `RAPIDAPI_KEY`. An applicable override takes precedence over G2Bulk.
+  Provider outages fall through to the next supported checker within 10.5 seconds.
+  Genshin uses G2Bulk as a backup after checking the selected server against the UID.
+  Explicit account misses and rate limits stop the lookup.
 - Successful results are cached in memory for five minutes per game and account.
   Invalid accounts, rate limits and service outages return separate errors and can be retried.
   Only a frontend built with `VITE_DEMO_ONLY=true` simulates nicknames.

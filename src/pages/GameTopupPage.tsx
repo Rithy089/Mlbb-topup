@@ -25,6 +25,7 @@ import { HowToFindIdModal } from "../components/HowToFindIdModal";
 import { KhqrPaymentModal } from "../components/KhqrPaymentModal";
 import {
   demoAccountMode,
+  numericAccountInput,
   formatAccountDisplay,
   validateAccountInputs,
   verifyGameAccount,
@@ -159,9 +160,11 @@ function GameTopupContent({
 
   const handleFieldChange = (key: keyof AccountInputValues, raw: string) => {
     const fieldDef = game.fields.find((f) => f.key === key);
-    const cleaned = fieldDef?.type === "numeric" ? raw.replace(/[^\d]/g, "") : raw;
+    const changes = fieldDef?.type === "numeric"
+      ? numericAccountInput(game.slug, key, raw)
+      : { [key]: raw };
 
-    setAccountValues((prev) => ({ ...prev, [key]: cleaned }));
+    setAccountValues((prev) => ({ ...prev, ...changes }));
     setTermsAccepted(false);
     setVerification(null);
     setFormError(null);
