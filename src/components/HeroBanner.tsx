@@ -132,9 +132,6 @@ export function HeroBanner() {
                 <ArrowRight className="h-4 w-4 shrink-0" />
               </button>
 
-              <span className="inline-flex items-center gap-1.5 rounded-xl border border-white/10 bg-black/25 px-3 py-2 text-xs font-semibold text-amber-300">
-                {t("fxRateHint")}
-              </span>
             </div>
           </div>
 
@@ -154,7 +151,6 @@ export function HeroBanner() {
                 />
                 <div className="mt-1 text-center">
                   <span className="block text-xl font-black text-white leading-tight">$1.67</span>
-                  <span className="block text-xs font-bold text-amber-300">6,847 ៛</span>
                 </div>
               </div>
             )}

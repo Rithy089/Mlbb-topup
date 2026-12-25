@@ -1,14 +1,11 @@
 import { createContext, useContext } from "react";
 import type { TranslationKey } from "./en";
-import type { CurrencyDisplayMode, Locale } from "../types/topup";
+import type { Locale } from "../types/topup";
 
 export interface I18nContextValue {
   locale: Locale;
   setLocale: (next: Locale) => void;
   toggleLocale: () => Locale;
-  currencyMode: CurrencyDisplayMode;
-  setCurrencyMode: (mode: CurrencyDisplayMode) => void;
-  cycleCurrencyMode: () => void;
   t: (key: TranslationKey) => string;
   pick: (enText: string, kmText: string) => string;
 }

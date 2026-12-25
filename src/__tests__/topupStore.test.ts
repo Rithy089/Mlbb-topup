@@ -3,7 +3,7 @@ import path from "node:path";
 import QRCode from "qrcode";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { GAMES_CATALOG, getGameBySlug, PAYMENT_METHODS, paymentMethodNames } from "../data/games";
-import { formatKhr, formatUsd, STORE_CONFIG, usdToKhr } from "../config/store";
+import { formatUsd, STORE_CONFIG, usdToKhr } from "../config/store";
 import { en } from "../i18n/en";
 import { km } from "../i18n/km";
 import {
@@ -167,12 +167,18 @@ describe("Cambodia Games Catalog, Pricing & Cover Assets", () => {
     expect(names).toContain("3,688 Diamonds");
   });
 
+  it("keeps storefront prices in USD in both languages", () => {
+    for (const dictionary of [en, km]) {
+      expect(Object.values(dictionary).join(" ")).not.toMatch(/៛|KHR|រៀល/);
+      expect(dictionary.step2Subtitle).toContain("$");
+    }
+  });
+
   it("converts USD to KHR accurately at 1 USD = 4,100 KHR", () => {
     expect(STORE_CONFIG.usdToKhrRate).toBe(4100);
     expect(usdToKhr(1)).toBe(4100);
     expect(usdToKhr(1.65)).toBe(6765);
     expect(formatUsd(1.65)).toBe("$1.65");
-    expect(formatKhr(1.65)).toBe("6,765 ៛");
   });
 
   it("offers only Bakong KHQR at checkout while preserving older receipt labels", () => {

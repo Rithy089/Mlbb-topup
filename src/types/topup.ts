@@ -1,6 +1,5 @@
 export type Locale = "en" | "km";
 
-export type CurrencyDisplayMode = "dual" | "usd" | "khr";
 
 export type GamePlatform = "mobile" | "pc";
 

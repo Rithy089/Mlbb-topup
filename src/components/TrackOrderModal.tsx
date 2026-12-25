@@ -11,7 +11,7 @@ import {
   X,
   XCircle,
 } from "lucide-react";
-import { formatKhr, formatUsd } from "../config/store";
+import { formatUsd } from "../config/store";
 import { paymentMethodNames } from "../data/games";
 import { useI18n } from "../i18n/useI18n";
 import { saveOrder, searchOrders, syncOrdersWithBackend, updateOrderStatus, type TrackedOrder } from "../services/orderService";
@@ -335,9 +335,6 @@ export function TrackOrderModal({
                     <div className="shrink-0 text-right">
                       <p className="text-sm font-extrabold text-cyan-300">
                         {formatUsd(order.amountUsd)}
-                      </p>
-                      <p className="text-[11px] text-slate-400">
-                        {formatKhr(order.amountUsd)}
                       </p>
                     </div>
                   </div>

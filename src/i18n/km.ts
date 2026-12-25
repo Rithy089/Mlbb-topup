@@ -7,10 +7,6 @@ export const km: TranslationDictionary = {
   trackOrder: "តាមដានការបញ្ជាទិញ",
   home: "ទំព័រដើម",
   backToGames: "ហ្គេមទាំងអស់",
-  currencyDual: "USD + រៀល",
-  currencyUsdOnly: "ដុល្លារ ($)",
-  currencyKhrOnly: "រៀល (៛)",
-  fxRateHint: "1 USD = 4,100 ៛",
 
   christmasTheme: "រចនាប័ទ្មបុណ្យណូអែល",
   showChristmas: "បើករចនាប័ទ្មបុណ្យណូអែល",
@@ -23,7 +19,7 @@ export const km: TranslationDictionary = {
   heroSlide1Badge: "ប្រូម៉ូសិនពេញនិយមនៅកម្ពុជា",
   heroSlide1Title: "MLBB Weekly Diamond Pass",
   heroSlide1Subtitle:
-    "ទទួលបាន 220 ពេជ្រ + ពិន្ទុ Starlight ត្រឹមតែ $1.67 (6,847 ៛)។ ទូទាត់តាម Bakong KHQR។",
+    "ទទួលបាន 220 ពេជ្រ + ពិន្ទុ Starlight ត្រឹមតែ $1.67។ ទូទាត់តាម Bakong KHQR។",
   heroSlide1Cta: "បញ្ចូល MLBB ឥឡូវនេះ",
 
   heroSlide2Badge: "បាគង KHQR • ឥតគិតថ្លៃសេវា 0%",
@@ -73,7 +69,7 @@ export const km: TranslationDictionary = {
   step1Title: "បញ្ចូលព័ត៌មានគណនីហ្គេម",
   step1Subtitle: "សូមបញ្ចូលលេខ ID ឱ្យបានត្រឹមត្រូវ។ មិនត្រូវការលេខសម្ងាត់គណនីទេ។",
   step2Title: "ជ្រើសរើសកញ្ចប់បញ្ចូល",
-  step2Subtitle: "តម្លៃបង្ហាញជាដុល្លារ ($) និងរៀល (1 USD = 4,100 ៛)",
+  step2Subtitle: "តម្លៃទាំងអស់គិតជាដុល្លារអាមេរិក ($)។",
   step3Title: "វិធីទូទាត់ប្រាក់",
   step3Subtitle: "យល់ព្រមតាមលក្ខខណ្ឌ រួចចុច «ទិញឥឡូវនេះ» ដើម្បីទទួលបានកូដ QR។",
   step4Title: "សង្ខេបការបញ្ជាទិញ",

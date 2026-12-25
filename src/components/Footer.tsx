@@ -88,8 +88,7 @@ export function Footer() {
 
         <div className="mt-8 border-t border-white/[0.06] pt-5 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
           <p>
-            © {new Date().getFullYear()} {STORE_CONFIG.storeName} {STORE_CONFIG.storeSubtitle}.{" "}
-            {t("fxRateHint")}
+            © {new Date().getFullYear()} {STORE_CONFIG.storeName} {STORE_CONFIG.storeSubtitle}.
           </p>
           <p>{t("footerDisclaimer")}</p>
         </div>

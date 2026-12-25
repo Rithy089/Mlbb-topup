@@ -5,10 +5,6 @@ export const en = {
   trackOrder: "Track Order",
   home: "Home",
   backToGames: "All Games",
-  currencyDual: "USD + KHR",
-  currencyUsdOnly: "USD ($)",
-  currencyKhrOnly: "KHR (៛)",
-  fxRateHint: "1 USD = 4,100 KHR",
 
   christmasTheme: "Christmas theme",
   showChristmas: "Turn on Christmas theme",
@@ -21,7 +17,7 @@ export const en = {
   heroSlide1Badge: "FEATURED CAMBODIA DEAL",
   heroSlide1Title: "MLBB Weekly Diamond Pass",
   heroSlide1Subtitle:
-    "Get 220 Diamonds + Starlight Points at $1.67 (6,847 ៛). Pay with Bakong KHQR.",
+    "Get 220 Diamonds + Starlight Points at $1.67. Pay with Bakong KHQR.",
   heroSlide1Cta: "Top Up MLBB Now",
 
   heroSlide2Badge: "BAKONG KHQR • 0% FEE",
@@ -71,7 +67,7 @@ export const en = {
   step1Title: "Enter Account Info",
   step1Subtitle: "Enter your game ID carefully. No password is ever needed.",
   step2Title: "Select Top-Up Package",
-  step2Subtitle: "Prices shown in USD & KHR (1 USD = 4,100 KHR)",
+  step2Subtitle: "All prices are in US dollars ($).",
   step3Title: "Payment Method",
   step3Subtitle: "Accept the terms, then tap Buy Now to get your QR code.",
   step4Title: "Order Summary",

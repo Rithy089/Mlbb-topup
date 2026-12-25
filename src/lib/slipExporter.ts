@@ -1,5 +1,5 @@
 import QRCode from "qrcode";
-import { formatKhr, formatUsd, STORE_CONFIG } from "../config/store";
+import { formatUsd, STORE_CONFIG } from "../config/store";
 import { paymentMethodNames } from "../data/games";
 import type { KhqrPaymentSession, TopupOrder } from "../types/topup";
 
@@ -92,11 +92,7 @@ export async function downloadKhqrSlipPng(
 
   ctx.fillStyle = "#0F172A";
   ctx.font = "800 48px 'Space Grotesk', system-ui, sans-serif";
-  ctx.fillText(formatUsd(session.amountUsd), cardX + 46, cardY + 248);
-
-  ctx.fillStyle = "#64748B";
-  ctx.font = "600 24px 'Plus Jakarta Sans', system-ui, sans-serif";
-  ctx.fillText(`≈ ${formatKhr(session.amountUsd)}`, cardX + 46, cardY + 286);
+  ctx.fillText(formatUsd(session.amountUsd), cardX + 46, cardY + 262);
 
   // Dashed divider
   ctx.strokeStyle = "#CBD5E1";
@@ -212,10 +208,7 @@ export function downloadOrderReceiptPng(order: TopupOrder): void {
   // Amount highlight
   ctx.fillStyle = "#FFFFFF";
   ctx.font = "800 50px 'Space Grotesk', system-ui, sans-serif";
-  ctx.fillText(formatUsd(order.amountUsd), width / 2, 258);
-  ctx.fillStyle = "#FCD34D";
-  ctx.font = "600 22px 'Plus Jakarta Sans', system-ui, sans-serif";
-  ctx.fillText(formatKhr(order.amountUsd), width / 2, 294);
+  ctx.fillText(formatUsd(order.amountUsd), width / 2, 270);
 
   // Divider
   ctx.strokeStyle = "rgba(255,255,255,0.12)";

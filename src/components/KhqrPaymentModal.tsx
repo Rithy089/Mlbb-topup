@@ -14,7 +14,7 @@ import {
   Sparkles,
   X,
 } from "lucide-react";
-import { formatKhr, formatUsd } from "../config/store";
+import { formatUsd } from "../config/store";
 import { paymentMethodNames } from "../data/games";
 import { PaymentMethodLogo } from "./GameArtwork";
 import { useI18n } from "../i18n/useI18n";
@@ -291,7 +291,7 @@ export function KhqrPaymentModal({
       `✅ ${order.gameName} — ${order.packageNameEn}`,
       `Order ID: ${order.orderId}`,
       `Account: ${order.accountDisplay}${order.verifiedNickname ? ` (${order.verifiedNickname})` : ""}`,
-      `Paid: ${formatUsd(order.amountUsd)} (${formatKhr(order.amountUsd)}) via ${paymentName}`,
+      `Paid: ${formatUsd(order.amountUsd)} via ${paymentName}`,
       `Status: ${order.status.toUpperCase()}`,
     ].join("\n");
     try {
@@ -458,9 +458,6 @@ export function KhqrPaymentModal({
                   <div className="font-extrabold text-cyan-300">
                     {formatUsd(completedOrder.amountUsd)}
                   </div>
-                  <div className="text-[11px] text-slate-400">
-                    {formatKhr(completedOrder.amountUsd)}
-                  </div>
                 </div>
               </div>
 
@@ -545,9 +542,6 @@ export function KhqrPaymentModal({
                   </p>
                   <p className="mt-0.5 font-display text-2xl sm:text-3xl font-black tracking-tight">
                     {formatUsd(session.amountUsd)}
-                  </p>
-                  <p className="text-xs font-semibold text-rose-100">
-                    ≈ {formatKhr(session.amountUsd)}
                   </p>
                 </div>
 

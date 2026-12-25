@@ -24,7 +24,3 @@ export function usdToKhr(usd: number): number {
 export function formatUsd(usd: number): string {
   return `$${usd.toFixed(2)}`;
 }
-
-export function formatKhr(usd: number): string {
-  return `${usdToKhr(usd).toLocaleString("en-US")} ៛`;
-}

@@ -1,5 +1,5 @@
 import { Link, useLocation } from "react-router-dom";
-import { ReceiptText, Search, X, Coins, Snowflake } from "lucide-react";
+import { ReceiptText, Search, X, Snowflake } from "lucide-react";
 import { STORE_CONFIG } from "../config/store";
 import { useI18n } from "../i18n/useI18n";
 import { BrandMascotLogo } from "./GameArtwork";
@@ -21,7 +21,7 @@ export function Navbar({
   onOpenTrackOrder,
   onLanguageSwitched,
 }: NavbarProps) {
-  const { locale, setLocale, currencyMode, cycleCurrencyMode, t } = useI18n();
+  const { locale, setLocale, t } = useI18n();
   const showSearch = useLocation().pathname === "/";
 
   const handleLangClick = (next: "en" | "km") => {
@@ -29,13 +29,6 @@ export function Navbar({
     setLocale(next);
     onLanguageSwitched(next);
   };
-
-  const currencyLabel =
-    currencyMode === "dual"
-      ? "$/៛"
-      : currencyMode === "usd"
-        ? "USD"
-        : "KHR";
 
   return (
     <header className="sticky top-0 z-40 border-b border-cyan-300/15 bg-[#05141F]/88 backdrop-blur-xl">
@@ -98,15 +91,6 @@ export function Navbar({
               onClick={onToggleChristmas}
             >
               <Snowflake size={17} />
-            </button>
-            <button
-              type="button"
-              onClick={cycleCurrencyMode}
-              title={t("fxRateHint")}
-              className="inline-flex items-center gap-1 rounded-xl border border-cyan-300/15 bg-[#0B2438]/85 px-2.5 py-2 text-xs font-semibold text-cyan-200 transition hover:border-cyan-300/50 hover:bg-[#0F2F47]"
-            >
-              <Coins className="hidden sm:block h-3.5 w-3.5 shrink-0" />
-              <span>{currencyLabel}</span>
             </button>
 
             {/* Track Order */}

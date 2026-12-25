@@ -370,7 +370,6 @@ function GameTopupContent({
           <ArrowLeft className="h-4 w-4 shrink-0" />
           <span>{t("backToGames")}</span>
         </Link>
-        <span className="text-xs font-semibold text-amber-300/90">{t("fxRateHint")}</span>
       </div>
 
       {/* Game Header Banner */}
