@@ -378,10 +378,17 @@ describe("Account validation and verification", () => {
   });
 });
 
-describe("Promo Code Discounts (Disabled for Direct Low Pricing)", () => {
-  it("keeps all promo codes disabled so margins stay protected", () => {
+describe("Promo code discounts", () => {
+  it("limits the weekly offer to one MLBB pass and never increases a lower price", () => {
+    expect(applyPromoCode(" weekly160 ", 1.67, "mlbb", "mlbb-weekly-pass"))
+      .toMatchObject({ valid: true, finalUsd: 1.60, discountUsd: 0.07, activeCode: "WEEKLY160" });
+    expect(applyPromoCode("WEEKLY160", 1.55, "mlbb", "mlbb-weekly-pass").finalUsd).toBe(1.55);
+    expect(applyPromoCode("WEEKLY160", 1.80, "mcgg", "mcgg-weekly").valid).toBe(false);
+  });
+
+  it("keeps old codes disabled", () => {
     for (const code of ["MIKU5", "WELCOME", "MLBB10"]) {
-      const res = applyPromoCode(code, 10, "mlbb");
+      const res = applyPromoCode(code, 10, "mlbb", "mlbb-weekly-pass");
       expect(res.valid).toBe(false);
       expect(res.discountUsd).toBe(0);
       expect(res.finalUsd).toBe(10);

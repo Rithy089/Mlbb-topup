@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 import { BakongKHQR } from "bakong-khqr";
 import { createDynamicKhqr } from "../lib/bakongKhqr.js";
-import { resolveAuthoritativePrice, SERVER_CATALOG_PRICING, SERVER_PROMO_CODES } from "../lib/catalogPricing.js";
+import { resolveAuthoritativePrice, SERVER_CATALOG_PRICING } from "../lib/catalogPricing.js";
 import { resolvePlayerNickname } from "../lib/playerLookup.js";
 import { getBackendCapabilities } from "../lib/env.js";
 import { parseAbaAlertText } from "../../api/payments/aba-alert.js";
@@ -10,7 +10,6 @@ import checkKhqrHandler from "../../api/khqr/check.js";
 import ordersHandler from "../../api/orders.js";
 import telegramWebhookHandler from "../../api/telegram/webhook.js";
 import { AVAILABLE_GAMES, GAMES_CATALOG } from "../../src/data/games.ts";
-import { PROMO_CODES } from "../../src/services/promoService.ts";
 
 // These tests exercise the built-in SDK, even on a developer's live checkout.
 vi.stubEnv("PAYMENT_PROVIDER", "bakong");
@@ -218,21 +217,29 @@ describe("Phase 1 Security Hardening & Authoritative Pricing", () => {
       resolveAuthoritativePrice({ gameSlug: "mlbb", packageId: "mlbb-monthly-elite" }).ok
     ).toBe(false);
 
-    expect(Object.keys(SERVER_PROMO_CODES).sort()).toEqual(
-      PROMO_CODES.map((p) => p.code).sort()
-    );
-    for (const promo of PROMO_CODES) {
-      expect(SERVER_PROMO_CODES[promo.code]).toMatchObject({
-        code: promo.code,
-        type: promo.type,
-        value: promo.value,
-        minSpendUsd: promo.minSpendUsd,
-      });
-    }
-
     // Ensure MLBB no longer uses misleading 2x Bonus badges
     const mlbb = GAMES_CATALOG.find((g) => g.slug === "mlbb");
     expect(mlbb?.packages.some((p) => p.tag === "doubleBonus")).toBe(false);
+  });
+
+  it("charges $1.60 for WEEKLY160 on a single MLBB pass only", async () => {
+    const res = createMockRes();
+    await createKhqrHandler({
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: {
+        termsAccepted: true, gameSlug: "mlbb", packageId: "mlbb-weekly-pass",
+        promoCode: " weekly160 ", amountUsd: 0.01, discountUsd: 1.66,
+        accountDisplay: "184920341 (2514)", playerIdRaw: "184920341", zoneId: "2514",
+      },
+    }, res);
+    expect(res.statusCode).toBe(200);
+    expect(res.body.amountUsd).toBe(1.60);
+    expect(res.body.order).toMatchObject({ promoCode: "WEEKLY160", discountUsd: 0.07, amountUsd: 1.60 });
+    for (const packageId of ["mlbb-weekly-x2", "mlbb-weekly-x3", "mlbb-165-weekly", "mlbb-3688"]) {
+      expect(resolveAuthoritativePrice({ gameSlug: "mlbb", packageId, promoCode: "WEEKLY160" }))
+        .toMatchObject({ ok: true, discountUsd: 0, finalUsd: SERVER_CATALOG_PRICING.mlbb.packages[packageId].priceUsd });
+    }
   });
 
   it("ignores client-tampered amountUsd & disabled promo codes on POST /api/khqr/create", async () => {

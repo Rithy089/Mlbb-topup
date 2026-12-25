@@ -1,3 +1,4 @@
+import { weeklyPricing } from "../../shared/weeklyPromo.js";
 import { isTopupOpen } from "../../shared/topupAvailability.js";
 import { freeFireDiamonds } from "../../shared/freeFire.js";
 import { genesisCrystals, welkinPriceUsd } from "../../shared/genshin.js";
@@ -200,9 +201,6 @@ export const SERVER_CATALOG_PRICING = {
   },
 };
 
-// All promo codes disabled — storefront already uses direct low pricing
-export const SERVER_PROMO_CODES = {};
-
 /**
  * Resolves the authoritative USD price & promo discount strictly on the server.
  */
@@ -225,25 +223,9 @@ export function resolveAuthoritativePrice({ gameSlug, packageId, promoCode }) {
   }
 
   const subtotalUsd = Number(pkg.priceUsd.toFixed(2));
-  let discountUsd = 0;
-  let appliedPromoCode;
-
-  const normalizedPromo = String(promoCode || "").trim().toUpperCase();
-  if (normalizedPromo) {
-    const promo = SERVER_PROMO_CODES[normalizedPromo];
-    if (
-      promo &&
-      (!promo.gameSlug || promo.gameSlug === gameSlug) &&
-      subtotalUsd >= promo.minSpendUsd
-    ) {
-      const rawDiscount =
-        promo.type === "percent" ? (subtotalUsd * promo.value) / 100 : promo.value;
-      discountUsd = Number(Math.min(rawDiscount, Math.max(0, subtotalUsd - 0.1)).toFixed(2));
-      appliedPromoCode = promo.code;
-    }
-  }
-
-  const finalUsd = Number(Math.max(0.1, subtotalUsd - discountUsd).toFixed(2));
+  const { discountUsd, finalUsd, activeCode } = weeklyPricing(
+    promoCode, subtotalUsd, gameSlug, packageId
+  );
 
   return {
     ok: true,
@@ -253,6 +235,6 @@ export function resolveAuthoritativePrice({ gameSlug, packageId, promoCode }) {
     subtotalUsd,
     discountUsd,
     finalUsd,
-    promoCode: appliedPromoCode,
+    promoCode: activeCode,
   };
 }

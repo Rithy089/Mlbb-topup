@@ -1,3 +1,5 @@
+import { applyPromoCode, weeklyPromo } from "../services/promoService";
+import { formatUsd } from "../config/store";
 import { useEffect, useMemo, useState } from "react";
 import { Link, Navigate, useParams } from "react-router-dom";
 import {
@@ -136,15 +138,14 @@ function GameTopupContent({
     return standardPackages.filter((p) => p.category === packageFilter);
   }, [standardPackages, packageFilter]);
 
-  const pricing = useMemo(() => {
-    const subtotal = selectedPackage?.priceUsd ?? 0;
-    return {
-      subtotalUsd: subtotal,
-      discountUsd: 0,
-      finalUsd: subtotal,
-      activeCode: undefined as string | undefined,
-    };
-  }, [selectedPackage]);
+  const [promoInput, setPromoInput] = useState("");
+  const [promoSubmitted, setPromoSubmitted] = useState(false);
+  const pricing = applyPromoCode(
+    promoSubmitted ? promoInput : "",
+    selectedPackage?.priceUsd ?? 0,
+    game.slug,
+    selectedPackage?.id ?? ""
+  );
 
   const accountDisplay = formatAccountDisplay(game.slug, accountValues);
   const checkoutDisabled = !termsAccepted || verifying || creating;
@@ -153,7 +154,11 @@ function GameTopupContent({
   );
 
   const selectPackage = (pkg: TopupPackage) => {
-    if (selectedPackage?.id !== pkg.id) setTermsAccepted(false);
+    if (selectedPackage?.id !== pkg.id) {
+      setTermsAccepted(false);
+      setPromoInput("");
+      setPromoSubmitted(false);
+    }
     setSelectedPackage(pkg);
     setFormError(null);
   };
@@ -857,6 +862,58 @@ function GameTopupContent({
                 );
               })}
             </div>
+
+            {game.slug === weeklyPromo.gameSlug && selectedPackage?.id === weeklyPromo.packageId && (
+              <form
+                className="mt-5 rounded-2xl border border-cyan-300/20 bg-cyan-400/5 p-3.5"
+                onSubmit={(event) => {
+                  event.preventDefault();
+                  if (creating) return;
+                  if (pricing.valid) setPromoInput("");
+                  setPromoSubmitted(!pricing.valid);
+                  setTermsAccepted(false);
+                }}
+              >
+                <label htmlFor="weekly-code" className="text-sm font-bold text-white">
+                  {t("promoTitle")}
+                </label>
+                <div className="mt-2 flex gap-2">
+                  <input
+                    id="weekly-code"
+                    className="min-w-0 flex-1 rounded-xl border border-white/15 bg-slate-950/50 px-3 py-2 text-base text-white focus:border-cyan-300"
+                    placeholder={t("promoPlaceholder")}
+                    value={pricing.activeCode ?? promoInput}
+                    disabled={creating}
+                    readOnly={pricing.valid}
+                    maxLength={32}
+                    autoComplete="off"
+                    aria-describedby="weekly-feedback"
+                    aria-invalid={promoSubmitted && !pricing.valid}
+                    onChange={(event) => {
+                      setPromoInput(event.target.value);
+                      setPromoSubmitted(false);
+                    }}
+                  />
+                  <button
+                    type="submit"
+                    disabled={creating || !promoInput.trim()}
+                    className="rounded-xl bg-cyan-300 px-4 py-2 text-sm font-bold text-slate-950 disabled:opacity-50"
+                  >
+                    {t(pricing.valid ? "promoRemove" : "promoApply")}
+                  </button>
+                </div>
+                <div id="weekly-feedback" role="status">
+                  {pricing.valid ? (
+                    <div className="mt-2 flex flex-wrap items-center justify-between gap-2 text-sm font-bold text-emerald-300">
+                      <span>{t("promoDiscountLabel")} −{formatUsd(pricing.discountUsd)}</span>
+                      <span><s className="mr-2 text-slate-400">{formatUsd(selectedPackage.priceUsd)}</s>{formatUsd(pricing.finalUsd)}</span>
+                    </div>
+                  ) : promoSubmitted && pricing.errorKey ? (
+                    <p className="mt-2 text-sm text-rose-300">{t(pricing.errorKey)}</p>
+                  ) : null}
+                </div>
+              </form>
+            )}
           </section>
 
           {/* ================= STEP 3: BAKONG KHQR ================= */}
