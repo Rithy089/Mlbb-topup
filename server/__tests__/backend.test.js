@@ -99,8 +99,8 @@ describe("Real Backend Modules (Bakong KHQR & Player Lookup)", () => {
   it("matches PUBG Mobile checkout prices and rejects the retired generic pass", () => {
     const game = GAMES_CATALOG.find((g) => g.slug === "pubg-mobile");
     expect(game.packages.map((pkg) => pkg.priceUsd)).toEqual([
-      0.98, 4.74, 9.49, 22.99, 46.99, 92.99, 0.98, 5.98, 11.98, 9.49, 55.54, 109.99,
-      5.49, 10.49, 28.49, 0.98, 2.88, 4.69, 3.58, 2.98, 1.04,
+      0.99, 4.75, 9.5, 23, 47, 93, 0.99, 5.99, 11.99, 9.5, 55.55, 110,
+      5.5, 10.5, 28.5, 0.99, 2.89, 4.7, 3.59, 2.99, 1.05,
     ]);
     for (const pkg of game.packages) {
       expect(resolveAuthoritativePrice({ gameSlug: game.slug, packageId: pkg.id })).toMatchObject({
