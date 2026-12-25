@@ -96,6 +96,23 @@ describe("Real Backend Modules (Bakong KHQR & Player Lookup)", () => {
     expect(typeof caps.supplierMode).toBe("string");
   });
 
+  it("matches PUBG Mobile checkout prices and rejects the retired generic pass", () => {
+    const game = GAMES_CATALOG.find((g) => g.slug === "pubg-mobile");
+    expect(game.packages.map((pkg) => pkg.priceUsd)).toEqual([
+      0.98, 4.74, 9.49, 22.99, 46.99, 92.99, 0.98, 5.98, 11.98, 9.49, 55.54, 109.99,
+      5.49, 10.49, 28.49, 0.98, 2.88, 4.69, 3.58, 2.98, 1.04,
+    ]);
+    for (const pkg of game.packages) {
+      expect(resolveAuthoritativePrice({ gameSlug: game.slug, packageId: pkg.id })).toMatchObject({
+        ok: true,
+        packageNameEn: pkg.nameEn,
+        packageNameKm: pkg.nameKm,
+        finalUsd: pkg.priceUsd,
+      });
+    }
+    expect(resolveAuthoritativePrice({ gameSlug: game.slug, packageId: "pubg-rp" }).ok).toBe(false);
+  });
+
   it("offers the current Robux amounts in order and rejects retired packages", () => {
     const roblox = GAMES_CATALOG.find((game) => game.slug === "roblox");
     const amounts = [
