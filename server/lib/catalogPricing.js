@@ -1,3 +1,4 @@
+import { isTopupOpen } from "../../shared/topupAvailability.js";
 import { freeFireDiamonds } from "../../shared/freeFire.js";
 import { genesisCrystals, welkinPriceUsd } from "../../shared/genshin.js";
 /**
@@ -209,6 +210,10 @@ export function resolveAuthoritativePrice({ gameSlug, packageId, promoCode }) {
   const game = Object.hasOwn(SERVER_CATALOG_PRICING, gameSlug) && SERVER_CATALOG_PRICING[gameSlug];
   if (!game) {
     return { ok: false, error: `Unknown game: ${gameSlug}` };
+  }
+
+  if (!isTopupOpen(gameSlug)) {
+    return { ok: false, error: "Top-ups for this game are temporarily unavailable" };
   }
 
   const pkg = Object.hasOwn(game.packages, packageId) && game.packages[packageId];

@@ -1,3 +1,4 @@
+import { isTopupOpen } from "../../shared/topupAvailability.js";
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { ArrowRight, Zap } from "lucide-react";
@@ -13,7 +14,7 @@ interface ActivityEntry {
   agoKm: string;
 }
 
-const LIVE_FEED_ITEMS: ActivityEntry[] = [
+const feedItems: ActivityEntry[] = [
   {
     player: "Rithy_KH",
     gameSlug: "mlbb",
@@ -63,6 +64,8 @@ const LIVE_FEED_ITEMS: ActivityEntry[] = [
     agoKm: "៤នាទី",
   },
 ];
+
+const LIVE_FEED_ITEMS = feedItems.filter(item => isTopupOpen(item.gameSlug));
 
 export function LiveActivityTicker() {
   const { t, pick } = useI18n();

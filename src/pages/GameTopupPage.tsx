@@ -16,7 +16,7 @@ import {
   Wand2,
   Zap,
 } from "lucide-react";
-import { getGameBySlug, PAYMENT_METHODS } from "../data/games";
+import { AVAILABLE_GAMES, PAYMENT_METHODS } from "../data/games";
 import { useI18n } from "../i18n/useI18n";
 import { GameArtwork, PackageIcon, PaymentMethodLogo } from "../components/GameArtwork";
 import { PriceDisplay } from "../components/PriceDisplay";
@@ -57,7 +57,7 @@ type PackageFilter = "all" | "passes" | "currency";
 
 export function GameTopupPage({ onOpenTrackOrder, onNotify }: GameTopupPageProps) {
   const { slug } = useParams<{ slug: string }>();
-  const game = getGameBySlug(slug);
+  const game = AVAILABLE_GAMES.find(item => item.slug === slug);
 
   if (!game) {
     return <Navigate to="/" replace />;

@@ -1,6 +1,6 @@
 import { Link } from "react-router-dom";
 import { Send } from "lucide-react";
-import { GAMES_CATALOG, PAYMENT_METHODS } from "../data/games";
+import { AVAILABLE_GAMES, PAYMENT_METHODS } from "../data/games";
 import { BrandMascotLogo, PaymentMethodLogo } from "./GameArtwork";
 import { getTelegramUrl, STORE_CONFIG } from "../config/store";
 import { useI18n } from "../i18n/useI18n";
@@ -55,7 +55,7 @@ export function Footer() {
               {t("footerGames")}
             </h3>
             <ul className="mt-3 space-y-2 text-xs sm:text-sm text-slate-400">
-              {GAMES_CATALOG.map((g) => (
+              {AVAILABLE_GAMES.map((g) => (
                 <li key={g.slug}>
                   <Link
                     to={`/topup/${g.slug}`}

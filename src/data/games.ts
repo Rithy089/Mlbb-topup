@@ -1,3 +1,4 @@
+import { isTopupOpen } from "../../shared/topupAvailability.js";
 import { freeFireDiamonds } from "../../shared/freeFire.js";
 import { genesisCrystals, welkinPriceUsd } from "../../shared/genshin.js";
 import type { GameCatalogItem, PaymentMethodId, TopupPackage } from "../types/topup";
@@ -1136,6 +1137,8 @@ export const GAMES_CATALOG: GameCatalogItem[] = [
     }),
   },
 ];
+
+export const AVAILABLE_GAMES = GAMES_CATALOG.filter(game => isTopupOpen(game.slug));
 
 export function getGameBySlug(slug: string | undefined): GameCatalogItem | undefined {
   return GAMES_CATALOG.find((g) => g.slug === slug);

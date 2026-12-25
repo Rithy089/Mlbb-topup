@@ -9,7 +9,7 @@ import createKhqrHandler from "../../api/khqr/create.js";
 import checkKhqrHandler from "../../api/khqr/check.js";
 import ordersHandler from "../../api/orders.js";
 import telegramWebhookHandler from "../../api/telegram/webhook.js";
-import { GAMES_CATALOG } from "../../src/data/games.ts";
+import { AVAILABLE_GAMES, GAMES_CATALOG } from "../../src/data/games.ts";
 import { PROMO_CODES } from "../../src/services/promoService.ts";
 
 // These tests exercise the built-in SDK, even on a developer's live checkout.
@@ -165,6 +165,18 @@ describe("Real Backend Modules (Bakong KHQR & Player Lookup)", () => {
 });
 
 describe("Phase 1 Security Hardening & Authoritative Pricing", () => {
+  it("pauses Free Fire sales while retaining the catalog for prior orders", () => {
+    expect(AVAILABLE_GAMES.map(game => game.slug)).toEqual(
+      GAMES_CATALOG.filter(game => game.slug !== "free-fire").map(game => game.slug)
+    );
+    for (const packageId of Object.keys(SERVER_CATALOG_PRICING["free-fire"].packages)) {
+      expect(resolveAuthoritativePrice({ gameSlug: "free-fire", packageId })).toMatchObject({
+        ok: false,
+        error: "Top-ups for this game are temporarily unavailable",
+      });
+    }
+  });
+
   it("keeps server catalog pricing & promo codes 100% in sync with frontend catalog", () => {
     expect(Object.keys(SERVER_CATALOG_PRICING).sort()).toEqual(
       GAMES_CATALOG.map((g) => g.slug).sort()

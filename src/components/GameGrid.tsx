@@ -1,7 +1,7 @@
 import { useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { ArrowUpRight, Flame, Gamepad2, Monitor, Smartphone, Sparkles } from "lucide-react";
-import { GAMES_CATALOG } from "../data/games";
+import { AVAILABLE_GAMES } from "../data/games";
 import { useI18n } from "../i18n/useI18n";
 import { GameArtwork } from "./GameArtwork";
 import { formatUsd } from "../config/store";
@@ -26,7 +26,7 @@ export function GameGrid({ searchQuery, onClearSearch }: GameGridProps) {
 
   const filteredGames = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
-    return GAMES_CATALOG.filter((game) => {
+    return AVAILABLE_GAMES.filter((game) => {
       if (activeTab === "popular" && !game.popular) return false;
       if (activeTab === "mobile" && !game.platforms.includes("mobile")) return false;
       if (activeTab === "pc" && !game.platforms.includes("pc")) return false;
