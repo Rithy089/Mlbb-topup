@@ -216,3 +216,109 @@ html[lang="km"] .winter-copy h1 { font-size: clamp(32px,4vw,48px); margin: 6px 0
   html { scroll-behavior: auto; }
   .game-tile, .game-tile * { transition: none; }
 }
+
+/* Keep the aurora behind the shop without changing fixed checkout positioning. */
+.store-shell { isolation: isolate; }
+.store-shell::before {
+  content: "";
+  position: fixed;
+  inset: -8%;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse 42% 60% at 9% 48%, #00d5ff1c, transparent),
+    radial-gradient(ellipse 44% 58% at 91% 68%, #9955ff26, transparent);
+}
+@keyframes aurora {
+  from { transform: translate(-4%, -5%); }
+  to { transform: translate(4%, 5%); }
+}
+
+.holiday-lights {
+  position: absolute;
+  inset: 100% 0 auto;
+  display: flex;
+  justify-content: space-around;
+  pointer-events: none;
+}
+.holiday-lights span {
+  width: 5px;
+  height: 8px;
+  border-radius: 2px 2px 50% 50%;
+  color: #ffdc89;
+  background: currentColor;
+  box-shadow: 0 1px 8px currentColor;
+}
+.holiday-lights span:nth-child(4n+2) { color: #ff758c; animation-delay: -1s; }
+.holiday-lights span:nth-child(4n+3) { color: #68efbe; animation-delay: -2s; }
+.holiday-lights span:nth-child(4n) { color: #88ceff; animation-delay: -3s; }
+@media (max-width: 640px) {
+  .holiday-lights span:nth-child(n+13) { display: none; }
+}
+@keyframes twinkle { to { opacity: .4; } }
+
+@property --rim-angle {
+  syntax: "<angle>";
+  inherits: false;
+  initial-value: 0deg;
+}
+@supports (mask-composite: exclude) {
+  .package-option[aria-pressed="true"]::before {
+    content: "";
+    position: absolute;
+    inset: -1px;
+    padding: 2px;
+    border-radius: inherit;
+    pointer-events: none;
+    background: conic-gradient(from var(--rim-angle), #63eaff, #9981ff, #ffcf77, #fdffff, #63eaff);
+    mask: linear-gradient(black 0 0) content-box, linear-gradient(black 0 0);
+    mask-composite: exclude;
+  }
+}
+@keyframes rim { to { --rim-angle: 360deg; } }
+.diamond-icon { position: relative; }
+.diamond-icon::after {
+  content: "";
+  position: absolute;
+  top: 2px;
+  right: 2px;
+  width: 13px;
+  height: 13px;
+  clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%);
+  background: white;
+}
+@keyframes sparkle {
+  0%, 65%, 100% { transform: scale(.35); opacity: .45; }
+  82% { transform: scale(1) rotate(90deg); opacity: 1; }
+}
+.receipt-confetti {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 105px;
+  overflow: hidden;
+  pointer-events: none;
+}
+.receipt-confetti span {
+  position: absolute;
+  top: -10px;
+  width: 5px;
+  height: 9px;
+  border-radius: 1px;
+  background: #ffd574;
+}
+.receipt-confetti span:nth-child(3n+2) { background: #66e8ff; }
+.receipt-confetti span:nth-child(3n) { background: #b99aff; }
+.receipt-confetti span:nth-child(even) { --sway: -19px; }
+@keyframes celebrate {
+  75% { opacity: 1; }
+  to { transform: translate(var(--sway, 19px), 115px) rotate(390deg); opacity: 0; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .store-shell::before { animation: aurora 16s ease-in-out infinite alternate; }
+  .holiday-lights span { animation: twinkle 2s ease-in-out infinite alternate; }
+  .package-option[aria-pressed="true"]::before { animation: rim 4s linear infinite; }
+  .diamond-icon::after { animation: sparkle 4s ease-in-out infinite; }
+  .package-option:nth-child(3n+2) .diamond-icon::after { animation-delay: -1.3s; }
+  .package-option:nth-child(3n) .diamond-icon::after { animation-delay: -2.6s; }
+  .receipt-confetti span { animation-name: celebrate; animation-fill-mode: both; }
+}

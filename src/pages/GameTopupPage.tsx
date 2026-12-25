@@ -659,7 +659,8 @@ function GameTopupContent({
                         type="button"
                         disabled={creating}
                         onClick={() => selectPackage(pkg)}
-                        className={`group relative flex flex-col justify-between rounded-2xl border p-3.5 text-left transition-all duration-200 ${
+                        aria-pressed={isSelected}
+                        className={`package-option group relative flex flex-col justify-between rounded-2xl border p-3.5 text-left transition-all duration-200 ${
                           isSelected
                             ? "border-amber-300 bg-gradient-to-b from-amber-400/[0.22] via-cyan-400/[0.12] to-[#081A2A] shadow-[0_0_24px_-4px_rgba(251,191,36,0.5)] -translate-y-0.5"
                             : "border-amber-300/25 bg-[#081B2C]/90 hover:border-amber-300/70 hover:-translate-y-0.5"
@@ -667,7 +668,7 @@ function GameTopupContent({
                       >
                         <div className="flex items-start justify-between gap-2">
                           <div
-                            className={`flex h-12 w-12 sm:h-14 sm:w-14 shrink-0 items-center justify-center rounded-2xl border p-1.5 transition ${
+                            className={`${pkg.iconType === "diamond" ? "diamond-icon" : ""} flex h-12 w-12 sm:h-14 sm:w-14 shrink-0 items-center justify-center rounded-2xl border p-1.5 transition ${
                               isSelected
                                 ? "border-amber-300/55 bg-amber-400/15"
                                 : "border-amber-300/15 bg-white/[0.04] group-hover:border-amber-300/35"
@@ -766,7 +767,8 @@ function GameTopupContent({
                     type="button"
                     disabled={creating}
                     onClick={() => selectPackage(pkg)}
-                    className={`group relative flex flex-col justify-between rounded-2xl border p-3.5 text-left transition-all duration-200 ${
+                    aria-pressed={isSelected}
+                    className={`package-option group relative flex flex-col justify-between rounded-2xl border p-3.5 text-left transition-all duration-200 ${
                       isSelected
                         ? "border-cyan-300 bg-gradient-to-b from-cyan-400/[0.22] to-sky-500/[0.08] kh-glow-cyan -translate-y-0.5"
                         : "border-cyan-300/[0.14] bg-gradient-to-b from-[#0C253B] to-[#081A2A] hover:border-cyan-300/60 hover:-translate-y-0.5"
@@ -774,7 +776,7 @@ function GameTopupContent({
                   >
                     <div className="flex items-start justify-between gap-2">
                       <div
-                        className={`flex h-12 w-12 sm:h-14 sm:w-14 shrink-0 items-center justify-center rounded-2xl border p-1.5 transition ${
+                        className={`${pkg.iconType === "diamond" ? "diamond-icon" : ""} flex h-12 w-12 sm:h-14 sm:w-14 shrink-0 items-center justify-center rounded-2xl border p-1.5 transition ${
                           isSelected
                             ? "border-cyan-300/40 bg-cyan-400/10"
                             : "border-white/[0.08] bg-white/[0.03] group-hover:border-white/15"

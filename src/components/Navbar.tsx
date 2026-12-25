@@ -183,6 +183,11 @@ export function Navbar({
           </div>
         </div>
       </div>
+      {christmas && (
+        <div className="holiday-lights" aria-hidden="true">
+          {Array.from({ length: 32 }, (_, i) => <span key={i} />)}
+        </div>
+      )}
     </header>
   );
 }

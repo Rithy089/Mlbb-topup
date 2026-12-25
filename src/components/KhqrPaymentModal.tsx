@@ -334,6 +334,15 @@ export function KhqrPaymentModal({
         {completedOrder ? (
           /* ================= ANIMATED SUCCESS RECEIPT ================= */
           <div className="p-5 sm:p-6">
+            <div className="receipt-confetti" aria-hidden="true">
+              {Array.from({ length: 24 }, (_, i) => (
+                <span key={i} style={{
+                  left: `${(i * 37) % 96 + 2}%`,
+                  animationDelay: `${(i * 71) % 450}ms`,
+                  animationDuration: `${1050 + (i * 113) % 700}ms`,
+                }} />
+              ))}
+            </div>
             <div className="flex flex-col items-center text-center">
               <div className="relative flex h-16 w-16 items-center justify-center rounded-full bg-emerald-500/20 border border-emerald-400/50 text-emerald-300 animate-check-pop">
                 <CheckCircle2 className="h-9 w-9" />
