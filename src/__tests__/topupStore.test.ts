@@ -71,6 +71,21 @@ describe("Cambodia Games Catalog, Pricing & Cover Assets", () => {
     ]);
   });
 
+  it("prices Genshin by delivered total without adding another crystal bonus", () => {
+    const packs = getGameBySlug("genshin-impact")!.packages;
+    expect(packs).toHaveLength(23);
+    expect(Object.fromEntries(packs.map(p => [p.id, p.priceUsd]))).toMatchObject({
+      "gi-welkin": 4.35,
+      "gi-total-60": 0.89,
+      "gi-total-300": 3.82,
+      "gi-total-330": 4.39,
+      "gi-total-1090": 11.99,
+      "gi-total-3880": 41.99,
+      "gi-total-8080": 79.99,
+    });
+    expect(packs.filter(p => p.category === "currency").every(p => !p.bonusEn && !p.bonusKm)).toBe(true);
+  });
+
   it("keeps Magic Chess prices, artwork and server IDs together", () => {
     const game = getGameBySlug("mcgg")!;
     expect(game.fields.map(field => field.key)).toEqual(["userId", "zoneId"]);

@@ -1,0 +1,31 @@
+// Quantities are delivered totals, including any regular bonus.
+export const welkinPriceUsd = 4.35;
+export const genesisCrystals = [
+  { total: 60, priceUsd: 0.89 },
+  { total: 120, priceUsd: 1.52 },
+  { total: 180, priceUsd: 2.29 },
+  { total: 300, priceUsd: 3.82 },
+  { total: 330, priceUsd: 4.39 },
+  { total: 450, priceUsd: 5.41 },
+  { total: 570, priceUsd: 6.94 },
+  { total: 600, priceUsd: 7.62 },
+  { total: 660, priceUsd: 7.79 },
+  { total: 780, priceUsd: 9.31 },
+  { total: 840, priceUsd: 10.07 },
+  { total: 990, priceUsd: 11.66 },
+  { total: 1090, priceUsd: 11.99 },
+  { total: 1210, priceUsd: 13.40 },
+  { total: 1600, priceUsd: 18.05 },
+  { total: 2080, priceUsd: 23.54 },
+  { total: 2180, priceUsd: 23.75 },
+  { total: 2900, priceUsd: 32.74 },
+  { total: 3880, priceUsd: 41.99 },
+  { total: 4540, priceUsd: 48.13 },
+  { total: 6060, priceUsd: 64.10 },
+  { total: 8080, priceUsd: 79.99 },
+].map(({ total, priceUsd }) => ({
+  id: `gi-total-${total}`,
+  nameEn: `${total.toLocaleString("en-US")} Genesis Crystals`,
+  nameKm: `${total.toLocaleString("en-US")} ?????????? Genesis`,
+  priceUsd,
+}));

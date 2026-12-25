@@ -1,3 +1,4 @@
+import { genesisCrystals, welkinPriceUsd } from "../../shared/genshin.js";
 /**
  * Authoritative Server-Side Catalog Pricing & Promo Engine
  *
@@ -164,38 +165,9 @@ export const SERVER_CATALOG_PRICING = {
       "gi-welkin": {
         nameEn: "Blessing of the Welkin Moon",
         nameKm: "កញ្ចប់ Welkin Moon (៣០ ថ្ងៃ)",
-        priceUsd: 4.5,
+        priceUsd: welkinPriceUsd,
       },
-      "gi-60": {
-        nameEn: "60 Genesis Crystals",
-        nameKm: "60 Genesis Crystals",
-        priceUsd: 0.95,
-      },
-      "gi-300": {
-        nameEn: "300 Genesis Crystals",
-        nameKm: "300 Genesis Crystals",
-        priceUsd: 4.5,
-      },
-      "gi-980": {
-        nameEn: "980 Genesis Crystals",
-        nameKm: "980 Genesis Crystals",
-        priceUsd: 13.5,
-      },
-      "gi-1980": {
-        nameEn: "1,980 Genesis Crystals",
-        nameKm: "1,980 Genesis Crystals",
-        priceUsd: 26.9,
-      },
-      "gi-3280": {
-        nameEn: "3,280 Genesis Crystals",
-        nameKm: "3,280 Genesis Crystals",
-        priceUsd: 43.9,
-      },
-      "gi-6480": {
-        nameEn: "6,480 Genesis Crystals",
-        nameKm: "6,480 Genesis Crystals",
-        priceUsd: 86.5,
-      },
+      ...Object.fromEntries(genesisCrystals.map(({ id, ...pack }) => [id, pack])),
     },
   },
   valorant: {
