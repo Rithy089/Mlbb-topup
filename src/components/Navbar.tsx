@@ -1,4 +1,4 @@
-import { Link, useLocation, useNavigate } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
 import { ReceiptText, Search, X, Coins, Snowflake } from "lucide-react";
 import { STORE_CONFIG } from "../config/store";
 import { useI18n } from "../i18n/useI18n";
@@ -22,15 +22,7 @@ export function Navbar({
   onLanguageSwitched,
 }: NavbarProps) {
   const { locale, setLocale, currencyMode, cycleCurrencyMode, t } = useI18n();
-  const location = useLocation();
-  const navigate = useNavigate();
-
-  const handleSearchInput = (value: string) => {
-    onSearchChange(value);
-    if (location.pathname !== "/" && value.trim().length > 0) {
-      navigate("/");
-    }
-  };
+  const showSearch = useLocation().pathname === "/";
 
   const handleLangClick = (next: "en" | "km") => {
     if (next === locale) return;
@@ -72,27 +64,28 @@ export function Navbar({
             </div>
           </Link>
 
-          {/* Desktop Quick Search Bar */}
-          <div className="relative hidden md:flex flex-1 max-w-sm">
-            <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
-            <input
-              type="text"
-              value={searchQuery}
-              onChange={(e) => handleSearchInput(e.target.value)}
-              placeholder={t("searchPlaceholder")}
-              className="w-full rounded-xl border border-cyan-300/15 bg-[#0B2438]/90 py-2 pl-10 pr-9 text-sm text-slate-100 placeholder:text-slate-400 outline-none transition focus:border-cyan-300 focus:ring-2 focus:ring-cyan-400/25"
-            />
-            {searchQuery && (
-              <button
-                type="button"
-                onClick={() => onSearchChange("")}
-                aria-label={t("clearSearch")}
-                className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded-md p-1 text-slate-400 hover:bg-white/10 hover:text-white"
-              >
-                <X className="h-3.5 w-3.5" />
-              </button>
-            )}
-          </div>
+          {showSearch && (
+            <div className="relative hidden md:flex flex-1 max-w-sm">
+              <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+              <input
+                type="text"
+                value={searchQuery}
+                onChange={(e) => onSearchChange(e.target.value)}
+                placeholder={t("searchPlaceholder")}
+                className="w-full rounded-xl border border-cyan-300/15 bg-[#0B2438]/90 py-2 pl-10 pr-9 text-sm text-slate-100 placeholder:text-slate-400 outline-none transition focus:border-cyan-300 focus:ring-2 focus:ring-cyan-400/25"
+              />
+              {searchQuery && (
+                <button
+                  type="button"
+                  onClick={() => onSearchChange("")}
+                  aria-label={t("clearSearch")}
+                  className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded-md p-1 text-slate-400 hover:bg-white/10 hover:text-white"
+                >
+                  <X className="h-3.5 w-3.5" />
+                </button>
+              )}
+            </div>
+          )}
 
           {/* Right Controls */}
           <div className="flex items-center gap-1.5 sm:gap-2">
@@ -159,29 +152,30 @@ export function Navbar({
           </div>
         </div>
 
-        {/* Mobile Search Bar */}
-        <div className="pb-3 md:hidden">
-          <div className="relative">
-            <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
-            <input
-              type="text"
-              value={searchQuery}
-              onChange={(e) => handleSearchInput(e.target.value)}
-              placeholder={t("searchPlaceholder")}
-              className="w-full rounded-xl border border-cyan-300/15 bg-[#0B2438]/90 py-2.5 pl-10 pr-9 text-sm text-slate-100 placeholder:text-slate-400 outline-none transition focus:border-cyan-300"
-            />
-            {searchQuery && (
-              <button
-                type="button"
-                onClick={() => onSearchChange("")}
-                aria-label={t("clearSearch")}
-                className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded-md p-1 text-slate-400 hover:text-white"
-              >
-                <X className="h-4 w-4" />
-              </button>
-            )}
+        {showSearch && (
+          <div className="pb-3 md:hidden">
+            <div className="relative">
+              <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+              <input
+                type="text"
+                value={searchQuery}
+                onChange={(e) => onSearchChange(e.target.value)}
+                placeholder={t("searchPlaceholder")}
+                className="w-full rounded-xl border border-cyan-300/15 bg-[#0B2438]/90 py-2.5 pl-10 pr-9 text-sm text-slate-100 placeholder:text-slate-400 outline-none transition focus:border-cyan-300"
+              />
+              {searchQuery && (
+                <button
+                  type="button"
+                  onClick={() => onSearchChange("")}
+                  aria-label={t("clearSearch")}
+                  className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded-md p-1 text-slate-400 hover:text-white"
+                >
+                  <X className="h-4 w-4" />
+                </button>
+              )}
+            </div>
           </div>
-        </div>
+        )}
       </div>
       {christmas && (
         <div className="holiday-lights" aria-hidden="true">

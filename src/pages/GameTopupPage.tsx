@@ -365,11 +365,16 @@ function GameTopupContent({
       </div>
 
       {/* Game Header Banner */}
-      <section className="glass-card relative overflow-hidden rounded-2xl sm:rounded-3xl p-4 sm:p-6">
+      <section className="topup-hero glass-card relative overflow-hidden rounded-2xl sm:rounded-3xl p-4 sm:p-6">
         <div
           className="pointer-events-none absolute -right-12 -top-12 h-52 w-52 rounded-full blur-3xl opacity-35"
           style={{ background: game.accentFrom }}
         />
+        <div className="topup-winter">
+          <div className="winter-scene" aria-hidden="true" />
+          <div className="winter-snow" aria-hidden="true" />
+          <span>{t("merry")} <strong>{t("christmas")}</strong></span>
+        </div>
         <div className="relative z-10 flex items-center gap-4 sm:gap-5">
           <div className="h-20 w-20 sm:h-24 sm:w-24 shrink-0 overflow-hidden rounded-2xl border border-amber-300/35 shadow-xl">
             <GameArtwork
@@ -388,7 +393,7 @@ function GameTopupContent({
                 {pick(game.genreEn, game.genreKm)}
               </span>
             </div>
-            <h1 className="mt-2 font-display text-xl sm:text-3xl font-extrabold text-white truncate">
+            <h1 className="mt-2 font-display text-xl sm:text-3xl font-extrabold text-white text-balance">
               {game.name}
             </h1>
             <p className="mt-0.5 text-xs sm:text-sm text-slate-400">

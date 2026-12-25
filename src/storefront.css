@@ -16,9 +16,57 @@
   border-color: var(--line);
   box-shadow: 0 10px 34px #0002;
 }
-.store-shell[data-christmas="true"] main > .glass-card:first-child {
-  background: radial-gradient(ellipse at right top, #155161, transparent 70%), var(--surface);
-  border-top-color: #ffdb8266;
+.store-shell .topup-hero {
+  background: linear-gradient(110deg, #12334e, var(--surface) 75%);
+  border-top-color: color-mix(in srgb, var(--accent) 45%, transparent);
+}
+.topup-winter { display: none; }
+.store-shell[data-christmas="true"] .topup-hero {
+  background: linear-gradient(110deg, #103a46, var(--surface) 75%);
+}
+[data-christmas="true"] .topup-winter {
+  display: flex;
+  position: relative;
+  isolation: isolate;
+  align-items: center;
+  overflow: hidden;
+  margin: -1rem -1rem 1rem;
+  min-height: clamp(82px, 22vw, 116px);
+  background: linear-gradient(108deg, #092c38, #155774 60%, #132954);
+  border-bottom: 1px solid var(--line);
+}
+.topup-winter .winter-scene {
+  inset: 0 0 0 36%;
+  background-position: right bottom;
+  background-size: auto 100%;
+  mask-image: linear-gradient(to right, transparent, black 27%);
+}
+.topup-winter span {
+  padding: 8px 0 8px 5%;
+  width: 49%;
+  font-size: clamp(18px, 5vw, 30px);
+  font-weight: 800;
+  line-height: 1.16;
+  color: white;
+}
+.topup-winter strong { display: block; color: var(--accent); }
+html[lang="km"] .topup-winter span { line-height: 1.55; font-size: clamp(16px, 4vw, 24px); }
+@media (min-width: 640px) {
+  [data-christmas="true"] .topup-winter { margin: -1.5rem -1.5rem 1.5rem; }
+}
+@media (min-width: 1024px) {
+  [data-christmas="true"] .topup-winter {
+    position: absolute;
+    inset: 0 0 auto auto;
+    width: 44%;
+    height: 140px;
+    margin: 0;
+    border: none;
+    mask-image: linear-gradient(to right, transparent, black 16%);
+  }
+  .topup-winter span { padding-left: 16%; font-size: 24px; }
+  html[lang="km"] .topup-winter span { font-size: 20px; }
+  [data-christmas="true"] .topup-winter + div { max-width: 57%; }
 }
 .store-shell :is(a,button):focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
 .theme-toggle, .winter-close {

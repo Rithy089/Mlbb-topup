@@ -1,5 +1,6 @@
 import { useCallback, useState } from "react";
 import { Navigate, Route, Routes, useLocation } from "react-router-dom";
+import { Snowfall } from "./components/Snowfall";
 import { Navbar } from "./components/Navbar";
 import { Footer } from "./components/Footer";
 import { FloatingTelegram } from "./components/FloatingTelegram";
@@ -67,6 +68,7 @@ export default function App() {
 
   return (
     <div data-christmas={christmas} className="store-shell flex min-h-screen flex-col text-slate-100">
+      {christmas && <Snowfall />}
       <Navbar
         christmas={christmas}
         onToggleChristmas={() => changeChristmas(!christmas)}
