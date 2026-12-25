@@ -10,6 +10,7 @@ export type PackageCategory = "passes" | "special" | "currency";
 
 export type GameSlug =
   | "mlbb"
+  | "mcgg"
   | "free-fire"
   | "pubg-mobile"
   | "honor-of-kings"

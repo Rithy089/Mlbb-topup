@@ -5,6 +5,7 @@ import type {
 } from "../types/topup";
 
 const CAMBODIA_MOCK_NICKNAMES: Record<GameSlug, string[]> = {
+  mcgg: ["Dara_Chess", "Sokha_KH", "Rithy_GoGo"],
   mlbb: ["Rithy_KH", "Sovann.ML", "Dara_Mythic", "Vannak_PP", "Bopha_Carry", "Kosal_Tank"],
   "free-fire": ["KH_BOOYAH", "Sokha_FF", "Mony_Headshot", "Ratha_PRO", "Nita_Sniper"],
   "pubg-mobile": ["Angkor_Ace", "Visal_PUBG", "Channa_MVP", "Phearom_KH", "Sothea_99"],
@@ -34,6 +35,7 @@ export function validateAccountInputs(
   }
 
   switch (gameSlug) {
+    case "mcgg":
     case "mlbb": {
       if (!/^\d{6,12}$/.test(userId)) {
         return { valid: false, verified: false, errorKey: "errMlbbUserId" };
@@ -83,7 +85,7 @@ export function formatAccountDisplay(
 ): string {
   const userId = values.userId.trim();
   if (!userId) return "";
-  if (gameSlug === "mlbb" && values.zoneId.trim()) {
+  if ((gameSlug === "mlbb" || gameSlug === "mcgg") && values.zoneId.trim()) {
     return `${userId} (${values.zoneId.trim()})`;
   }
   if (gameSlug === "genshin-impact") {

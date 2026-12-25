@@ -90,7 +90,7 @@ async function handler(req, res) {
       packageNameEn: pricing.packageNameEn,
       packageNameKm: pricing.packageNameKm,
       accountDisplay: provider === "khqrpay"
-        ? gameSlug === "mlbb" ? `${playerIdRaw} (${zoneId})`
+        ? gameSlug === "mlbb" || gameSlug === "mcgg" ? `${playerIdRaw} (${zoneId})`
           : gameSlug === "genshin-impact" ? `${playerIdRaw} • ${server || "Asia"}` : playerIdRaw
         : accountDisplay || playerIdRaw || "",
       playerIdRaw: playerIdRaw || "",

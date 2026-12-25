@@ -1,4 +1,5 @@
 const playerFormats = new Map([
+  ["mcgg", /^\d{6,12}$/],
   ["mlbb", /^\d{6,12}$/],
   ["free-fire", /^\d{6,15}$/],
   ["pubg-mobile", /^\d{6,15}$/],
@@ -10,6 +11,6 @@ const playerFormats = new Map([
 
 export function validPlayer(gameSlug, userId, zoneId, server = "") {
   return typeof userId === "string" && playerFormats.get(gameSlug)?.test(userId) &&
-    typeof zoneId === "string" && (gameSlug === "mlbb" ? /^\d{4,5}$/.test(zoneId) : zoneId === "") &&
+    typeof zoneId === "string" && (gameSlug === "mlbb" || gameSlug === "mcgg" ? /^\d{4,5}$/.test(zoneId) : zoneId === "") &&
     ["", "Asia", "America", "Europe", "TW/HK/MO"].includes(server);
 }

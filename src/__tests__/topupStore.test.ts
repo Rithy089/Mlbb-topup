@@ -56,10 +56,11 @@ function installMockWindow() {
 }
 
 describe("Cambodia Games Catalog, Pricing & Cover Assets", () => {
-  it("contains all 7 required Cambodia popular games", () => {
+  it("contains all 8 required Cambodia popular games", () => {
     const slugs = GAMES_CATALOG.map((g) => g.slug);
     expect(slugs).toEqual([
       "mlbb",
+      "mcgg",
       "free-fire",
       "pubg-mobile",
       "honor-of-kings",
@@ -67,6 +68,20 @@ describe("Cambodia Games Catalog, Pricing & Cover Assets", () => {
       "valorant",
       "roblox",
     ]);
+  });
+
+  it("keeps Magic Chess prices, artwork and server IDs together", () => {
+    const game = getGameBySlug("mcgg")!;
+    expect(game.fields.map(field => field.key)).toEqual(["userId", "zoneId"]);
+    expect(game.packages.map(pkg => pkg.priceUsd)).toEqual([
+      1.80, 0.85, 0.85, 0.85, 1.39, 2.75, 4.30, 7.85, 8.50, 10.19, 32.50, 53, 78, 131,
+    ]);
+    for (const pkg of game.packages) {
+      expect(fs.existsSync(path.join("public", pkg.image!))).toBe(true);
+    }
+    const account = { userId: "12345678", zoneId: "12345", server: "" };
+    expect(formatAccountDisplay("mcgg", account)).toBe("12345678 (12345)");
+    expect(validateAccountInputs("mcgg", { ...account, zoneId: "" }).valid).toBe(false);
   });
 
   it("includes MLBB Weekly Diamond Pass, Twilight Pass & updated Diamond tiers", () => {
@@ -123,6 +138,7 @@ describe("Cambodia Games Catalog, Pricing & Cover Assets", () => {
     const expectedAssets = [
       "vercel.json",
       "public/images/brand/logo-miku-khmer.webp",
+      "public/images/games/mcgg.webp",
       "public/images/games/mlbb.webp",
       "public/images/games/kh.webp",
       "public/images/games/free-fire.webp",

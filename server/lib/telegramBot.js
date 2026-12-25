@@ -40,7 +40,7 @@ function gameAccount(order) {
   const display = String(order.accountDisplay || order.playerIdRaw || "").trim();
   // Older orders and Supabase rows can have the zone only in accountDisplay.
   const pair = /^(\d{6,12})\s*\((\d{4,5})\)$/.exec(display);
-  if (order.gameSlug === "mlbb" || (!order.gameSlug && pair)) {
+  if (order.gameSlug === "mlbb" || order.gameSlug === "mcgg" || (!order.gameSlug && pair)) {
     const player = String(order.playerIdRaw || pair?.[1] || display).trim();
     const zone = String(order.zoneId || pair?.[2] || "").trim();
     if (/^\d{6,12}$/.test(player) && /^\d{4,5}$/.test(zone)) {

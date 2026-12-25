@@ -8,6 +8,7 @@ const pendingLookups = new Map();
 // Public nickname validation only. This does not place an order or use a wallet.
 const g2bulkGames = {
   mlbb: "mlbb",
+  mcgg: "magic_chess_gogo",
   "free-fire": "freefire_sgmy",
   "pubg-mobile": "pubgm",
   "honor-of-kings": "hok",
@@ -23,7 +24,7 @@ async function lookupG2Bulk(gameSlug, userId, zoneId) {
     body: JSON.stringify({
       game,
       user_id: userId,
-      ...(gameSlug === "mlbb" ? { server_id: zoneId } : {}),
+      ...(zoneId ? { server_id: zoneId } : {}),
     }),
     signal: AbortSignal.timeout(9000),
   });
@@ -262,7 +263,9 @@ async function performLookup(gameSlug, cleanId, cleanZone, server) {
 
     const hasOverride = process.env.CUSTOM_ID_CHECKER_URL || process.env.RAPIDAPI_KEY ||
       (mooGoldProducts[gameSlug] && process.env.MOOGOLD_PARTNER_ID && process.env.MOOGOLD_SECRET);
-    if (!liveResult && hasOverride) {
+    if (gameSlug === "mcgg" && !process.env.CUSTOM_ID_CHECKER_URL) {
+      liveResult = await lookupG2Bulk(gameSlug, cleanId, cleanZone);
+    } else if (!liveResult && hasOverride) {
       liveResult =
         (await lookupCustomEndpoint(gameSlug, cleanId, cleanZone, server)) ||
         (await lookupMooGold(gameSlug, cleanId, cleanZone, server)) ||

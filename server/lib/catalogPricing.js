@@ -70,6 +70,25 @@ export const SERVER_CATALOG_PRICING = {
       "mlbb-3688": { nameEn: "3,688 Diamonds", nameKm: "3,688 ពេជ្រ", priceUsd: 52 },
     },
   },
+  mcgg: {
+    name: "Magic Chess: Go Go",
+    packages: {
+      "mcgg-weekly": { nameEn: "Weekly Card", nameKm: "កាតប្រចាំសប្ដាហ៍", priceUsd: 1.80 },
+      "mcgg-lukas": { nameEn: "Lukas's Battle Bounty", nameKm: "រង្វាន់សមរភូមិរបស់ Lukas", priceUsd: 0.85 },
+      "mcgg-battle": { nameEn: "Battle for Discounts", nameKm: "ប្រយុទ្ធដើម្បីទទួលបានការបញ្ចុះតម្លៃ", priceUsd: 0.85 },
+      "mcgg-55": { nameEn: "55 Diamonds", nameKm: "55 ពេជ្រ", priceUsd: 0.85 },
+      "mcgg-86": { nameEn: "86 Diamonds", nameKm: "86 ពេជ្រ", priceUsd: 1.39 },
+      "mcgg-165": { nameEn: "165 Diamonds", nameKm: "165 ពេជ្រ", priceUsd: 2.75 },
+      "mcgg-275": { nameEn: "275 Diamonds", nameKm: "275 ពេជ្រ", priceUsd: 4.30 },
+      "mcgg-516": { nameEn: "516 Diamonds", nameKm: "516 ពេជ្រ", priceUsd: 7.85 },
+      "mcgg-565": { nameEn: "565 Diamonds", nameKm: "565 ពេជ្រ", priceUsd: 8.50 },
+      "mcgg-706": { nameEn: "706 Diamonds", nameKm: "706 ពេជ្រ", priceUsd: 10.19 },
+      "mcgg-2195": { nameEn: "2,195 Diamonds", nameKm: "2,195 ពេជ្រ", priceUsd: 32.50 },
+      "mcgg-3688": { nameEn: "3,688 Diamonds", nameKm: "3,688 ពេជ្រ", priceUsd: 53.00 },
+      "mcgg-5532": { nameEn: "5,532 Diamonds", nameKm: "5,532 ពេជ្រ", priceUsd: 78.00 },
+      "mcgg-9288": { nameEn: "9,288 Diamonds", nameKm: "9,288 ពេជ្រ", priceUsd: 131.00 },
+    },
+  },
   "free-fire": {
     name: "Free Fire",
     packages: {

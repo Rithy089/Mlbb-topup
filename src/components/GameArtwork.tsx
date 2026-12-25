@@ -39,6 +39,7 @@ export function BrandMascotLogo({
 }
 
 const GAME_IMAGE_PATHS: Record<GameSlug, string> = {
+  mcgg: "/images/games/mcgg.webp",
   mlbb: "/images/games/mlbb.webp",
   "free-fire": "/images/games/free-fire.webp",
   "pubg-mobile": "/images/games/pubg-mobile.webp",
@@ -49,6 +50,7 @@ const GAME_IMAGE_PATHS: Record<GameSlug, string> = {
 };
 
 const GAME_ALT_NAMES: Record<GameSlug, string> = {
+  mcgg: "Magic Chess: Go Go",
   mlbb: "Mobile Legends: Bang Bang",
   "free-fire": "Free Fire",
   "pubg-mobile": "PUBG Mobile",
@@ -208,6 +210,7 @@ export function PaymentMethodLogo({
 
 function GameArtworkSvgFallback({ slug, className }: { slug: GameSlug; className?: string }) {
   switch (slug) {
+    case "mcgg":
     case "mlbb":
       return (
         <svg viewBox="0 0 320 320" fill="none" className={className} aria-hidden="true">

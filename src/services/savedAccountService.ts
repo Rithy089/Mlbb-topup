@@ -12,6 +12,7 @@ export interface SavedAccountEntry {
 type SavedAccountsMap = Partial<Record<GameSlug, SavedAccountEntry[]>>;
 
 export const DEMO_ACCOUNT_PRESETS: Record<GameSlug, AccountInputValues> = {
+  mcgg: { userId: "12345678", zoneId: "12345", server: "" },
   mlbb: { userId: "184920341", zoneId: "2514", server: "" },
   "free-fire": { userId: "2481903712", zoneId: "", server: "" },
   "pubg-mobile": { userId: "5129840123", zoneId: "", server: "" },
