@@ -89,6 +89,12 @@ describe("Cambodia Games Catalog, Pricing & Cover Assets", () => {
     expect(validateAccountInputs("mcgg", { ...account, zoneId: "" }).valid).toBe(false);
   });
 
+  it("lists Cambodian Valorant packages at the agreed USD prices", () => {
+    const game = getGameBySlug("valorant")!;
+    expect(game.region?.code).toBe("kh");
+    expect(game.packages.map(pkg => pkg.priceUsd)).toEqual([4.95, 9.85, 19.50, 34.30, 49.50, 98]);
+  });
+
   it("includes MLBB Weekly Diamond Pass, Twilight Pass & updated Diamond tiers", () => {
     const mlbb = getGameBySlug("mlbb");
     expect(mlbb).toBeDefined();

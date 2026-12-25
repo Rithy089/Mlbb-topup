@@ -201,12 +201,12 @@ export const SERVER_CATALOG_PRICING = {
   valorant: {
     name: "Valorant",
     packages: {
-      "val-475": { nameEn: "475 VP", nameKm: "475 VP", priceUsd: 4.5 },
-      "val-1000": { nameEn: "1,000 VP", nameKm: "1,000 VP", priceUsd: 9.2 },
-      "val-2050": { nameEn: "2,050 VP", nameKm: "2,050 VP", priceUsd: 18.4 },
-      "val-3650": { nameEn: "3,650 VP", nameKm: "3,650 VP", priceUsd: 31.9 },
-      "val-5350": { nameEn: "5,350 VP", nameKm: "5,350 VP", priceUsd: 45.9 },
-      "val-11000": { nameEn: "11,000 VP", nameKm: "11,000 VP", priceUsd: 89.9 },
+      "val-475": { nameEn: "475 VP", nameKm: "475 VP", priceUsd: 4.95 },
+      "val-1000": { nameEn: "1,000 VP", nameKm: "1,000 VP", priceUsd: 9.85 },
+      "val-2050": { nameEn: "2,050 VP", nameKm: "2,050 VP", priceUsd: 19.50 },
+      "val-3650": { nameEn: "3,650 VP", nameKm: "3,650 VP", priceUsd: 34.30 },
+      "val-5350": { nameEn: "5,350 VP", nameKm: "5,350 VP", priceUsd: 49.50 },
+      "val-11000": { nameEn: "11,000 VP", nameKm: "11,000 VP", priceUsd: 98.00 },
     },
   },
   roblox: {

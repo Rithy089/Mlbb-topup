@@ -190,7 +190,7 @@ export async function verifyGameAccount(
       valid: true,
       verified: true,
       nickname: riotName,
-      region: "AP / SEA",
+      region: "KH",
       source: "demo",
     };
   }

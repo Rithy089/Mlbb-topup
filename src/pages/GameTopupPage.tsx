@@ -452,7 +452,11 @@ function GameTopupContent({
                   <h2 className="font-display text-base sm:text-lg font-extrabold text-white">
                     {t("step1Title")}
                   </h2>
-                  <p className="text-xs text-slate-400">{t("step1Subtitle")}</p>
+                  <p className="text-xs text-slate-400">
+                    {game.slug === "valorant"
+                      ? pick("Your Riot account region must be Cambodia (KH).", "តំបន់គណនី Riot របស់អ្នកត្រូវតែជាកម្ពុជា (KH)។")
+                      : t("step1Subtitle")}
+                  </p>
                 </div>
               </div>
 
