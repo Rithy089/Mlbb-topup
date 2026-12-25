@@ -379,9 +379,13 @@ describe("Account validation and verification", () => {
 });
 
 describe("Promo code discounts", () => {
-  it("limits the weekly offer to one MLBB pass and never increases a lower price", () => {
+  it("charges $1.60 per MLBB weekly pass and never increases a lower price", () => {
     expect(applyPromoCode(" weekly160 ", 1.67, "mlbb", "mlbb-weekly-pass"))
       .toMatchObject({ valid: true, finalUsd: 1.60, discountUsd: 0.07, activeCode: "WEEKLY160" });
+    expect(applyPromoCode("WEEKLY160", 3.33, "mlbb", "mlbb-weekly-x2"))
+      .toMatchObject({ valid: true, finalUsd: 3.20, discountUsd: 0.13 });
+    expect(applyPromoCode("WEEKLY160", 4.99, "mlbb", "mlbb-weekly-x3"))
+      .toMatchObject({ valid: true, finalUsd: 4.80, discountUsd: 0.19 });
     expect(applyPromoCode("WEEKLY160", 1.55, "mlbb", "mlbb-weekly-pass").finalUsd).toBe(1.55);
     expect(applyPromoCode("WEEKLY160", 1.80, "mcgg", "mcgg-weekly").valid).toBe(false);
   });

@@ -1,22 +1,29 @@
 export const weeklyPromo = {
   code: "WEEKLY160",
   gameSlug: "mlbb",
-  packageId: "mlbb-weekly-pass",
+  passCounts: new Map([
+    ["mlbb-weekly-pass", 1],
+    ["mlbb-weekly-x2", 2],
+    ["mlbb-weekly-x3", 3],
+  ]),
   priceCents: 160,
 };
 
+export function weeklyPassCount(gameSlug, packageId) {
+  return gameSlug === weeklyPromo.gameSlug ? weeklyPromo.passCounts.get(packageId) ?? 0 : 0;
+}
+
 export function weeklyPricing(rawCode, subtotalUsd, gameSlug, packageId) {
   const subtotalCents = Math.round(subtotalUsd * 100);
+  const promoCents = weeklyPassCount(gameSlug, packageId) * weeklyPromo.priceCents;
   const valid = typeof rawCode === "string" &&
     rawCode.trim().toUpperCase() === weeklyPromo.code &&
-    gameSlug === weeklyPromo.gameSlug &&
-    packageId === weeklyPromo.packageId &&
-    subtotalCents > weeklyPromo.priceCents;
+    promoCents > 0 && subtotalCents > promoCents;
 
   return {
     valid,
     activeCode: valid ? weeklyPromo.code : undefined,
-    discountUsd: valid ? (subtotalCents - weeklyPromo.priceCents) / 100 : 0,
-    finalUsd: valid ? weeklyPromo.priceCents / 100 : subtotalUsd,
+    discountUsd: valid ? (subtotalCents - promoCents) / 100 : 0,
+    finalUsd: valid ? promoCents / 100 : subtotalUsd,
   };
 }

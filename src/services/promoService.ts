@@ -1,7 +1,7 @@
 import type { GameSlug } from "../types/topup";
-import { weeklyPricing, weeklyPromo } from "../../shared/weeklyPromo.js";
+import { weeklyPricing, weeklyPassCount } from "../../shared/weeklyPromo.js";
 
-export { weeklyPromo };
+export { weeklyPassCount };
 
 export function applyPromoCode(
   rawCode: string,

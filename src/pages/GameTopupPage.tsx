@@ -1,4 +1,4 @@
-import { applyPromoCode, weeklyPromo } from "../services/promoService";
+import { applyPromoCode, weeklyPassCount } from "../services/promoService";
 import { formatUsd } from "../config/store";
 import { useEffect, useMemo, useState } from "react";
 import { Link, Navigate, useParams } from "react-router-dom";
@@ -159,8 +159,10 @@ function GameTopupContent({
   const selectPackage = (pkg: TopupPackage) => {
     if (selectedPackage?.id !== pkg.id) {
       setTermsAccepted(false);
-      setPromoInput("");
-      setPromoSubmitted(false);
+      if (!pricing.valid || !weeklyPassCount(game.slug, pkg.id)) {
+        setPromoInput("");
+        setPromoSubmitted(false);
+      }
     }
     setSelectedPackage(pkg);
     setFormError(null);
@@ -865,7 +867,7 @@ function GameTopupContent({
               })}
             </div>
 
-            {game.slug === weeklyPromo.gameSlug && selectedPackage?.id === weeklyPromo.packageId && (
+            {selectedPackage && weeklyPassCount(game.slug, selectedPackage.id) > 0 && (
               <form
                 className="mt-5 rounded-2xl border border-cyan-300/20 bg-cyan-400/5 p-3.5"
                 onSubmit={(event) => {

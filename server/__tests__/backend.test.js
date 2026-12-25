@@ -222,21 +222,29 @@ describe("Phase 1 Security Hardening & Authoritative Pricing", () => {
     expect(mlbb?.packages.some((p) => p.tag === "doubleBonus")).toBe(false);
   });
 
-  it("charges $1.60 for WEEKLY160 on a single MLBB pass only", async () => {
+  it.each([
+    ["mlbb-weekly-pass", 1.60, 0.07],
+    ["mlbb-weekly-x2", 3.20, 0.13],
+    ["mlbb-weekly-x3", 4.80, 0.19],
+  ])("charges $1.60 per pass for %s with WEEKLY160", async (packageId, amountUsd, discountUsd) => {
     const res = createMockRes();
     await createKhqrHandler({
+      socket: { remoteAddress: "192.0.2.160" },
       method: "POST",
       headers: { "content-type": "application/json" },
       body: {
-        termsAccepted: true, gameSlug: "mlbb", packageId: "mlbb-weekly-pass",
+        termsAccepted: true, gameSlug: "mlbb", packageId,
         promoCode: " weekly160 ", amountUsd: 0.01, discountUsd: 1.66,
         accountDisplay: "184920341 (2514)", playerIdRaw: "184920341", zoneId: "2514",
       },
     }, res);
     expect(res.statusCode).toBe(200);
-    expect(res.body.amountUsd).toBe(1.60);
-    expect(res.body.order).toMatchObject({ promoCode: "WEEKLY160", discountUsd: 0.07, amountUsd: 1.60 });
-    for (const packageId of ["mlbb-weekly-x2", "mlbb-weekly-x3", "mlbb-165-weekly", "mlbb-3688"]) {
+    expect(res.body.amountUsd).toBe(amountUsd);
+    expect(res.body.order).toMatchObject({ promoCode: "WEEKLY160", discountUsd, amountUsd });
+  });
+
+  it("leaves mixed combos and diamonds at regular prices", () => {
+    for (const packageId of ["mlbb-165-weekly", "mlbb-275-weekly", "mlbb-3688"]) {
       expect(resolveAuthoritativePrice({ gameSlug: "mlbb", packageId, promoCode: "WEEKLY160" }))
         .toMatchObject({ ok: true, discountUsd: 0, finalUsd: SERVER_CATALOG_PRICING.mlbb.packages[packageId].priceUsd });
     }
