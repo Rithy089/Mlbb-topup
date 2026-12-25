@@ -153,7 +153,8 @@ export const km: TranslationDictionary = {
   simulatePayment: "សាកល្បងទូទាត់ជោគជ័យ (Demo)",
   simulatingPayment: "កំពុងផ្ទៀងផ្ទាត់ជាមួយបាគង...",
   demoNotice: "ទម្រង់សាកល្បង (Demo)៖ ចុច «សាកល្បងទូទាត់ជោគជ័យ» ដើម្បីមើលវិក្កយបត្រ និងការតាមដាន។",
-  cancelPayment: "បោះបង់",
+  closeQr: "បិទ",
+  reopenQr: "បង្ហាញ QR ម្តងទៀត",
   paymentVia: "ទូទាត់តាមរយៈ",
 
   // Success Receipt

@@ -151,7 +151,8 @@ export const en = {
   simulatePayment: "Simulate Successful Payment (Demo)",
   simulatingPayment: "Confirming with Bakong...",
   demoNotice: "Demo Mode: Click 'Simulate Successful Payment' to preview instant receipt & tracking.",
-  cancelPayment: "Cancel",
+  closeQr: "Close",
+  reopenQr: "Show QR again",
   paymentVia: "Payment via",
 
   // Success Receipt

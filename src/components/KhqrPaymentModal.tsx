@@ -7,6 +7,7 @@ import {
   Copy,
   Download,
   Loader2,
+  QrCode,
   ReceiptText,
   RefreshCw,
   ShieldCheck,
@@ -199,17 +200,59 @@ export function KhqrPaymentModal({
     };
   }, [open, session, stopped, awaitingDelivery, onPaymentCompleted, onNotify, t]);
 
-  // ESC key closes modal
+  const [reopenUntil, setReopenUntil] = useState<number | null>(null);
+  const [reopenSeconds, setReopenSeconds] = useState(0);
+  const dismiss = useEffectEvent(onClose);
+
+  // Keep the original session and payment checks alive while the QR is hidden.
   useEffect(() => {
-    if (!open) return;
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape") onClose();
+    if (reopenUntil === null) return;
+    if (stopped) {
+      dismiss();
+      return;
+    }
+    const tick = () => {
+      const remaining = Math.ceil((reopenUntil - Date.now()) / 1000);
+      if (remaining <= 0) dismiss();
+      else setReopenSeconds(remaining);
     };
-    window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
-  }, [open, onClose]);
+    const timer = window.setInterval(tick, 250);
+    document.addEventListener("visibilitychange", tick);
+    return () => {
+      window.clearInterval(timer);
+      document.removeEventListener("visibilitychange", tick);
+    };
+  }, [reopenUntil, stopped]);
 
   if (!open || !session) return null;
+
+  const closeQr = () => {
+    const now = Date.now();
+    if (stopped || now >= session.expiresAt) return onClose();
+    const until = Math.min(now + 30_000, session.expiresAt);
+    setReopenSeconds(Math.ceil((until - now) / 1000));
+    setReopenUntil(until);
+  };
+
+  if (reopenUntil !== null) {
+    if (stopped) return null;
+    return (
+      <button
+        type="button"
+        onClick={() => {
+          if (Date.now() >= reopenUntil) return onClose();
+          setReopenUntil(null);
+        }}
+        className="fixed top-20 left-1/2 z-40 flex -translate-x-1/2 items-center gap-2 rounded-full border border-cyan-300/60 bg-slate-950 px-4 py-3 text-sm font-bold whitespace-nowrap text-cyan-200 shadow-xl hover:bg-slate-900"
+      >
+        <QrCode className="h-5 w-5" />
+        {t("reopenQr")} · {formatUsd(session.amountUsd)}
+        <span className="rounded-full bg-cyan-300 px-2 py-0.5 text-xs tabular-nums text-slate-950">
+          0:{String(reopenSeconds).padStart(2, "0")}
+        </span>
+      </button>
+    );
+  }
 
   const isExpired = secondsLeft <= 0 && !completedOrder;
   const mins = String(Math.floor(secondsLeft / 60)).padStart(2, "0");
@@ -315,17 +358,15 @@ export function KhqrPaymentModal({
   return (
     <div
       className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-black/80 p-3.5 sm:p-5 backdrop-blur-md animate-fade-in"
-      onClick={onClose}
     >
       <div
         className="relative my-auto w-full max-w-md overflow-hidden rounded-3xl border border-white/15 bg-[#0F1626] shadow-2xl animate-scale-in"
-        onClick={(e) => e.stopPropagation()}
       >
         {/* Close Button */}
         <button
           type="button"
-          onClick={onClose}
-          aria-label="Close"
+          onClick={closeQr}
+          aria-label={t("closeQr")}
           className="absolute right-3.5 top-3.5 z-20 flex h-8 w-8 items-center justify-center rounded-full bg-black/30 text-white/80 transition hover:bg-black/50 hover:text-white"
         >
           <X className="h-5 w-5" />
@@ -693,10 +734,10 @@ export function KhqrPaymentModal({
                   </button>
                   <button
                     type="button"
-                    onClick={onClose}
+                    onClick={closeQr}
                     className="inline-flex items-center justify-center rounded-xl border border-white/10 bg-transparent py-2.5 text-xs sm:text-sm font-semibold text-slate-300 transition hover:bg-white/[0.06] hover:text-white"
                   >
-                    {t("cancelPayment")}
+                    {t("closeQr")}
                   </button>
                 </div>
               </div>

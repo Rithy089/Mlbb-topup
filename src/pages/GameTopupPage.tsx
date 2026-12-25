@@ -125,8 +125,11 @@ function GameTopupContent({
   const paymentMethod = bakong.id;
 
   const [helpOpen, setHelpOpen] = useState(false);
-  const [khqrOpen, setKhqrOpen] = useState(false);
-  const [khqrSession, setKhqrSession] = useState<KhqrPaymentSession | null>(null);
+  const [checkout, setCheckout] = useState<{
+    session: KhqrPaymentSession;
+    order: TopupOrder;
+    pkg: TopupPackage;
+  } | null>(null);
   const [formError, setFormError] = useState<string | null>(null);
 
   useEffect(() => {
@@ -318,8 +321,7 @@ function GameTopupContent({
     };
     saveOrder(pendingOrder);
 
-    setKhqrSession(session);
-    setKhqrOpen(true);
+    setCheckout({ session, order: pendingOrder, pkg: selectedPackage });
   };
 
   const renderPackageTag = (tag?: PackageTag) => {
@@ -413,7 +415,7 @@ function GameTopupContent({
             { num: 1, label: t("step1Title"), done: Boolean(verification?.verified) },
             { num: 2, label: t("step2Title"), done: Boolean(selectedPackage) },
             { num: 3, label: t("step3Title"), done: termsAccepted },
-            { num: 4, label: t("buyNow"), done: khqrOpen },
+            { num: 4, label: t("buyNow"), done: !!checkout },
           ].map((st) => (
             <div
               key={st.num}
@@ -1082,20 +1084,20 @@ function GameTopupContent({
       {/* Modals */}
       <HowToFindIdModal game={game} open={helpOpen} onClose={() => setHelpOpen(false)} />
 
-      {selectedPackage && khqrOpen && khqrSession && (
+      {checkout && (
         <KhqrPaymentModal
-          key={khqrSession.orderId}
-          open={khqrOpen}
-          session={khqrSession}
+          key={checkout.session.orderId}
+          open
+          session={checkout.session}
           game={game}
-          selectedPackage={visiblePackages.find(pkg => pkg.id === khqrSession.order?.packageId) ?? selectedPackage}
-          accountDisplay={khqrSession.order?.accountDisplay ?? accountDisplay}
-          playerIdRaw={accountValues.userId.trim()}
-          verifiedNickname={verification?.nickname}
-          promoCode={pricing.activeCode}
-          discountUsd={pricing.discountUsd}
+          selectedPackage={checkout.pkg}
+          accountDisplay={checkout.order.accountDisplay}
+          playerIdRaw={checkout.order.playerIdRaw}
+          verifiedNickname={checkout.order.verifiedNickname}
+          promoCode={checkout.order.promoCode}
+          discountUsd={checkout.order.discountUsd}
           onClose={() => {
-            setKhqrOpen(false);
+            setCheckout(null);
             setTermsAccepted(false);
           }}
           onRegenerate={startKhqrSession}
