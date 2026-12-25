@@ -26,6 +26,6 @@ export const genesisCrystals = [
 ].map(({ total, priceUsd }) => ({
   id: `gi-total-${total}`,
   nameEn: `${total.toLocaleString("en-US")} Genesis Crystals`,
-  nameKm: `${total.toLocaleString("en-US")} ?????????? Genesis`,
+  nameKm: `${total.toLocaleString("en-US")} គ្រីស្តាល់ Genesis`,
   priceUsd,
 }));

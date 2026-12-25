@@ -71,6 +71,14 @@ describe("Cambodia Games Catalog, Pricing & Cover Assets", () => {
     ]);
   });
 
+  it("keeps package translations free of replacement characters", () => {
+    for (const game of GAMES_CATALOG) {
+      for (const pack of game.packages) {
+        expect(pack.nameKm, pack.id).not.toMatch(/\?{2,}|\uFFFD/);
+      }
+    }
+  });
+
   it("keeps Free Fire Monthly at $8.50 and matches the other nine MoonMLBB offers", () => {
     const packs = getGameBySlug("free-fire")!.packages;
     expect(Object.fromEntries(packs.map(p => [p.id, p.priceUsd]))).toEqual({

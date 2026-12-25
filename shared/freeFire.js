@@ -9,6 +9,6 @@ export const freeFireDiamonds = [
 ].map(([amount, priceUsd]) => ({
   id: `ff-${amount}`,
   nameEn: `${amount.toLocaleString("en-US")} Diamonds`,
-  nameKm: `${amount.toLocaleString("en-US")} ?????`,
+  nameKm: `${amount.toLocaleString("en-US")} ពេជ្រ`,
   priceUsd,
 }));

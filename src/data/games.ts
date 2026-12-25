@@ -568,7 +568,7 @@ export const GAMES_CATALOG: GameCatalogItem[] = [
       {
         id: "ff-weekly-lite",
         nameEn: "Weekly Lite Pass",
-        nameKm: "?????? Weekly Lite",
+        nameKm: "កញ្ចប់ Weekly Lite",
         priceUsd: 0.35,
         category: "passes",
         iconType: "pass",

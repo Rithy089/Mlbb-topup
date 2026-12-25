@@ -94,7 +94,7 @@ export const SERVER_CATALOG_PRICING = {
   "free-fire": {
     name: "Free Fire",
     packages: {
-      "ff-weekly-lite": { nameEn: "Weekly Lite Pass", nameKm: "?????? Weekly Lite", priceUsd: 0.35 },
+      "ff-weekly-lite": { nameEn: "Weekly Lite Pass", nameKm: "កញ្ចប់ Weekly Lite", priceUsd: 0.35 },
       "ff-weekly": {
         nameEn: "Weekly Membership",
         nameKm: "កញ្ចប់ Weekly Membership",
