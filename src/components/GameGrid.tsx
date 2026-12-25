@@ -93,7 +93,7 @@ export function GameGrid({ searchQuery, onClearSearch }: GameGridProps) {
           </button>
         </div>
       ) : (
-        <div className="mt-5 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3.5 sm:gap-5">
+        <div className="mt-5 grid grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-2 sm:gap-3 xl:gap-4">
           {filteredGames.map((game) => {
             const visiblePackages = game.packages.filter((p) => !p.hidden);
             const minPrice = Math.min(...visiblePackages.map((p) => p.priceUsd));
@@ -114,36 +114,36 @@ export function GameGrid({ searchQuery, onClearSearch }: GameGridProps) {
                   {/* Featured / Delivery Pill */}
                   <div className={`absolute top-2.5 flex flex-wrap gap-1.5 ${game.region ? "right-2.5" : "left-2.5"}`}>
                     {game.featured && (
-                      <span title={t("featuredBadge")} className="km-badge inline-flex items-center gap-1 rounded-full bg-amber-400 p-1.5 sm:px-2.5 sm:py-0.5 text-[10px] font-extrabold text-slate-950 shadow">
+                      <span title={t("featuredBadge")} className="km-badge inline-flex items-center gap-1 rounded-full bg-amber-400 p-1.5 xl:px-2.5 xl:py-0.5 text-[10px] font-extrabold text-slate-950 shadow">
                         <Sparkles className="h-3 w-3 shrink-0" />
-                        <span className="sr-only sm:not-sr-only">{t("featuredBadge")}</span>
+                        <span className="sr-only xl:not-sr-only">{t("featuredBadge")}</span>
                       </span>
                     )}
                   </div>
 
-                  <div className={`absolute inset-x-0 bottom-0 bg-gradient-to-t from-[#0C253B] via-[#0C253B]/60 to-transparent ${game.region ? "h-[15%]" : "h-14"}`} />
+                  <div className={`absolute inset-x-0 bottom-0 bg-gradient-to-t from-[#0C253B] via-[#0C253B]/60 to-transparent ${game.region ? "h-[15%]" : "h-[30%]"}`} />
                 </div>
 
                 {/* Details */}
                 <div className="flex flex-1 flex-col justify-between p-3 sm:p-4 pt-1.5">
                   <div>
-                    <p className="text-[11px] font-semibold text-cyan-300/90">
+                    <p className="hidden sm:block text-[11px] font-semibold text-cyan-300/90">
                       {pick(game.deliveryBadgeEn, game.deliveryBadgeKm)}
                     </p>
-                    <h3 className="mt-0.5 line-clamp-2 font-display text-sm sm:text-base font-bold text-white group-hover:text-cyan-200 transition">
+                    <h3 className="mt-0.5 font-display text-xs sm:text-sm text-balance font-bold text-white group-hover:text-cyan-200 transition">
                       {game.name}
                     </h3>
-                    <p className="mt-0.5 text-[11px] sm:text-xs text-slate-400">
+                    <p className="hidden sm:block mt-0.5 text-[11px] text-slate-400">
                       {game.publisher} • {visiblePackages.length} {t("packagesCount")}
                     </p>
                   </div>
 
-                  <div className="tile-price mt-3 flex items-center justify-between border-t border-white/[0.06] pt-2.5">
+                  <div className="tile-price mt-2 flex items-center justify-between border-t border-white/[0.06] pt-1.5">
                     <span className="text-sm font-bold text-amber-300">
                       {formatUsd(minPrice)}+
                     </span>
-                    <span className="inline-flex items-center gap-1 rounded-lg bg-cyan-400/15 px-2.5 py-1 text-[11px] sm:text-xs font-bold text-cyan-200 transition group-hover:bg-cyan-400 group-hover:text-slate-950">
-                      {t("topUpNow")}
+                    <span className="inline-flex items-center gap-1 rounded-lg bg-cyan-400/15 p-1 xl:px-1.5 text-[11px] font-bold text-cyan-200 transition group-hover:bg-cyan-400 group-hover:text-slate-950">
+                      <span className="sr-only xl:not-sr-only">{t("topUpNow")}</span>
                       <ArrowUpRight className="h-3.5 w-3.5 shrink-0" />
                     </span>
                   </div>
