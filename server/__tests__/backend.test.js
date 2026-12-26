@@ -95,10 +95,25 @@ describe("Real Backend Modules (Bakong KHQR & Player Lookup)", () => {
     expect(typeof caps.supplierMode).toBe("string");
   });
 
+  it.each([
+    ["mlbb", "mlbb-86", 1.38],
+    ["pubg-mobile", "pubg-325", 4.75],
+    ["honor-of-kings", "hok-240", 2.95],
+    ["genshin-impact", "gi-welkin", 4.35],
+    ["valorant", "val-475", 4.95],
+    ["roblox", "rbx-400", 3.49],
+  ])("shows and charges the regular price for %s / %s without a code", (gameSlug, packageId, priceUsd) => {
+    const game = GAMES_CATALOG.find((g) => g.slug === gameSlug);
+    expect(game.packages.find((pkg) => pkg.id === packageId).priceUsd).toBe(priceUsd);
+    expect(resolveAuthoritativePrice({ gameSlug, packageId })).toMatchObject({
+      ok: true, subtotalUsd: priceUsd, discountUsd: 0, finalUsd: priceUsd,
+    });
+  });
+
   it("matches PUBG Mobile checkout prices and rejects the retired generic pass", () => {
     const game = GAMES_CATALOG.find((g) => g.slug === "pubg-mobile");
     expect(game.packages.map((pkg) => pkg.priceUsd)).toEqual([
-      0.99, 4.73, 9.5, 23, 47, 93, 0.99, 5.99, 11.99, 9.5, 55.55, 110,
+      0.99, 4.75, 9.5, 23, 47, 93, 0.99, 5.99, 11.99, 9.5, 55.55, 110,
       5.5, 10.5, 28.5, 0.99, 2.89, 4.7, 3.59, 2.99, 1.05,
     ]);
     for (const pkg of game.packages) {
@@ -409,20 +424,5 @@ describe("Phase 1 Security Hardening & Authoritative Pricing", () => {
       if (prevSecret === undefined) delete process.env.TELEGRAM_WEBHOOK_SECRET;
       else process.env.TELEGRAM_WEBHOOK_SECRET = prevSecret;
     }
-  });
-});
-
-it("applies the six Christmas prices once on the storefront and at checkout", () => {
-  const offers = GAMES_CATALOG.flatMap(game => game.packages
-    .filter(pkg => pkg.regularUsd)
-    .map(pkg => {
-      const result = resolveAuthoritativePrice({ gameSlug: game.slug, packageId: pkg.id });
-      expect(result.finalUsd).toBe(pkg.priceUsd);
-      expect(pkg.regularUsd - pkg.priceUsd).toBeCloseTo(0.02);
-      return [pkg.id, result.finalUsd];
-    }));
-  expect(Object.fromEntries(offers)).toEqual({
-    "mlbb-86": 1.36, "pubg-325": 4.73, "hok-240": 2.93,
-    "gi-welkin": 4.33, "val-475": 4.93, "rbx-400": 3.47,
   });
 });

@@ -99,7 +99,7 @@ describe("Cambodia Games Catalog, Pricing & Cover Assets", () => {
     const packs = getGameBySlug("genshin-impact")!.packages;
     expect(packs).toHaveLength(23);
     expect(Object.fromEntries(packs.map(p => [p.id, p.priceUsd]))).toMatchObject({
-      "gi-welkin": 4.33,
+      "gi-welkin": 4.35,
       "gi-total-60": 0.89,
       "gi-total-300": 3.82,
       "gi-total-330": 4.39,
@@ -131,7 +131,7 @@ describe("Cambodia Games Catalog, Pricing & Cover Assets", () => {
   it("lists Cambodian Valorant packages at the agreed USD prices", () => {
     const game = getGameBySlug("valorant")!;
     expect(game.region?.code).toBe("kh");
-    expect(game.packages.map(pkg => pkg.priceUsd)).toEqual([4.93, 9.85, 19.50, 34.30, 49.50, 98]);
+    expect(game.packages.map(pkg => pkg.priceUsd)).toEqual([4.95, 9.85, 19.50, 34.30, 49.50, 98]);
   });
 
   it("includes MLBB Weekly Diamond Pass, Twilight Pass & updated Diamond tiers", () => {

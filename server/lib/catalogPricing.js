@@ -1,5 +1,4 @@
 import { weeklyPricing } from "../../shared/weeklyPromo.js";
-import { christmasPrice } from "../../shared/christmas.js";
 import { isTopupOpen } from "../../shared/topupAvailability.js";
 import { freeFireDiamonds } from "../../shared/freeFire.js";
 import { genesisCrystals, welkinPriceUsd } from "../../shared/genshin.js";
@@ -201,12 +200,6 @@ export const SERVER_CATALOG_PRICING = {
     },
   },
 };
-
-for (const [slug, game] of Object.entries(SERVER_CATALOG_PRICING)) {
-  for (const [id, pkg] of Object.entries(game.packages)) {
-    Object.assign(pkg, christmasPrice(slug, id, pkg.priceUsd));
-  }
-}
 
 /**
  * Resolves the authoritative USD price & promo discount strictly on the server.

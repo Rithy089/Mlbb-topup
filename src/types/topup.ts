@@ -42,7 +42,6 @@ export interface AccountFieldConfig {
 }
 
 export interface TopupPackage {
-  regularUsd?: number;
   id: string;
   nameEn: string;
   nameKm: string;
